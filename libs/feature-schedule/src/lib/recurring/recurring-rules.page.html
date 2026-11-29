@@ -1,0 +1,32 @@
+<section class="page">
+  <header class="page__header">
+    <h1 class="page__title">תורים חוזרים</h1>
+    @if (actingProviderName()) {
+      <p class="page__subtitle">עבור {{ actingProviderName() }}.</p>
+    }
+  </header>
+
+  @if (current(); as settings) {
+    <feature-schedule-recurring-section
+      [meetingTypes]="settings.meetingTypes"
+      [weeklyWindows]="settings.weeklyWindows"
+      [timeUnitMinutes]="settings.timeUnitMinutes"
+    />
+  } @else if (notOnboarded()) {
+    <div class="page__message">
+      <p>קודם צריך להשלים את פרטי העסק.</p>
+      <a class="page__link" [routerLink]="businessDetailsUrl()">להשלמת פרטי העסק</a>
+    </div>
+  } @else if (settings.error()) {
+    <div class="page__message" role="alert">
+      <p>לא הצלחנו לטעון את ההגדרות.</p>
+      <ui-button variant="secondary" size="sm" (click)="onRetry()">נסו שוב</ui-button>
+    </div>
+  } @else {
+    <div class="page__skeleton" aria-hidden="true">
+      <span class="page__bar"></span>
+      <span class="page__bar page__bar--tall"></span>
+    </div>
+    <p class="page__visually-hidden" role="status">טוען את התורים החוזרים…</p>
+  }
+</section>

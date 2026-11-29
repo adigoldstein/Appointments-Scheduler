@@ -81,7 +81,7 @@ export class RecurringSectionComponent {
     const skipped = result.dates.filter((date) => date.outcome === 'skipped' && date.reason !== 'not_yet_open').length;
     this.addOpen.set(false);
     this.statusMessage.set(
-      `התור הקבוע של ${result.rule.client.name} נשמר. נקבעו ${booked} תורים` +
+      `התור החוזר של ${result.rule.client.name} נשמר. נקבעו ${booked} תורים` +
         (skipped > 0 ? `, ולא נקבעו ${skipped} (התאריכים התפוסים או שמחוץ לשעות הפעילות).` : '.'),
     );
     this.rules.reload();
@@ -141,8 +141,8 @@ export class RecurringSectionComponent {
           this.deleteTarget.set(null);
           this.statusMessage.set(
             result.cancelled === 0
-              ? 'התור הקבוע נמחק.'
-              : `התור הקבוע נמחק, ו${result.cancelled === 1 ? 'תור עתידי אחד בוטל' : `-${result.cancelled} תורים עתידיים בוטלו`}.`,
+              ? 'התור החוזר נמחק.'
+              : `התור החוזר נמחק, ו${result.cancelled === 1 ? 'תור עתידי אחד בוטל' : `-${result.cancelled} תורים עתידיים בוטלו`}.`,
           );
           this.rules.reload();
         },

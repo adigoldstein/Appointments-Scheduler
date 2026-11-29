@@ -61,11 +61,11 @@
 
       @if (preview.hasValue() && selectedIsValid()) {
         @if (preview.value().skipped.length === 0) {
-          <p class="opening__skipped-empty">כל התורים הקבועים ייקבעו בתאריכים האלה.</p>
+          <p class="opening__skipped-empty">כל התורים החוזרים ייקבעו בתאריכים האלה.</p>
         } @else {
           <section class="opening__skipped" aria-labelledby="opening-skipped-title">
             <h3 id="opening-skipped-title" class="opening__skipped-title">
-              {{ preview.value().skipped.length === 1 ? 'תור קבוע אחד לא ייקבע' : preview.value().skipped.length + ' תורים קבועים לא ייקבעו' }}
+              {{ preview.value().skipped.length === 1 ? 'תור חוזר אחד לא ייקבע' : preview.value().skipped.length + ' תורים חוזרים לא ייקבעו' }}
             </h3>
             <ul class="opening__skipped-list">
               @for (entry of preview.value().skipped; track entry.date + entry.clientName + entry.meetingTypeName) {
