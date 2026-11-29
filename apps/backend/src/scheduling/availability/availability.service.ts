@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { Between, DataSource, EntityManager, IsNull, LessThan, MoreThan } from 'typeorm';
+import { Between, DataSource, IsNull, LessThan, MoreThan } from 'typeorm';
 import {
   DayFreeTimes,
   ExtraWindow,
@@ -13,7 +13,6 @@ import {
   OpeningResponse,
   SCHEDULE_RANGE_MAX_DAYS,
   ScheduleDay,
-  WeeklyWindow,
   addDays,
   addMonths,
   daysBetween,
@@ -34,7 +33,16 @@ import { ExtraWindowEntity } from '../entities/extra-window.entity';
 import { MeetingTypeEntity } from '../entities/meeting-type.entity';
 import { WeeklyWindowEntity } from '../entities/weekly-window.entity';
 import { requireSettings } from '../provider-settings-access';
-import type { ExtraWindowRule, LocalBooking, MinuteRange } from './availability.types';
+import { bookRulesIntoOpenedDates } from '../recurring/recurring-placement';
+import {
+  groupByDate,
+  hhmm,
+  loadBookings,
+  loadExtraWindows,
+  loadWeeklyWindows,
+  toLocalBooking,
+} from './availability-data';
+import type { MinuteRange } from './availability.types';
 import {
   freeStartTimes,
   isOpenForBooking,
@@ -42,7 +50,7 @@ import {
   windowsForDate,
   windowsOnDate,
 } from './free-times';
-import { fromIsraelTime, israelNow, toIsraelTime } from './israel-time';
+import { fromIsraelTime, israelNow } from './israel-time';
 
 /**
  * Availability (ADR-0009, step 4b): one-off extra windows, opening a period, free times and the
@@ -161,16 +169,17 @@ export class AvailabilityService {
   }
 
   /**
-   * Moves "open until" forward (ADR-0009). Recurring appointments are booked into the new dates
-   * from step 6 on; the future automatic job calls this same method.
+   * Moves "open until" forward (ADR-0009) and books the Provider's recurring rules into the newly
+   * open dates, all in one transaction; the future automatic job calls this same method.
    */
   openPeriod(providerId: string, dto: OpenPeriodDto): Promise<OpeningResponse> {
     return this.dataSource.transaction(async (manager) => {
       const settings = await requireSettings(manager, providerId, true);
       const today = israelNow().today;
-      assertCanOpen(settings, dto.until, today);
+      const from = assertCanOpen(settings, dto.until, today);
       settings.openUntil = dto.until;
       await manager.save(settings);
+      await bookRulesIntoOpenedDates(manager, settings, from, dto.until);
       return toOpening(settings, today);
     });
   }
@@ -317,74 +326,7 @@ function toOpening(settings: ProviderSettings, today: string): OpeningResponse {
   };
 }
 
-// --- loading and mapping ---
-
-async function loadWeeklyWindows(manager: EntityManager, providerId: string): Promise<WeeklyWindow[]> {
-  const rows = await manager.find(WeeklyWindowEntity, { where: { providerId } });
-  return rows.map((row) => ({ weekday: row.weekday, start: hhmm(row.startTime), end: hhmm(row.endTime) }));
-}
-
-async function loadExtraWindows(
-  manager: EntityManager,
-  providerId: string,
-  from: string,
-  to: string,
-): Promise<ExtraWindowRule[]> {
-  const rows = await manager.find(ExtraWindowEntity, {
-    where: { providerId, date: Between(from, to) },
-  });
-  return rows.map((row) => ({ id: row.id, date: row.date, start: hhmm(row.startTime), end: hhmm(row.endTime) }));
-}
-
-/** `BOOKED` appointments that touch the range (from its first midnight to the midnight after it). */
-function loadBookings(
-  manager: EntityManager,
-  providerId: string,
-  from: string,
-  to: string,
-  withDetails: boolean,
-): Promise<AppointmentEntity[]> {
-  return manager.find(AppointmentEntity, {
-    where: {
-      providerId,
-      status: 'BOOKED',
-      startsAt: LessThan(fromIsraelTime(addDays(to, 1), 0)),
-      endsAt: MoreThan(fromIsraelTime(from, 0)),
-    },
-    relations: withDetails ? { client: true, meetingType: true } : undefined,
-    order: { startsAt: 'ASC' },
-  });
-}
-
-/**
- * An appointment in Israel wall-clock terms: its date and minutes since that midnight. The end is
- * converted on its own (not start + duration), so it's right on the nights the clocks change.
- */
-function toLocalBooking(appointment: AppointmentEntity): LocalBooking {
-  const start = toIsraelTime(appointment.startsAt);
-  const end = toIsraelTime(appointment.endsAt);
-  return {
-    appointment,
-    date: start.date,
-    range: { start: start.minutes, end: end.minutes + daysBetween(start.date, end.date) * 1440 },
-  };
-}
-
-function groupByDate(bookings: LocalBooking[]): Map<string, LocalBooking[]> {
-  const byDate = new Map<string, LocalBooking[]>();
-
-  for (const booking of bookings) {
-    const day = byDate.get(booking.date);
-
-    if (day) {
-      day.push(booking);
-    } else {
-      byDate.set(booking.date, [booking]);
-    }
-  }
-
-  return byDate;
-}
+// --- mapping ---
 
 function toExtraWindow(row: ExtraWindowEntity): ExtraWindow {
   return { id: row.id, date: row.date, start: hhmm(row.startTime), end: hhmm(row.endTime) };
@@ -392,9 +334,4 @@ function toExtraWindow(row: ExtraWindowEntity): ExtraWindow {
 
 function toRange(window: { startTime: string; endTime: string }): MinuteRange {
   return { start: toMinutes(window.startTime), end: toMinutes(window.endTime) };
-}
-
-/** Postgres `time` comes back as `HH:MM:SS`. */
-function hhmm(time: string): string {
-  return time.slice(0, 5);
 }

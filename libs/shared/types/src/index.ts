@@ -6,6 +6,7 @@ export * from './lib/password-rules';
 export * from './lib/provider-settings';
 export * from './lib/provider-settings-rules';
 export * from './lib/schedule-availability';
+export * from './lib/schedule-recurring';
 export * from './lib/schedule-settings';
 export * from './lib/schedule-settings-rules';
 export * from './lib/time-of-day';

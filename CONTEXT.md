@@ -53,7 +53,7 @@ What can be booked on a day: the day's Windows, up to Open until, minus `BOOKED`
 _Avoid_: Open slots, availability
 
 **Cancel**:
-Marking a `BOOKED` Appointment `CANCELLED`, which frees its time. Performed by the Client (only outside their Provider's cancellation window) or by the Provider/Admin (always exempt from the window); also happens when a Provider shrinks their Windows over booked time, after confirming. The row stays as history; who cancelled and when lives in an AppointmentEvent.
+Marking a `BOOKED` Appointment `CANCELLED`, which frees its time. Performed by the Client (only outside their Provider's cancellation window) or by the Provider/Admin (always exempt from the window); shrinking Windows over booked time is refused until the Provider cancels the affected Appointments one by one; nothing is cancelled automatically. The row stays as history; who cancelled and when lives in an AppointmentEvent.
 _Avoid_: Unbook, delete, withdraw (Appointments are never deleted)
 
 **AppointmentEvent**:

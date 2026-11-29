@@ -35,6 +35,7 @@ Sequenced by dependency; each epic is independently shippable once its dependenc
 | 9. Pricing & payments | planned (2026-10-14) |
 
 **Waiting in line** (2026-10-08), before or alongside Epic 4:
+- **Edge cases (MVP backlog):** collected in [edge-cases.md](edge-cases.md). Only the items marked open decision need a decision before the next step.
 - **Client picker in the context bar**: keep, change or remove it; decides client-list plan step 7 ("עבודה בשמו", parked).
 - **Changing passwords**, to discuss: a user changing their own (old + new + confirm), a Provider setting one for their Clients, the Admin for anyone.
 - **Redesign audit** of the existing screens against the design skills. Collected so far:

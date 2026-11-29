@@ -27,6 +27,7 @@ import { AppointmentEntity } from './entities/appointment.entity';
 import { ClientMeetingTypeEntity } from './entities/client-meeting-type.entity';
 import { ExtraWindowEntity } from './entities/extra-window.entity';
 import { MeetingTypeEntity } from './entities/meeting-type.entity';
+import { RecurringAppointmentEntity } from './entities/recurring-appointment.entity';
 import { WeeklyWindowEntity } from './entities/weekly-window.entity';
 import { requireSettings } from './provider-settings-access';
 
@@ -139,7 +140,9 @@ export class ScheduleSettingsService {
     return this.dataSource.transaction(async (manager) => {
       await this.lockSettings(manager, providerId);
       const meetingType = await requireActiveMeetingType(manager, providerId, meetingTypeId);
-      const inUse = await manager.exists(AppointmentEntity, { where: { meetingTypeId } });
+      const inUse =
+        (await manager.exists(AppointmentEntity, { where: { meetingTypeId } })) ||
+        (await manager.exists(RecurringAppointmentEntity, { where: { meetingTypeId } }));
 
       if (inUse) {
         meetingType.archivedAt = new Date();

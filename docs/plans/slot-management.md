@@ -86,7 +86,13 @@ Weekly view: a column per day (one day on a phone), hours down the side. Windows
 5. **Frontend: weekly view**, in two parts:
    - **5a**: the "יומן" page (grid on wide screens, day picker + agenda on narrow ones, week navigation), `ScheduleStore` and the "רענון" button.
    - **5b**: the open-period dialog and the extra window form (`@defer`), deleting an extra window, the opening-limit field in "הגדרות תורים". Decided (2026-10-14): the dialog has a date picker (suggestion filled in, out-of-range dates not selectable) plus quick buttons "+1 week", "+2 weeks", "+1 month", "until the limit"; a live preview; no closing of an opened period for now (closed dates come later).
-6. **Recurring appointments**, backend + frontend: the form (Client chosen by autocomplete inside the form), placing on open dates, the skipped report. Also decision 5 (shrinking hours cancels the bookings outside them, after a warning), with a minimal `AppointmentEvent` log: it needs bookings to exist, which starts here.
+6. **Recurring appointments and cancellations**, backend + frontend, in three sub-steps (each reviewed and committed separately). Wording in the UI is "ביטול" (cancel) for every action below; a cancelled row is marked `CANCELLED` and is never physically deleted (ADR-0009).
+   - **6a: recurring rule.** Client, meeting type, weekday, start time, start date, optional end date. Booked into every open date; dates already open get it right away, and dates that aren't open yet get it when the period opens (the `openPeriod` hook). Before saving, the preview lists the dates that can't be booked, with the reason (taken, outside the windows). Rejected outright: an inactive Client, and a weekday that has no weekly window. The booking code written here is shared with Epic 5.
+   - **6b: cancellations and the shrink block.**
+     - The Provider's single-appointment cancel is the default action (no cancellation window; the Client's own cancel stays in Epic 6). It writes one `AppointmentEvent`.
+     - Removing a recurring rule asks for confirmation with the number of future appointments that will be freed. All future `BOOKED` appointments of the rule are cancelled in one transaction, each with an event. Past appointments stay.
+     - Decision 5: changing windows or deleting an extra window is refused while a booking would fall outside the new hours. The refusal carries the list.
+   - **6c: frontend** for 6a and 6b: the recurring form (Client chosen by autocomplete inside the form, `@defer` on open), the skipped report, the cancel and remove popups, and the shrink-block popup with a link to the weekly view. Written by Claude for this step, as agreed in the discussion.
 7. **Provider home page**: "open until" card + upcoming appointments.
 
 The `ScheduleStore` and the refresh button arrive with the first screen that loads schedule data (step 5) and are reused in step 7.
@@ -104,12 +110,23 @@ The `ScheduleStore` and the refresh button arrive with the first screen that loa
 2. **Weekly view**: decided (2026-10-12), our own component, no calendar library.
 3. **Tests for the free-time calculation**: decided (2026-10-12), add Jest to the backend (dev-time only) for this logic; API tests alone are a slow way to cover its many cases.
 4. **Removing a meeting type that has appointments**: decided (2026-10-12), it is archived (hidden for new bookings, kept on existing ones). A type with no appointments is deleted.
-5. **Changing windows when the period is already open**: decided (2026-10-12). New bookings follow the new windows immediately. Booked appointments that fall outside the new windows are **cancelled**, not kept: before saving, the Provider sees them listed in a strong warning ("3 פגישות יבוטלו: ...") and confirms. The Client and the Provider are notified (in-app, Epic 7; until then the warning on save is the only signal). Cancelled = marked `CANCELLED` with an `AppointmentEvent`, as every cancel (ADR-0009).
+5. **Changing windows when the period is already open** (revised 2026-10-14; replaces the 2026-10-12 version, which cancelled automatically). Shrinking windows is **blocked, not cancelled**. Changing the weekly windows, or deleting an extra window, that would leave a `BOOKED` appointment outside the new windows (from today on, up to "open until") is refused. The refusal lists the affected appointments (date, time, Client, meeting type), and the settings screen shows them in a popup with a link to the weekly view. The Provider moves them there by cancelling each one, then retries the change. Nothing is cancelled automatically, because no Client notifications exist until Epic 7, and an automatic cancel would hurt a Client without them knowing. A single-appointment cancel by the Provider (no cancellation window; the Client's own cancel stays in Epic 6) is built in step 6, so the popup is actionable. Cancelling many appointments in one go is deferred. A booking that still fits inside the new windows is kept, even when it is off the time-unit grid. Past appointments are never affected. Cancelled = marked `CANCELLED` with an `AppointmentEvent`, as every cancel (ADR-0009).
 6. **Series dates that aren't open yet**: decided (2026-10-12). They can only be taken by a Provider booking beyond "open until", and that booking is warned about the series at the time (ADR-0009). When the period opens, such a date is skipped and shown in the opening preview (and, once Epic 7 exists, notified to the Client).
 
 7. **Deferrable views and resources** (decided 2026-10-14): use `@defer` where it buys something: in step 5 the opening dialog and the extra-window form load only when opened (`on interaction` / when open); in step 7 the home page sections below the fold load `on viewport`, with a skeleton `@placeholder`. Not `httpResource` (experimental in Angular 21); reads stay `rxResource` + the API services (also experimental, but already in use in three places and a small change if it moves).
 
+## Testing plan (added with step 6)
+
+- **Backend API tests** live in `apps/backend-e2e`, the existing Jest `e2e` target. They call the endpoints with `supertest`, which is a new dev dependency (approved).
+- They run against a **separate database** (`appointments_test`) on the local PostgreSQL server, never the development database. A script creates it and applies the migrations. Each test file seeds its own users and cleans up after itself.
+- Every endpoint gets: the happy path, validation errors, **tenant isolation** (a Provider never sees or changes another Provider's schedule), and Admin acting with `providerId`.
+- Pure logic keeps its Jest unit tests (`free-times.spec.ts` and similar).
+- Frontend: browser checks plus screenshots at desktop, mid and phone widths, as before.
+- **Swagger / OpenAPI** (`@nestjs/swagger`): optional, later. Not part of step 6. The tests themselves document the request and response shapes meanwhile.
+
 ## Open, later (raised 2026-10-12, deferred "if needed")
+
+- Edge cases found while building are collected in [docs/edge-cases.md](../edge-cases.md).
 
 - **Time unit guidance**: recommend "unit = the shortest meeting type" on the settings screen, and warn when the unit is shorter than every type (a gap of one unit can then be unusable). ADR-0009 says every gap "is still bookable"; that holds only when a type of the unit's length exists. Fix the wording with this.
 - **More time units** (15, 45): one constant, the type, and a DB check (migration).
