@@ -25,8 +25,8 @@ import { GENERIC_ERROR_MESSAGE } from '@app/shared/utils';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiModalComponent } from '@app/ui/modal';
 import type { OpeningShortcut } from './calendar.types';
-import { SKIP_REASON_LABELS } from '../common/schedule-labels';
 import { shortDate, weekdayShortName, weeksLabel } from './calendar-format';
+import { SKIP_REASON_LABELS } from './skip-reason-labels';
 
 /**
  * "פתיחת תורים" (plan step 5b, ADR-0009): moves "open until" forward. A date picker limited to
@@ -34,7 +34,7 @@ import { shortDate, weekdayShortName, weeksLabel } from './calendar-format';
  * Rendered only while open (the page wraps it in `@defer`).
  */
 @Component({
-  selector: 'feature-schedule-opening-dialog',
+  selector: 'schedule-opening-dialog',
   standalone: true,
   imports: [RouterLink, UiButtonComponent, UiModalComponent],
   templateUrl: './opening-dialog.component.html',

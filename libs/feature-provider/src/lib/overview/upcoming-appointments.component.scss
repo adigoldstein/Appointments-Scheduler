@@ -1,0 +1,113 @@
+:host {
+  display: block;
+}
+
+.upcoming__day + .upcoming__day {
+  margin-block-start: var(--space-4);
+}
+
+.upcoming__date {
+  align-items: center;
+  display: flex;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.upcoming__badge {
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  padding: 0 var(--space-2);
+}
+
+.upcoming__list {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.upcoming__item {
+  align-items: baseline;
+  background: var(--color-accent-soft);
+  border-inline-start: 3px solid var(--color-appointment-available);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: var(--space-half) var(--space-3);
+  grid-template-columns: auto 1fr;
+  padding: var(--space-3);
+}
+
+.upcoming__time {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+  grid-row: span 2;
+}
+
+.upcoming__name {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.upcoming__type {
+  color: var(--color-appointment-blocked-text);
+  font-size: var(--font-size-sm);
+}
+
+.upcoming__empty,
+.upcoming__more {
+  color: var(--color-appointment-blocked-text);
+  margin: 0;
+}
+
+.upcoming__more {
+  margin-block-start: var(--space-3);
+}
+
+.upcoming__link {
+  color: var(--color-accent);
+  display: inline-block;
+  font-weight: var(--font-weight-medium);
+  margin-block-start: var(--space-4);
+}
+
+.upcoming__message {
+  align-items: center;
+  border: var(--border-width-thin) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-6);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.upcoming__skeleton {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.upcoming__bar {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  height: 3rem;
+}
+
+.upcoming__visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

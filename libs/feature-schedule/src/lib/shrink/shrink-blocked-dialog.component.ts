@@ -4,7 +4,7 @@ import { ActingContextStore } from '@app/shared/acting-context';
 import type { ScheduleAppointment } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiModalComponent } from '@app/ui/modal';
-import { shortDate, timeRange, weekdayShortName } from '../calendar/calendar-format';
+import { shortDate, timeRange, weekdayShortName } from '@app/shared/schedule-components';
 
 /**
  * Shown when a change to the hours is refused (HTTP 409, decision 5): lists the bookings that

@@ -15,7 +15,7 @@ import type { ScheduleAppointment } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiModalComponent } from '@app/ui/modal';
 import { httpStatus, toScheduleErrorMessage } from '../common/schedule-errors';
-import { shortDate, timeRange, weekdayName } from './calendar-format';
+import { shortDate, timeRange, weekdayName } from '@app/shared/schedule-components';
 
 /**
  * One booked appointment (opened by clicking it in the grid or the agenda), with the Provider's

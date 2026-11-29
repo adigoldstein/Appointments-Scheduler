@@ -1,0 +1,12 @@
+{
+  "name": "shared-schedule-components",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/schedule-components/src",
+  "tags": ["scope:frontend", "type:shared-ui"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

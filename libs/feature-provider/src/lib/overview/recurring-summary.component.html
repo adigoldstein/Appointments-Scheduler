@@ -1,0 +1,17 @@
+<ui-card title="תורים חוזרים">
+  @if (rules.error()) {
+    <div class="recurring__message" role="alert">
+      <p>לא הצלחנו לטעון את התורים החוזרים.</p>
+      <ui-button variant="secondary" size="sm" (click)="rules.reload()">נסו שוב</ui-button>
+    </div>
+  } @else if (!rules.hasValue()) {
+    <div class="recurring__skeleton" aria-hidden="true">
+      <span class="recurring__bar"></span>
+    </div>
+    <p class="recurring__visually-hidden" role="status">טוען את התורים החוזרים…</p>
+  } @else {
+    <p class="recurring__count">{{ countLabel() }}</p>
+  }
+
+  <a class="recurring__link" [routerLink]="recurringUrl()">לניהול התורים החוזרים</a>
+</ui-card>

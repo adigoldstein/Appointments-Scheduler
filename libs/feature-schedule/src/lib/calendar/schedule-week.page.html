@@ -100,7 +100,7 @@
 <!-- Dialogs: their code downloads the first time one opens (CLAUDE.md, deferrable views). -->
 @defer (when openingDialogOpen()) {
   @if (openingDialogOpen() && openingInfo(); as info) {
-    <feature-schedule-opening-dialog
+    <schedule-opening-dialog
       [opening]="info"
       [today]="today()"
       (closed)="openingDialogOpen.set(false)"

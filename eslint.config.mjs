@@ -26,13 +26,19 @@ export default [
               onlyDependOnLibsWithTags: [
                 'type:feature',
                 'type:shared',
+                'type:shared-ui',
                 'type:ui',
                 'type:design-system',
               ],
             },
             {
               sourceTag: 'type:feature',
-              onlyDependOnLibsWithTags: ['type:ui', 'type:shared'],
+              onlyDependOnLibsWithTags: ['type:ui', 'type:shared', 'type:shared-ui'],
+            },
+            {
+              // Shared Angular pieces that use UI components (e.g. the opening dialog), used by several feature libs.
+              sourceTag: 'type:shared-ui',
+              onlyDependOnLibsWithTags: ['type:ui', 'type:shared', 'type:design-system'],
             },
             {
               sourceTag: 'type:ui',
