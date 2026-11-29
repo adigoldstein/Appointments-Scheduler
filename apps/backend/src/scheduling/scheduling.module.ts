@@ -7,7 +7,10 @@ import { AppointmentEntity } from './entities/appointment.entity';
 import { ClientMeetingTypeEntity } from './entities/client-meeting-type.entity';
 import { ExtraWindowEntity } from './entities/extra-window.entity';
 import { MeetingTypeEntity } from './entities/meeting-type.entity';
+import { RecurringAppointmentEntity } from './entities/recurring-appointment.entity';
 import { WeeklyWindowEntity } from './entities/weekly-window.entity';
+import { RecurringAppointmentsController } from './recurring/recurring-appointments.controller';
+import { RecurringAppointmentsService } from './recurring/recurring-appointments.service';
 import { ScheduleSettingsController } from './schedule-settings.controller';
 import { ScheduleSettingsService } from './schedule-settings.service';
 
@@ -22,11 +25,12 @@ import { ScheduleSettingsService } from './schedule-settings.service';
       ClientMeetingTypeEntity,
       ExtraWindowEntity,
       AppointmentEntity,
+      RecurringAppointmentEntity,
     ]),
     ProviderSettingsModule,
   ],
-  controllers: [ScheduleSettingsController, AvailabilityController],
-  providers: [ScheduleSettingsService, AvailabilityService],
+  controllers: [ScheduleSettingsController, AvailabilityController, RecurringAppointmentsController],
+  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService],
   exports: [ScheduleSettingsService],
 })
 export class SchedulingModule {}

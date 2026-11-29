@@ -13,6 +13,7 @@ import {
 import type { AppointmentStatus } from '@app/shared/types';
 import { User } from '../../auth/entities/user.entity';
 import { MeetingTypeEntity } from './meeting-type.entity';
+import { RecurringAppointmentEntity } from './recurring-appointment.entity';
 
 /**
  * One booked meeting (ADR-0009): a row exists only once something is booked. Cancelling marks it
@@ -21,6 +22,7 @@ import { MeetingTypeEntity } from './meeting-type.entity';
  */
 @Entity({ name: 'appointments' })
 @Index('IDX_appointments_provider_starts_at', ['providerId', 'startsAt'])
+@Index('IDX_appointments_recurring_appointment_id', ['recurringAppointmentId'])
 @Check('CHK_appointments_order', '"starts_at" < "ends_at"')
 @Check('CHK_appointments_status', `"status" IN ('BOOKED', 'CANCELLED')`)
 @Exclusion(
@@ -52,6 +54,17 @@ export class AppointmentEntity {
   @ManyToOne(() => MeetingTypeEntity, { onDelete: 'NO ACTION' })
   @JoinColumn({ name: 'meeting_type_id', foreignKeyConstraintName: 'FK_appointments_meeting_type_id' })
   meetingType: MeetingTypeEntity;
+
+  /** The recurring rule that booked this appointment; null for a one-off booking. */
+  @Column({ name: 'recurring_appointment_id', type: 'uuid', nullable: true })
+  recurringAppointmentId: string | null;
+
+  @ManyToOne(() => RecurringAppointmentEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({
+    name: 'recurring_appointment_id',
+    foreignKeyConstraintName: 'FK_appointments_recurring_appointment_id',
+  })
+  recurringAppointment: RecurringAppointmentEntity | null;
 
   @Column({ name: 'starts_at', type: 'timestamptz' })
   startsAt: Date;

@@ -1,10 +1,12 @@
 export default {
   displayName: 'backend-e2e',
   preset: '../../jest.preset.js',
+  // Fails loudly unless the test database is in use and its schema is current.
   globalSetup: '<rootDir>/src/support/global-setup.ts',
-  globalTeardown: '<rootDir>/src/support/global-teardown.ts',
-  setupFiles: ['<rootDir>/src/support/test-setup.ts'],
+  setupFiles: ['<rootDir>/src/support/test-env.ts'],
   testEnvironment: 'node',
+  // One test file at a time: they share one database.
+  maxWorkers: 1,
   transform: {
     '^.+\\.[tj]s$': [
       'ts-jest',
