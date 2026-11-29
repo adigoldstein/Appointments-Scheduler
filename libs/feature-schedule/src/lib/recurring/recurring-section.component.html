@@ -1,5 +1,6 @@
-<ui-card title="תורים קבועים" subtitle="תור שחוזר כל שבוע באותו יום ובאותה שעה. נקבע ביומן לכל התאריכים הפתוחים, ובכל פעם שנפתחים תורים נוספים.">
+<ui-card>
   <div class="recurring">
+    <p class="hint">תור שחוזר כל שבוע באותו יום ובאותה שעה. נקבע ביומן לכל התאריכים הפתוחים, ובכל פעם שנפתחים תורים נוספים.</p>
     @if (statusMessage()) {
       <p class="success" role="status">{{ statusMessage() }}</p>
     }
@@ -9,7 +10,7 @@
 
     @if (rules.error()) {
       <div class="recurring__empty" role="alert">
-        <p>לא הצלחנו לטעון את התורים הקבועים.</p>
+        <p>לא הצלחנו לטעון את התורים החוזרים.</p>
         <ui-button variant="secondary" size="sm" (click)="rules.reload()">נסו שוב</ui-button>
       </div>
     } @else if (!rules.hasValue()) {
@@ -17,9 +18,9 @@
         <span class="recurring__bar"></span>
         <span class="recurring__bar"></span>
       </div>
-      <p class="recurring__visually-hidden" role="status">טוען את התורים הקבועים…</p>
+      <p class="recurring__visually-hidden" role="status">טוען את התורים החוזרים…</p>
     } @else if (list().length === 0) {
-      <p class="hint">אין תורים קבועים.</p>
+      <p class="hint">אין תורים חוזרים.</p>
     } @else {
       <ul class="recurring__list">
         @for (rule of list(); track rule.id) {
@@ -44,7 +45,7 @@
     }
 
     <div class="actions">
-      <ui-button [disabled]="!canAdd()" (click)="onOpenAdd()">הוספת תור קבוע</ui-button>
+      <ui-button [disabled]="!canAdd()" (click)="onOpenAdd()">הוספת תור חוזר</ui-button>
       @if (!canAdd()) {
         <span class="hint">צריך שעות פעילות וסוג פגישה אחד לפחות.</span>
       }
@@ -65,11 +66,11 @@
   }
 }
 
-<ui-modal [open]="deleteTarget() !== null" title="מחיקת תור קבוע" (close)="onCancelDelete()">
+<ui-modal [open]="deleteTarget() !== null" title="מחיקת תור חוזר" (close)="onCancelDelete()">
   @if (deleteTarget(); as target) {
     <div class="confirm">
       <p class="confirm__text">
-        למחוק את התור הקבוע של {{ target.rule.client.name }} ({{ ruleWhen(target.rule) }})?
+        למחוק את התור החוזר של {{ target.rule.client.name }} ({{ ruleWhen(target.rule) }})?
       </p>
       <p class="confirm__text" role="alert">
         @if (target.count === 0) {

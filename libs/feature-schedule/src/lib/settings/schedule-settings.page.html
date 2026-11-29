@@ -25,11 +25,6 @@
       [timeUnitMinutes]="settings.timeUnitMinutes"
       (saved)="onSettingsSaved($event)"
     />
-    <feature-schedule-recurring-section
-      [meetingTypes]="settings.meetingTypes"
-      [weeklyWindows]="settings.weeklyWindows"
-      [timeUnitMinutes]="settings.timeUnitMinutes"
-    />
   } @else if (notOnboarded()) {
     <div class="page__message">
       <p>קודם צריך להשלים את פרטי העסק.</p>

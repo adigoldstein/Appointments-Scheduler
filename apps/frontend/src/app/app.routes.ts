@@ -17,6 +17,8 @@ const usersListPage = () =>
   import('@app/feature-users').then((m) => m.featureUsersListRoutes);
 const scheduleSettingsPage = () =>
   import('@app/feature-schedule').then((m) => m.featureScheduleSettingsRoutes);
+const scheduleRecurringPage = () =>
+  import('@app/feature-schedule').then((m) => m.featureScheduleRecurringRoutes);
 const scheduleWeekPage = () =>
   import('@app/feature-schedule').then((m) => m.featureScheduleWeekRoutes);
 
@@ -81,6 +83,13 @@ export const appRoutes: Route[] = [
             loadChildren: scheduleWeekPage,
           },
           {
+            path: 'provider/recurring',
+            canActivate: [requireProviderGuard, onboardingGuard],
+            // Re-check when an Admin switches Provider on this page (same URL).
+            runGuardsAndResolvers: 'always',
+            loadChildren: scheduleRecurringPage,
+          },
+          {
             path: 'provider/schedule-settings',
             canActivate: [requireProviderGuard, onboardingGuard],
             // Re-check when an Admin switches Provider on this page (same URL).
@@ -124,6 +133,11 @@ export const appRoutes: Route[] = [
             path: 'schedule',
             canActivate: [onboardingGuard],
             loadChildren: scheduleWeekPage,
+          },
+          {
+            path: 'recurring',
+            canActivate: [onboardingGuard],
+            loadChildren: scheduleRecurringPage,
           },
           {
             path: 'schedule-settings',
