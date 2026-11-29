@@ -66,6 +66,7 @@
       [days]="days()"
       [today]="today()"
       (removeExtraWindow)="onAskRemove($event)"
+      (selectAppointment)="onSelectAppointment($event)"
     />
 
     <div class="week__phone">
@@ -85,7 +86,12 @@
         }
       </div>
       @if (selectedDay(); as day) {
-        <feature-schedule-day-agenda [day]="day" [today]="today()" (removeExtraWindow)="onAskRemove($event)" />
+        <feature-schedule-day-agenda
+          [day]="day"
+          [today]="today()"
+          (removeExtraWindow)="onAskRemove($event)"
+          (selectAppointment)="onSelectAppointment($event)"
+        />
       }
     </div>
   }
@@ -110,6 +116,26 @@
       [today]="today()"
       (closed)="extraWindowDialogOpen.set(false)"
       (created)="onExtraWindowCreated($event)"
+    />
+  }
+}
+
+@defer (when selectedAppointment() !== null) {
+  @if (selectedAppointment(); as appointment) {
+    <feature-schedule-appointment-dialog
+      [appointment]="appointment"
+      (closed)="selectedAppointment.set(null)"
+      (cancelled)="onAppointmentCancelled($event)"
+      (stale)="onAppointmentStale()"
+    />
+  }
+}
+
+@defer (when blockedBy() !== null) {
+  @if (blockedBy(); as appointments) {
+    <feature-schedule-shrink-blocked-dialog
+      [appointments]="appointments"
+      (closed)="blockedBy.set(null)"
     />
   }
 }

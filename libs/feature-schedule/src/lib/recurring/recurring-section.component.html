@@ -1,0 +1,93 @@
+<ui-card title="תורים קבועים" subtitle="תור שחוזר כל שבוע באותו יום ובאותה שעה. נקבע ביומן לכל התאריכים הפתוחים, ובכל פעם שנפתחים תורים נוספים.">
+  <div class="recurring">
+    @if (statusMessage()) {
+      <p class="success" role="status">{{ statusMessage() }}</p>
+    }
+    @if (actionError()) {
+      <p class="error" role="alert">{{ actionError() }}</p>
+    }
+
+    @if (rules.error()) {
+      <div class="recurring__empty" role="alert">
+        <p>לא הצלחנו לטעון את התורים הקבועים.</p>
+        <ui-button variant="secondary" size="sm" (click)="rules.reload()">נסו שוב</ui-button>
+      </div>
+    } @else if (!rules.hasValue()) {
+      <div class="recurring__skeleton" aria-hidden="true">
+        <span class="recurring__bar"></span>
+        <span class="recurring__bar"></span>
+      </div>
+      <p class="recurring__visually-hidden" role="status">טוען את התורים הקבועים…</p>
+    } @else if (list().length === 0) {
+      <p class="hint">אין תורים קבועים.</p>
+    } @else {
+      <ul class="recurring__list">
+        @for (rule of list(); track rule.id) {
+          <li class="recurring__item">
+            <div class="recurring__text">
+              <span class="recurring__client">{{ rule.client.name }}</span>
+              <span class="recurring__when">{{ ruleWhen(rule) }} · {{ rule.meetingType.name }}</span>
+              <span class="recurring__range">{{ ruleRange(rule) }}</span>
+            </div>
+            <ui-button
+              variant="ghost"
+              size="sm"
+              [loading]="previewingId() === rule.id"
+              [disabled]="previewingId() !== null"
+              (click)="onAskDelete(rule)"
+            >
+              מחיקה
+            </ui-button>
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="actions">
+      <ui-button [disabled]="!canAdd()" (click)="onOpenAdd()">הוספת תור קבוע</ui-button>
+      @if (!canAdd()) {
+        <span class="hint">צריך שעות פעילות וסוג פגישה אחד לפחות.</span>
+      }
+    </div>
+  </div>
+</ui-card>
+
+@defer (when addOpen()) {
+  @if (addOpen()) {
+    <feature-schedule-recurring-rule-dialog
+      [meetingTypes]="meetingTypes()"
+      [weeklyWindows]="weeklyWindows()"
+      [timeUnitMinutes]="timeUnitMinutes()"
+      [today]="today()"
+      (closed)="addOpen.set(false)"
+      (created)="onCreated($event)"
+    />
+  }
+}
+
+<ui-modal [open]="deleteTarget() !== null" title="מחיקת תור קבוע" (close)="onCancelDelete()">
+  @if (deleteTarget(); as target) {
+    <div class="confirm">
+      <p class="confirm__text">
+        למחוק את התור הקבוע של {{ target.rule.client.name }} ({{ ruleWhen(target.rule) }})?
+      </p>
+      <p class="confirm__text" role="alert">
+        @if (target.count === 0) {
+          לא ייבטלו תורים עתידיים.
+        } @else if (target.count === 1) {
+          ייבטל תור עתידי אחד. בטוח?
+        } @else {
+          ייבטלו {{ target.count }} תורים עתידיים. בטוח?
+        }
+        תורים שכבר היו נשארים.
+      </p>
+      @if (deleteError()) {
+        <p class="error" role="alert">{{ deleteError() }}</p>
+      }
+      <div class="actions">
+        <ui-button [loading]="deleting()" (click)="onConfirmDelete()">מחיקה</ui-button>
+        <ui-button variant="ghost" [disabled]="deleting()" (click)="onCancelDelete()">חזרה</ui-button>
+      </div>
+    </div>
+  }
+</ui-modal>

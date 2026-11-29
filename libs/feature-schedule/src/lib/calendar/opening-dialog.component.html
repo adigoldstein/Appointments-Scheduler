@@ -59,6 +59,27 @@
         }
       </p>
 
+      @if (preview.hasValue() && selectedIsValid()) {
+        @if (preview.value().skipped.length === 0) {
+          <p class="opening__skipped-empty">כל התורים הקבועים ייקבעו בתאריכים האלה.</p>
+        } @else {
+          <section class="opening__skipped" aria-labelledby="opening-skipped-title">
+            <h3 id="opening-skipped-title" class="opening__skipped-title">
+              {{ preview.value().skipped.length === 1 ? 'תור קבוע אחד לא ייקבע' : preview.value().skipped.length + ' תורים קבועים לא ייקבעו' }}
+            </h3>
+            <ul class="opening__skipped-list">
+              @for (entry of preview.value().skipped; track entry.date + entry.clientName + entry.meetingTypeName) {
+                <li class="opening__skipped-item">
+                  <span class="opening__skipped-when">{{ weekdayShortName(entry.date) }} {{ shortDate(entry.date) }}</span>
+                  <span class="opening__skipped-who">{{ entry.clientName }} · {{ entry.meetingTypeName }}</span>
+                  <span class="opening__skipped-reason">{{ skipLabels[entry.reason] }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+
       @if (error()) {
         <p class="opening__error" role="alert">{{ error() }}</p>
       }

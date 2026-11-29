@@ -14,7 +14,7 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService, ScheduleStore, israelToday } from '@app/shared/schedule';
-import { ExtraWindow, OpeningResponse, addDays, weekStartOf } from '@app/shared/types';
+import { ExtraWindow, OpeningResponse, ScheduleAppointment, addDays, weekStartOf } from '@app/shared/types';
 import { GENERIC_ERROR_MESSAGE } from '@app/shared/utils';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiIconComponent } from '@app/ui/icons';
@@ -27,6 +27,9 @@ import {
   weekRangeLabel,
   weekdayShortName,
 } from './calendar-format';
+import { shrinkBlocked } from '../common/schedule-errors';
+import { ShrinkBlockedDialogComponent } from '../shrink/shrink-blocked-dialog.component';
+import { AppointmentDialogComponent } from './appointment-dialog.component';
 import type { ExtraWindowTarget } from './calendar.types';
 import { DayAgendaComponent } from './day-agenda.component';
 import { ExtraWindowDialogComponent } from './extra-window-dialog.component';
@@ -43,10 +46,12 @@ import { WeekGridComponent } from './week-grid.component';
   selector: 'feature-schedule-week-page',
   standalone: true,
   imports: [
+    AppointmentDialogComponent,
     DayAgendaComponent,
     ExtraWindowDialogComponent,
     OpeningDialogComponent,
     RouterLink,
+    ShrinkBlockedDialogComponent,
     UiButtonComponent,
     UiIconComponent,
     UiModalComponent,
@@ -143,6 +148,10 @@ export class ScheduleWeekPageComponent {
   protected readonly removeTarget = signal<ExtraWindowTarget | null>(null);
   protected readonly removing = signal(false);
   protected readonly removeError = signal<string | null>(null);
+  /** The booked appointment whose details (and cancel) are open. */
+  protected readonly selectedAppointment = signal<ScheduleAppointment | null>(null);
+  /** Bookings that block removing an extra window (HTTP 409); the shrink popup shows while set. */
+  protected readonly blockedBy = signal<readonly ScheduleAppointment[] | null>(null);
   /** The result of the last change, announced politely; cleared by the next action. */
   protected readonly statusMessage = signal<string | null>(null);
 
@@ -158,6 +167,8 @@ export class ScheduleWeekPageComponent {
         this.openingDialogOpen.set(false);
         this.extraWindowDialogOpen.set(false);
         this.removeTarget.set(null);
+        this.selectedAppointment.set(null);
+        this.blockedBy.set(null);
         this.statusMessage.set(null);
       });
     });
@@ -250,11 +261,37 @@ export class ScheduleWeekPageComponent {
           }
 
           this.removing.set(false);
-          this.removeError.set(
-            status === 409 ? 'יש פגישות שנקבעו בחלון הזה, ולכן אי אפשר להסיר אותו.' : GENERIC_ERROR_MESSAGE,
-          );
+          const blocked = shrinkBlocked(error);
+
+          // Bookings fall outside the remaining hours: list them in the popup (nothing was removed).
+          if (blocked) {
+            this.removeTarget.set(null);
+            this.blockedBy.set(blocked.appointments);
+            return;
+          }
+
+          this.removeError.set(GENERIC_ERROR_MESSAGE);
         },
       });
+  }
+
+  protected onSelectAppointment(appointment: ScheduleAppointment): void {
+    this.statusMessage.set(null);
+    this.selectedAppointment.set(appointment);
+  }
+
+  protected onAppointmentCancelled(appointment: ScheduleAppointment): void {
+    this.selectedAppointment.set(null);
+    this.statusMessage.set(
+      `התור של ${appointment.client.name} ב-${shortDate(appointment.date)} בוטל.`,
+    );
+    this.reloadAfterChange();
+  }
+
+  /** The appointment changed elsewhere: drop the cache and load again, keeping the dialog (and its message) open. */
+  protected onAppointmentStale(): void {
+    this.store.clear();
+    this.reloadAfterChange();
   }
 
   /** For changes made elsewhere (e.g. a Client booking): drop the cache and load again. */

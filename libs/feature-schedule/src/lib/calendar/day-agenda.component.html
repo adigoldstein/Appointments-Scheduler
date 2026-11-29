@@ -35,10 +35,17 @@
     } @else {
       <ul class="agenda__appointments">
         @for (appointment of day().appointments; track appointment.id) {
-          <li class="agenda__appointment">
-            <span class="agenda__time" dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
-            <span class="agenda__name">{{ appointment.client.name }}</span>
-            <span class="agenda__type">{{ appointment.meetingType.name }}</span>
+          <li>
+            <button
+              type="button"
+              class="agenda__appointment"
+              [attr.aria-label]="'פרטי התור של ' + appointment.client.name + ', ' + isolatedTimeRange(appointment.start, appointment.end)"
+              (click)="selectAppointment.emit(appointment)"
+            >
+              <span class="agenda__time" dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
+              <span class="agenda__name">{{ appointment.client.name }}</span>
+              <span class="agenda__type">{{ appointment.meetingType.name }}</span>
+            </button>
           </li>
         }
       </ul>

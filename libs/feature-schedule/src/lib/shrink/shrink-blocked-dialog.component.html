@@ -1,0 +1,29 @@
+<ui-modal [open]="true" title="אי אפשר לבצע את השינוי" (close)="closed.emit()">
+  <div class="blocked">
+    <p class="blocked__intro">
+      לא בוצע שינוי, כי {{ appointments().length === 1 ? 'תור אחד שנקבע ייצא' : 'תורים שנקבעו ייצאו' }} מחוץ לשעות
+      הפעילות. ביטלו {{ appointments().length === 1 ? 'אותו' : 'אותם' }} ביומן ונסו שוב.
+      @if (keepsEdits()) {
+        מה שערכתם נשאר על המסך.
+      }
+    </p>
+
+    <ul class="blocked__list" aria-label="התורים שמונעים את השינוי">
+      @for (appointment of appointments(); track appointment.id) {
+        <li class="blocked__item">
+          <span class="blocked__when">
+            {{ weekdayShortName(appointment.date) }} {{ shortDate(appointment.date) }},
+            <span dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
+          </span>
+          <span class="blocked__who">{{ appointment.client.name }}</span>
+          <span class="blocked__type">{{ appointment.meetingType.name }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="blocked__actions">
+      <ui-button (click)="onGoToCalendar()">למעבר ליומן</ui-button>
+      <ui-button variant="ghost" (click)="closed.emit()">סגירה</ui-button>
+    </div>
+  </div>
+</ui-modal>

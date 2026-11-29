@@ -25,7 +25,8 @@ import { GENERIC_ERROR_MESSAGE } from '@app/shared/utils';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiModalComponent } from '@app/ui/modal';
 import type { OpeningShortcut } from './calendar.types';
-import { shortDate, weeksLabel } from './calendar-format';
+import { SKIP_REASON_LABELS } from '../common/schedule-labels';
+import { shortDate, weekdayShortName, weeksLabel } from './calendar-format';
 
 /**
  * "פתיחת תורים" (plan step 5b, ADR-0009): moves "open until" forward. A date picker limited to
@@ -54,6 +55,8 @@ export class OpeningDialogComponent {
 
   protected readonly shortDate = shortDate;
   protected readonly weeksLabel = weeksLabel;
+  protected readonly weekdayShortName = weekdayShortName;
+  protected readonly skipLabels = SKIP_REASON_LABELS;
   protected readonly settingsUrl = computed(
     () => `${this.actingContext.providerBaseUrl() ?? '/provider'}/schedule-settings`,
   );
