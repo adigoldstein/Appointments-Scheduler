@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProviderSettingsModule } from '../provider-settings/provider-settings.module';
+import { AppointmentsController } from './appointments/appointments.controller';
+import { AppointmentsService } from './appointments/appointments.service';
 import { AvailabilityController } from './availability/availability.controller';
 import { AvailabilityService } from './availability/availability.service';
 import { AppointmentEntity } from './entities/appointment.entity';
+import { AppointmentEventEntity } from './entities/appointment-event.entity';
 import { ClientMeetingTypeEntity } from './entities/client-meeting-type.entity';
 import { ExtraWindowEntity } from './entities/extra-window.entity';
 import { MeetingTypeEntity } from './entities/meeting-type.entity';
@@ -25,12 +28,18 @@ import { ScheduleSettingsService } from './schedule-settings.service';
       ClientMeetingTypeEntity,
       ExtraWindowEntity,
       AppointmentEntity,
+      AppointmentEventEntity,
       RecurringAppointmentEntity,
     ]),
     ProviderSettingsModule,
   ],
-  controllers: [ScheduleSettingsController, AvailabilityController, RecurringAppointmentsController],
-  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService],
+  controllers: [
+    ScheduleSettingsController,
+    AvailabilityController,
+    RecurringAppointmentsController,
+    AppointmentsController,
+  ],
+  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService, AppointmentsService],
   exports: [ScheduleSettingsService],
 })
 export class SchedulingModule {}

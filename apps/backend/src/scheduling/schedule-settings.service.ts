@@ -22,7 +22,9 @@ import { ReplaceWeeklyWindowsDto } from './dto/replace-weekly-windows.dto';
 import { UpdateMeetingTypeDto } from './dto/update-meeting-type.dto';
 import { UpdateScheduleSettingsDto } from './dto/update-schedule-settings.dto';
 import { israelNow } from './availability/israel-time';
+import { loadWeeklyWindows } from './availability/availability-data';
 import { overlapsOrTouches } from './availability/free-times';
+import { assertBookingsStillFit } from './availability/shrink-guard';
 import { AppointmentEntity } from './entities/appointment.entity';
 import { ClientMeetingTypeEntity } from './entities/client-meeting-type.entity';
 import { ExtraWindowEntity } from './entities/extra-window.entity';
@@ -160,6 +162,10 @@ export class ScheduleSettingsService {
     return this.dataSource.transaction(async (manager) => {
       await this.lockSettings(manager, providerId);
       await assertApartFromExtraWindows(manager, providerId, dto.windows);
+      await assertBookingsStillFit(manager, providerId, {
+        weekly: dto.windows,
+        affects: await changedWeekdays(manager, providerId, dto.windows),
+      });
       await manager.delete(WeeklyWindowEntity, { providerId });
 
       if (dto.windows.length > 0) {
@@ -286,6 +292,25 @@ async function assertApartFromExtraWindows(
       );
     }
   }
+}
+
+/** A predicate for the dates whose weekday has different weekly windows after the change. */
+async function changedWeekdays(
+  manager: EntityManager,
+  providerId: string,
+  windows: readonly WeeklyWindow[],
+): Promise<(date: string) => boolean> {
+  const signature = (list: readonly WeeklyWindow[], weekday: number) =>
+    list
+      .filter((window) => window.weekday === weekday)
+      .map((window) => `${window.start}-${window.end}`)
+      .sort()
+      .join();
+  const before = await loadWeeklyWindows(manager, providerId);
+  const changed = new Set(
+    [0, 1, 2, 3, 4, 5, 6].filter((weekday) => signature(before, weekday) !== signature(windows, weekday)),
+  );
+  return (date) => changed.has(weekdayOf(date));
 }
 
 function assertFitsTimeUnit(lengthMinutes: number, timeUnitMinutes: number): void {

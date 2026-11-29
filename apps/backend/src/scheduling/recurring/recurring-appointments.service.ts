@@ -1,19 +1,23 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, MoreThan } from 'typeorm';
 import {
   CreateRecurringAppointmentResponse,
   RecurringAppointment,
   RecurringPreviewResponse,
+  RecurringRemovalPreviewResponse,
+  RemoveRecurringResponse,
   Role,
   addDays,
   isValidDate,
 } from '@app/shared/types';
 import { User } from '../../auth/entities/user.entity';
 import { ProviderSettings } from '../../provider-settings/entities/provider-settings.entity';
-import { hhmm } from '../availability/availability-data';
+import { hhmm, toLocalBooking, toScheduleAppointment } from '../availability/availability-data';
 import { israelNow } from '../availability/israel-time';
+import { cancelAppointment } from '../booking/cancel-appointment';
 import { CreateRecurringAppointmentDto } from '../dto/create-recurring-appointment.dto';
+import { AppointmentEntity } from '../entities/appointment.entity';
 import { MeetingTypeEntity } from '../entities/meeting-type.entity';
 import { RecurringAppointmentEntity } from '../entities/recurring-appointment.entity';
 import { WeeklyWindowEntity } from '../entities/weekly-window.entity';
@@ -80,6 +84,57 @@ export class RecurringAppointmentsService {
       };
     });
   }
+
+  /** What removing the rule would cancel: its `BOOKED` appointments that start after now. */
+  async removalPreview(providerId: string, ruleId: string): Promise<RecurringRemovalPreviewResponse> {
+    const manager = this.dataSource.manager;
+    await requireRule(manager, providerId, ruleId);
+    const appointments = (await futureBookings(manager, providerId, ruleId)).map(toLocalBooking).map(toScheduleAppointment);
+    return { count: appointments.length, appointments };
+  }
+
+  /**
+   * Cancels every future `BOOKED` appointment of the rule (each with its event) and deletes the
+   * rule, in one transaction. Past and already cancelled appointments stay (their link to the
+   * rule is cleared by the foreign key).
+   */
+  remove(providerId: string, actorId: string, ruleId: string): Promise<RemoveRecurringResponse> {
+    return this.dataSource.transaction(async (manager) => {
+      await requireSettings(manager, providerId, true);
+      const rule = await requireRule(manager, providerId, ruleId);
+      const future = await futureBookings(manager, providerId, ruleId);
+
+      for (const appointment of future) {
+        await cancelAppointment(manager, appointment, actorId);
+      }
+
+      await manager.remove(rule);
+      return { cancelled: future.length };
+    });
+  }
+}
+
+/** The Provider's own rule; a missing or foreign one gets the same answer (tenant isolation). */
+async function requireRule(
+  manager: EntityManager,
+  providerId: string,
+  ruleId: string,
+): Promise<RecurringAppointmentEntity> {
+  const rule = await manager.findOne(RecurringAppointmentEntity, { where: { id: ruleId, providerId } });
+
+  if (!rule) {
+    throw new NotFoundException('Recurring appointment not found');
+  }
+
+  return rule;
+}
+
+function futureBookings(manager: EntityManager, providerId: string, ruleId: string): Promise<AppointmentEntity[]> {
+  return manager.find(AppointmentEntity, {
+    where: { providerId, recurringAppointmentId: ruleId, status: 'BOOKED', startsAt: MoreThan(new Date()) },
+    relations: { client: true, meetingType: true },
+    order: { startsAt: 'ASC' },
+  });
 }
 
 /**
