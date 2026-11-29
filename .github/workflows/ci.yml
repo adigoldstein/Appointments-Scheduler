@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Fresh, empty PostgreSQL per run. The e2e:db script creates appointments_test in it.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci-test-password-not-real
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_user"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Test-only fake values. No .env file exists on the runner, so everything the backend,
+    # the migration script and the e2e tests read is set here.
+    env:
+      DB_HOST: localhost
+      DB_PORT: '5432'
+      DB_USERNAME: ci_user
+      DB_PASSWORD: ci-test-password-not-real
+      DB_DATABASE: appointments_test
+      JWT_ACCESS_SECRET: ci-fake-access-secret-not-for-real-use
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_SECRET: ci-fake-refresh-secret-not-for-real-use
+      JWT_REFRESH_EXPIRES_IN: 7d
+      BCRYPT_SALT_ROUNDS: '4'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npx nx run-many -t lint --all --skip-nx-cache
+
+      - name: Build frontend
+        run: npx nx build frontend --skip-nx-cache
+
+      - name: Build backend
+        run: npx nx build backend --skip-nx-cache
+
+      - name: Backend unit tests
+        run: npx jest -c apps/backend/jest.config.cts
+
+      - name: Prepare test database
+        run: npm run e2e:db
+
+      - name: Backend API tests
+        run: npx nx e2e backend-e2e --skip-nx-cache
