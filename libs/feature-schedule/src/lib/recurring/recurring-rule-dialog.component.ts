@@ -27,9 +27,8 @@ import { debouncedSearch } from '@app/shared/utils';
 import { UiAutocompleteComponent, UiAutocompleteOption } from '@app/ui/autocomplete';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiModalComponent } from '@app/ui/modal';
-import { shortDate, weekdayShortName } from '../calendar/calendar-format';
+import { SKIP_REASON_LABELS, shortDate, weekdayShortName } from '@app/shared/schedule-components';
 import { toScheduleErrorMessage } from '../common/schedule-errors';
-import { SKIP_REASON_LABELS } from '../common/schedule-labels';
 import { WEEKDAY_NAMES } from '../settings/schedule-settings.constants';
 
 /** How many Clients the autocomplete lists at once. */

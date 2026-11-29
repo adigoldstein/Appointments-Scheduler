@@ -117,7 +117,7 @@ The `ScheduleStore` and the refresh button arrive with the first screen that loa
 
 ## Decision 8: recurring rules get their own page (decided after step 6c)
 
-- Recurring rules are not a setting, so they leave the "הגדרות תורים" page (where step 6c put them) and get their own page, "תורים קבועים", in the scheduling area next to "יומן" and "הגדרות תורים". The rule list, the rule form and the delete flow live only there.
+- Recurring rules are not a setting, so they leave the "הגדרות תורים" page (where step 6c put them) and get their own page, "תורים חוזרים", in the scheduling area next to "יומן" and "הגדרות תורים". The rule list, the rule form and the delete flow live only there.
 - The Provider home page (step 7) shows a card with the number of active rules and a link to that page. It does not hold the form.
 - The one-time appointment form (see "Deferred" in the roadmap) may later sit on the same page with a "פעם אחת / קבוע" switch, so one-time and recurring bookings are created in one place.
 - Moving the section is a UI change to the 6c work. It is a separate step after approval, before step 7.

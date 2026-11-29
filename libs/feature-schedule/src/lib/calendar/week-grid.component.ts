@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { toMinutes, toTimeOfDay, type ScheduleAppointment, type ScheduleDay, type ScheduleWindow } from '@app/shared/types';
 import { UiIconComponent } from '@app/ui/icons';
-import type { ExtraWindowTarget } from './calendar.types';
 import {
   hourAxis,
   isolatedTimeRange,
@@ -9,7 +8,8 @@ import {
   shortDate,
   timeRange,
   weekdayName,
-} from './calendar-format';
+  type ExtraWindowTarget,
+} from '@app/shared/schedule-components';
 
 /**
  * The week as a grid (desktop): a column per day, hours down the side. Working hours are white,

@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { ScheduleAppointment, ScheduleDay, ScheduleWindow } from '@app/shared/types';
 import { UiIconComponent } from '@app/ui/icons';
-import type { ExtraWindowTarget } from './calendar.types';
 import {
   isolatedTimeRange,
   removableExtraWindow,
   shortDate,
   timeRange,
   weekdayName,
-} from './calendar-format';
+  type ExtraWindowTarget,
+} from '@app/shared/schedule-components';
 
 /** One day as a list (phones): its hours, then its booked appointments by time. Presentational. */
 @Component({

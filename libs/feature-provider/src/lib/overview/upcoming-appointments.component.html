@@ -1,0 +1,44 @@
+<ui-card title="התורים הקרובים">
+  @if (days.error()) {
+    <div class="upcoming__message" role="alert">
+      <p>לא הצלחנו לטעון את התורים הקרובים.</p>
+      <ui-button variant="secondary" size="sm" (click)="days.reload()">נסו שוב</ui-button>
+    </div>
+  } @else if (!days.hasValue()) {
+    <div class="upcoming__skeleton" aria-hidden="true">
+      <span class="upcoming__bar"></span>
+      <span class="upcoming__bar"></span>
+      <span class="upcoming__bar"></span>
+    </div>
+    <p class="upcoming__visually-hidden" role="status">טוען את התורים הקרובים…</p>
+  } @else if (groups().length === 0) {
+    <p class="upcoming__empty">אין תורים קרובים בשבועיים הקרובים.</p>
+  } @else {
+    @for (group of groups(); track group.date) {
+      <section class="upcoming__day" [attr.aria-label]="weekdayName(group.date) + ' ' + shortDate(group.date)">
+        <h3 class="upcoming__date">
+          {{ weekdayName(group.date) }}, {{ shortDate(group.date) }}
+          @if (group.date === today()) {
+            <span class="upcoming__badge">היום</span>
+          }
+        </h3>
+        <ul class="upcoming__list">
+          @for (appointment of group.appointments; track appointment.id) {
+            <li class="upcoming__item">
+              <span class="upcoming__time" dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
+              <span class="upcoming__name">{{ appointment.client.name }}</span>
+              <span class="upcoming__type">{{ appointment.meetingType.name }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (hasMore()) {
+      <p class="upcoming__more">יש עוד תורים. הם מופיעים ביומן.</p>
+    }
+  }
+
+  @if (days.hasValue()) {
+    <a class="upcoming__link" [routerLink]="scheduleUrl()">לצפייה ביומן</a>
+  }
+</ui-card>

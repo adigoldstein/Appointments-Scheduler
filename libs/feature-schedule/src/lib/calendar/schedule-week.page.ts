@@ -20,20 +20,20 @@ import { UiButtonComponent } from '@app/ui/button';
 import { UiIconComponent } from '@app/ui/icons';
 import { UiModalComponent } from '@app/ui/modal';
 import {
+  OpeningDialogComponent,
   clockTime,
   isolatedTimeRange,
   shortDate,
   timeRange,
   weekRangeLabel,
   weekdayShortName,
-} from './calendar-format';
+  type ExtraWindowTarget,
+} from '@app/shared/schedule-components';
 import { shrinkBlocked } from '../common/schedule-errors';
 import { ShrinkBlockedDialogComponent } from '../shrink/shrink-blocked-dialog.component';
 import { AppointmentDialogComponent } from './appointment-dialog.component';
-import type { ExtraWindowTarget } from './calendar.types';
 import { DayAgendaComponent } from './day-agenda.component';
 import { ExtraWindowDialogComponent } from './extra-window-dialog.component';
-import { OpeningDialogComponent } from './opening-dialog.component';
 import { WeekGridComponent } from './week-grid.component';
 
 /**
