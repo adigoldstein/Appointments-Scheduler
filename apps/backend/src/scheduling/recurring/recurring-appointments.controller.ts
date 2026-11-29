@@ -1,8 +1,22 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import {
   CreateRecurringAppointmentResponse,
   RecurringAppointment,
   RecurringPreviewResponse,
+  RecurringRemovalPreviewResponse,
+  RemoveRecurringResponse,
   Role,
 } from '@app/shared/types';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
@@ -51,6 +65,26 @@ export class RecurringAppointmentsController {
     @CurrentUser() actor: AuthenticatedUserPayload,
   ): Promise<CreateRecurringAppointmentResponse> {
     return this.recurringAppointmentsService.create(await this.target(actor, query), actor.userId, dto);
+  }
+
+  /** Nothing is changed: the future appointments that removing the rule would cancel. */
+  @Get(':ruleId/removal-preview')
+  async removalPreview(
+    @Param('ruleId', ParseUUIDPipe) ruleId: string,
+    @Query() query: ProviderTargetQueryDto,
+    @CurrentUser() actor: AuthenticatedUserPayload,
+  ): Promise<RecurringRemovalPreviewResponse> {
+    return this.recurringAppointmentsService.removalPreview(await this.target(actor, query), ruleId);
+  }
+
+  /** Cancels the rule's future appointments and deletes the rule, in one transaction. */
+  @Delete(':ruleId')
+  async remove(
+    @Param('ruleId', ParseUUIDPipe) ruleId: string,
+    @Query() query: ProviderTargetQueryDto,
+    @CurrentUser() actor: AuthenticatedUserPayload,
+  ): Promise<RemoveRecurringResponse> {
+    return this.recurringAppointmentsService.remove(await this.target(actor, query), actor.userId, ruleId);
   }
 
   private target(actor: AuthenticatedUserPayload, query: ProviderTargetQueryDto): Promise<string> {

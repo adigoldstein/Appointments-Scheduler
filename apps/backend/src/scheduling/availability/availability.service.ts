@@ -1,11 +1,10 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { Between, DataSource, IsNull, LessThan, MoreThan } from 'typeorm';
+import { Between, DataSource, IsNull } from 'typeorm';
 import {
   DayFreeTimes,
   ExtraWindow,
@@ -28,7 +27,6 @@ import { CreateExtraWindowDto } from '../dto/create-extra-window.dto';
 import { FreeTimesQueryDto } from '../dto/free-times-query.dto';
 import { OpenPeriodDto } from '../dto/open-period.dto';
 import { ScheduleRangeQueryDto } from '../dto/schedule-range-query.dto';
-import { AppointmentEntity } from '../entities/appointment.entity';
 import { ExtraWindowEntity } from '../entities/extra-window.entity';
 import { MeetingTypeEntity } from '../entities/meeting-type.entity';
 import { WeeklyWindowEntity } from '../entities/weekly-window.entity';
@@ -41,6 +39,7 @@ import {
   loadExtraWindows,
   loadWeeklyWindows,
   toLocalBooking,
+  toScheduleAppointment,
 } from './availability-data';
 import type { MinuteRange } from './availability.types';
 import {
@@ -50,7 +49,8 @@ import {
   windowsForDate,
   windowsOnDate,
 } from './free-times';
-import { fromIsraelTime, israelNow } from './israel-time';
+import { israelNow } from './israel-time';
+import { assertBookingsStillFit } from './shrink-guard';
 
 /**
  * Availability (ADR-0009, step 4b): one-off extra windows, opening a period, free times and the
@@ -116,7 +116,7 @@ export class AvailabilityService {
     });
   }
 
-  /** Refused while booked appointments fall inside it (cancelling them comes with step 6). */
+  /** Refused (409 with the list) while future booked appointments on its date would no longer fit (decision 5). */
   deleteExtraWindow(providerId: string, extraWindowId: string): Promise<void> {
     return this.dataSource.transaction(async (manager) => {
       await requireSettings(manager, providerId, true);
@@ -128,19 +128,11 @@ export class AvailabilityService {
         throw new NotFoundException('Extra window not found');
       }
 
-      const booked = await manager.exists(AppointmentEntity, {
-        where: {
-          providerId,
-          status: 'BOOKED',
-          startsAt: LessThan(fromIsraelTime(window.date, toMinutes(window.endTime))),
-          endsAt: MoreThan(fromIsraelTime(window.date, toMinutes(window.startTime))),
-        },
+      await assertBookingsStillFit(manager, providerId, {
+        weekly: await loadWeeklyWindows(manager, providerId),
+        removedExtraWindowId: window.id,
+        affects: (date) => date === window.date,
       });
-
-      if (booked) {
-        throw new ConflictException('The extra window has booked appointments');
-      }
-
       await manager.remove(window);
     });
   }
@@ -246,17 +238,7 @@ export class AvailabilityService {
       date,
       open: isOpenForBooking(date, today, settings.openUntil),
       windows: windowsOnDate(date, weekly, extra),
-      appointments: (bookingsByDate.get(date) ?? []).map(({ appointment, range }) => ({
-        id: appointment.id,
-        date,
-        start: toTimeOfDay(range.start),
-        end: toTimeOfDay(range.end),
-        client: {
-          id: appointment.clientId,
-          name: `${appointment.client.firstName} ${appointment.client.lastName}`,
-        },
-        meetingType: { id: appointment.meetingTypeId, name: appointment.meetingType.name },
-      })),
+      appointments: (bookingsByDate.get(date) ?? []).map(toScheduleAppointment),
     }));
   }
 }

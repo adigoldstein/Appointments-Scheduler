@@ -1,5 +1,5 @@
 import { Between, EntityManager, LessThan, MoreThan } from 'typeorm';
-import { WeeklyWindow, addDays, daysBetween } from '@app/shared/types';
+import { ScheduleAppointment, WeeklyWindow, addDays, daysBetween, toTimeOfDay } from '@app/shared/types';
 import { AppointmentEntity } from '../entities/appointment.entity';
 import { ExtraWindowEntity } from '../entities/extra-window.entity';
 import { WeeklyWindowEntity } from '../entities/weekly-window.entity';
@@ -59,6 +59,18 @@ export function toLocalBooking(appointment: AppointmentEntity): LocalBooking {
     appointment,
     date: start.date,
     range: { start: start.minutes, end: end.minutes + daysBetween(start.date, end.date) * 1440 },
+  };
+}
+
+/** An appointment (loaded with its client and meeting type) as the schedule shows it. */
+export function toScheduleAppointment({ appointment, date, range }: LocalBooking): ScheduleAppointment {
+  return {
+    id: appointment.id,
+    date,
+    start: toTimeOfDay(range.start),
+    end: toTimeOfDay(range.end),
+    client: { id: appointment.clientId, name: `${appointment.client.firstName} ${appointment.client.lastName}` },
+    meetingType: { id: appointment.meetingTypeId, name: appointment.meetingType.name },
   };
 }
 

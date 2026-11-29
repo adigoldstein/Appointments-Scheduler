@@ -1,13 +1,15 @@
 import { EntityManager } from 'typeorm';
 import { fromIsraelTime } from '../availability/israel-time';
 import { AppointmentEntity } from '../entities/appointment.entity';
+import { AppointmentEventEntity } from '../entities/appointment-event.entity';
 import type { BookAppointmentInput } from './booking.types';
 
 /** Postgres error code for an exclusion-constraint violation (`EXC_appointments_no_overlap`). */
 const EXCLUSION_VIOLATION = '23P01';
 
 /**
- * The one place an appointment row is created (recurring rules now, Clients booking in Epic 5).
+ * The one place an appointment row is created (recurring rules now, Clients booking in Epic 5),
+ * together with its `BOOKED` event.
  * It only writes: whether the time is free is decided by the caller from the free-time
  * calculation, and Postgres' exclusion constraint is the backstop that throws if two bookings
  * race for the same time (see `isOverlapViolation`). It must run inside a transaction, so the
@@ -21,7 +23,7 @@ export async function bookAppointment(
     throw new Error('bookAppointment must run inside a transaction');
   }
 
-  return manager.save(
+  const appointment = await manager.save(
     manager.create(AppointmentEntity, {
       providerId: input.providerId,
       clientId: input.clientId,
@@ -34,6 +36,15 @@ export async function bookAppointment(
       createdBy: input.createdBy,
     }),
   );
+
+  await manager.insert(AppointmentEventEntity, {
+    appointmentId: appointment.id,
+    providerId: appointment.providerId,
+    kind: 'BOOKED',
+    actorId: input.createdBy,
+  });
+
+  return appointment;
 }
 
 /** Whether an error is Postgres refusing an overlapping `BOOKED` appointment. */

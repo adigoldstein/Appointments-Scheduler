@@ -23,7 +23,7 @@ module.exports = async function () {
   try {
     await client.connect();
     const { rows } = await client.query(
-      `SELECT to_regclass('public.recurring_appointments') AS recurring`,
+      `SELECT to_regclass('public.appointment_events') AS recurring`,
     );
 
     if (!rows[0]?.recurring) {
