@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { toMinutes, toTimeOfDay, type ScheduleDay, type ScheduleWindow } from '@app/shared/types';
+import { toMinutes, toTimeOfDay, type ScheduleAppointment, type ScheduleDay, type ScheduleWindow } from '@app/shared/types';
 import { UiIconComponent } from '@app/ui/icons';
 import type { ExtraWindowTarget } from './calendar.types';
 import {
@@ -27,6 +27,8 @@ import {
 export class WeekGridComponent {
   /** Asked to delete an extra window (today or later); the page confirms and deletes. */
   readonly removeExtraWindow = output<ExtraWindowTarget>();
+  /** A booked appointment was clicked; the page opens its details. */
+  readonly selectAppointment = output<ScheduleAppointment>();
   readonly days = input.required<readonly ScheduleDay[]>();
   readonly today = input.required<string>();
 

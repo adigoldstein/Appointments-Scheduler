@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { ScheduleDay, ScheduleWindow } from '@app/shared/types';
+import type { ScheduleAppointment, ScheduleDay, ScheduleWindow } from '@app/shared/types';
 import { UiIconComponent } from '@app/ui/icons';
 import type { ExtraWindowTarget } from './calendar.types';
 import {
@@ -22,6 +22,8 @@ import {
 export class DayAgendaComponent {
   /** Asked to delete an extra window (today or later); the page confirms and deletes. */
   readonly removeExtraWindow = output<ExtraWindowTarget>();
+  /** A booked appointment was clicked; the page opens its details. */
+  readonly selectAppointment = output<ScheduleAppointment>();
   readonly day = input.required<ScheduleDay>();
   readonly today = input.required<string>();
 

@@ -1,0 +1,127 @@
+<ui-modal [open]="true" title="תור קבוע" (close)="closed.emit()">
+  @if (preview(); as result) {
+    <div class="rule">
+      <p class="rule__summary" role="status">
+        @if (booked().length === 0) {
+          לא ייקבעו תורים כרגע.
+        } @else {
+          ייקבעו {{ booked().length === 1 ? 'תור אחד' : booked().length + ' תורים' }}.
+        }
+        @if (later().length > 0) {
+          עוד {{ later().length === 1 ? 'תאריך אחד' : later().length + ' תאריכים' }} ייקבעו כשיפתחו תורים להזמנה.
+        }
+      </p>
+
+      @if (skipped().length > 0) {
+        <section class="rule__block rule__block--skipped" aria-labelledby="rule-skipped-title">
+          <h3 id="rule-skipped-title" class="rule__block-title">
+            לא ייקבעו {{ skipped().length === 1 ? 'תור אחד' : skipped().length + ' תורים' }}
+          </h3>
+          <ul class="rule__list">
+            @for (date of skipped(); track date.date) {
+              <li class="rule__item">
+                <span>{{ weekdayShortName(date.date) }} {{ shortDate(date.date) }}</span>
+                <span class="rule__reason">{{ date.reason ? skipLabels[date.reason] : '' }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (booked().length > 0) {
+        <details class="rule__block">
+          <summary class="rule__block-title">התאריכים שייקבעו ({{ booked().length }})</summary>
+          <ul class="rule__chips">
+            @for (date of booked(); track date.date) {
+              <li class="rule__chip">{{ shortDate(date.date) }}</li>
+            }
+          </ul>
+        </details>
+      }
+
+      @if (error()) {
+        <p class="rule__error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="rule__actions">
+        <ui-button [loading]="saving()" (click)="onSave()">שמירה</ui-button>
+        <ui-button variant="ghost" [disabled]="saving()" (click)="onBackToForm()">חזרה לעריכה</ui-button>
+      </div>
+    </div>
+  } @else {
+    <form class="rule" [formGroup]="form" (ngSubmit)="onPreview()" novalidate>
+      <p class="rule__intro">תור שחוזר כל שבוע באותו יום ובאותה שעה, לאותו לקוח.</p>
+
+      <ui-autocomplete
+        label="לקוח"
+        placeholder="חיפוש לפי שם או אימייל"
+        clearLabel="ביטול בחירת הלקוח"
+        emptyText="לא נמצאו לקוחות פעילים"
+        [(query)]="clientQuery"
+        [value]="form.controls.client.value"
+        (valueChange)="onClientChange($event)"
+        [options]="clientSearch.results()"
+        [loading]="clientSearch.loading()"
+      />
+
+      <label class="rule__field">
+        <span class="rule__label">סוג פגישה</span>
+        <select class="rule__input" formControlName="meetingTypeId">
+          @for (type of meetingTypes(); track type.id) {
+            <option [value]="type.id">{{ type.name }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="rule__row">
+        <label class="rule__field">
+          <span class="rule__label">יום בשבוע</span>
+          <select class="rule__input" formControlName="weekday">
+            <option value="" disabled>בחירת יום</option>
+            @for (day of weekdays(); track day.weekday) {
+              <option [value]="day.weekday">{{ day.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="rule__field">
+          <span class="rule__label">שעת התחלה</span>
+          <input
+            class="rule__input"
+            type="time"
+            dir="ltr"
+            formControlName="startTime"
+            [attr.step]="timeStepSeconds()"
+          />
+        </label>
+      </div>
+
+      <div class="rule__row">
+        <label class="rule__field">
+          <span class="rule__label">מתאריך</span>
+          <input class="rule__input" type="date" dir="ltr" formControlName="startDate" [min]="today()" />
+        </label>
+        <label class="rule__field">
+          <span class="rule__label">עד תאריך (לא חובה)</span>
+          <input
+            class="rule__input"
+            type="date"
+            dir="ltr"
+            formControlName="endDate"
+            [min]="form.controls.startDate.value || today()"
+          />
+        </label>
+      </div>
+
+      @if (submitted() && problem()) {
+        <p class="rule__error" role="alert">{{ problem() }}</p>
+      } @else if (error()) {
+        <p class="rule__error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="rule__actions">
+        <ui-button type="submit" [loading]="loadingPreview()">בדיקה</ui-button>
+        <ui-button variant="ghost" (click)="closed.emit()">סגירה</ui-button>
+      </div>
+    </form>
+  }
+</ui-modal>

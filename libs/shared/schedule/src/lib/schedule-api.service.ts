@@ -4,11 +4,17 @@ import { Observable, Subject, tap } from 'rxjs';
 import { API_BASE_URL } from '@app/shared/api';
 import {
   CreateExtraWindowRequest,
+  CreateRecurringAppointmentRequest,
+  CreateRecurringAppointmentResponse,
   CreateMeetingTypeRequest,
   ExtraWindow,
   MeetingType,
   OpeningPreviewResponse,
   OpeningResponse,
+  RecurringAppointment,
+  RecurringPreviewResponse,
+  RecurringRemovalPreviewResponse,
+  RemoveRecurringResponse,
   ReplaceWeeklyWindowsRequest,
   ScheduleDay,
   ScheduleSettingsResponse,
@@ -123,6 +129,64 @@ export class ScheduleApiService {
   deleteExtraWindow(extraWindowId: string, providerId: string | null): Observable<void> {
     return this.http
       .delete<void>(this.url('extra-windows/' + extraWindowId), { params: targetParams(providerId) })
+      .pipe(this.announceChange());
+  }
+
+  // --- recurring rules and cancellations (step 6) ---
+
+  listRecurring(providerId: string | null): Observable<RecurringAppointment[]> {
+    return this.http.get<RecurringAppointment[]>(this.url('recurring-appointments'), {
+      params: targetParams(providerId),
+    });
+  }
+
+  /** What saving the rule would do, date by date; nothing is saved. */
+  previewRecurring(
+    payload: CreateRecurringAppointmentRequest,
+    providerId: string | null,
+  ): Observable<RecurringPreviewResponse> {
+    return this.http.post<RecurringPreviewResponse>(this.url('recurring-appointments/preview'), payload, {
+      params: targetParams(providerId),
+    });
+  }
+
+  createRecurring(
+    payload: CreateRecurringAppointmentRequest,
+    providerId: string | null,
+  ): Observable<CreateRecurringAppointmentResponse> {
+    return this.http
+      .post<CreateRecurringAppointmentResponse>(this.url('recurring-appointments'), payload, {
+        params: targetParams(providerId),
+      })
+      .pipe(this.announceChange());
+  }
+
+  /** The future appointments that deleting the rule would cancel; nothing is changed. */
+  getRecurringRemovalPreview(
+    ruleId: string,
+    providerId: string | null,
+  ): Observable<RecurringRemovalPreviewResponse> {
+    return this.http.get<RecurringRemovalPreviewResponse>(
+      this.url(`recurring-appointments/${ruleId}/removal-preview`),
+      { params: targetParams(providerId) },
+    );
+  }
+
+  /** Deletes the rule and cancels its future appointments; past ones stay. */
+  deleteRecurring(ruleId: string, providerId: string | null): Observable<RemoveRecurringResponse> {
+    return this.http
+      .delete<RemoveRecurringResponse>(this.url(`recurring-appointments/${ruleId}`), {
+        params: targetParams(providerId),
+      })
+      .pipe(this.announceChange());
+  }
+
+  /** The Provider cancels one appointment (it is kept, marked cancelled). */
+  cancelAppointment(appointmentId: string, providerId: string | null): Observable<void> {
+    return this.http
+      .post<void>(this.url(`appointments/${appointmentId}/cancel`), null, {
+        params: targetParams(providerId),
+      })
       .pipe(this.announceChange());
   }
 

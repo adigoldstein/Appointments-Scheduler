@@ -1,0 +1,46 @@
+<ui-modal [open]="true" [title]="confirming() ? 'ביטול תור' : 'פרטי התור'" (close)="closed.emit()">
+  <div class="appointment">
+    <dl class="appointment__details">
+      <div class="appointment__row">
+        <dt>לקוח</dt>
+        <dd>{{ appointment().client.name }}</dd>
+      </div>
+      <div class="appointment__row">
+        <dt>סוג פגישה</dt>
+        <dd>{{ appointment().meetingType.name }}</dd>
+      </div>
+      <div class="appointment__row">
+        <dt>תאריך</dt>
+        <dd>{{ weekdayName(appointment().date) }}, {{ shortDate(appointment().date) }}</dd>
+      </div>
+      <div class="appointment__row">
+        <dt>שעה</dt>
+        <dd dir="ltr" class="appointment__time">{{ timeRange(appointment().start, appointment().end) }}</dd>
+      </div>
+    </dl>
+
+    @if (error()) {
+      <p class="appointment__error" role="alert">{{ error() }}</p>
+    }
+
+    @if (confirming()) {
+      <p class="appointment__confirm" role="alert">
+        לבטל את התור של {{ appointment().client.name }}? התור יסומן כמבוטל והשעה תתפנה. הלקוח עדיין לא מקבל על כך הודעה.
+      </p>
+      <div class="appointment__actions">
+        <ui-button [loading]="submitting()" (click)="onConfirm()">ביטול התור</ui-button>
+        <ui-button variant="ghost" [disabled]="submitting()" (click)="onBack()">חזרה</ui-button>
+      </div>
+    } @else {
+      @if (!canCancel()) {
+        <p class="appointment__note">התור כבר התחיל או הסתיים, ולכן אי אפשר לבטל אותו.</p>
+      }
+      <div class="appointment__actions">
+        @if (canCancel()) {
+          <ui-button variant="secondary" (click)="onAskCancel()">ביטול תור</ui-button>
+        }
+        <ui-button variant="ghost" (click)="closed.emit()">סגירה</ui-button>
+      </div>
+    }
+  </div>
+</ui-modal>

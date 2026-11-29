@@ -3,6 +3,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import {
   CreateRecurringAppointmentResponse,
+  OpeningPreviewResponse,
   RecurringAppointment,
   RecurringDateResult,
   RecurringPreviewResponse,
@@ -343,6 +344,63 @@ describe('Recurring appointments (step 6a)', () => {
       await dataSource.manager.update(User, a.client.id, { deactivatedAt: new Date() });
       await post('/api/schedule/opening', a.provider, { until: addDays(today, 35) }).expect(200);
       expect(await appointmentsOf(a)).toHaveLength(dates.length);
+    });
+  });
+
+  describe('opening preview', () => {
+    const PREVIEW = '/api/schedule/opening/preview';
+
+    it('lists a date the rules would skip, saves nothing, and the real opening books the rest', async () => {
+      await dataSource.query('UPDATE "provider_settings" SET "open_until" = $1 WHERE "provider_id" = $2', [
+        addDays(today, 7),
+        a.provider.id,
+      ]);
+      await post(RULES, a.provider, body(a)).expect(201);
+      const newlyOpen = matchingDates(addDays(today, 8), addDays(today, 21));
+      const [taken, ...rest] = newlyOpen;
+      await dataSource.manager.save(
+        dataSource.manager.create(AppointmentEntity, {
+          providerId: a.provider.id,
+          clientId: a.client.id,
+          meetingTypeId: a.meetingType.id,
+          startsAt: fromIsraelTime(taken, 630),
+          endsAt: fromIsraelTime(taken, 690),
+          status: 'BOOKED',
+          createdBy: a.provider.id,
+        }),
+      );
+      const before = (await appointmentsOf(a)).length;
+
+      const preview = (await post(PREVIEW, a.provider, { until: addDays(today, 21) }).expect(200)).body as OpeningPreviewResponse;
+
+      expect(preview.skipped).toEqual([
+        { date: taken, clientName: `${a.client.firstName} ${a.client.lastName}`, meetingTypeName: 'פגישה רגילה', reason: 'taken' },
+      ]);
+      expect((await appointmentsOf(a)).length).toBe(before);
+
+      await post('/api/schedule/opening', a.provider, { until: addDays(today, 21) }).expect(200);
+      const dates = (await appointmentsOf(a)).map((row) => toIsraelTime(row.startsAt).date);
+      expect(dates).toEqual(expect.arrayContaining(rest));
+      expect(dates.filter((date) => date === taken)).toHaveLength(1);
+      expect(dates).toHaveLength(matchingDates(startDate, addDays(today, 21)).length);
+    });
+
+    it('reports outside_windows, and an empty list when nothing is skipped', async () => {
+      await dataSource.query('UPDATE "provider_settings" SET "open_until" = $1 WHERE "provider_id" = $2', [
+        addDays(today, 7),
+        a.provider.id,
+      ]);
+      await post(RULES, a.provider, body(a)).expect(201);
+      const none = (await post(PREVIEW, a.provider, { until: addDays(today, 21) }).expect(200)).body as OpeningPreviewResponse;
+      expect(none.skipped).toEqual([]);
+
+      await dataSource.query(
+        "UPDATE \"weekly_windows\" SET \"end_time\" = '10:00' WHERE \"provider_id\" = $1 AND \"weekday\" = $2",
+        [a.provider.id, weekday],
+      );
+      const preview = (await post(PREVIEW, a.provider, { until: addDays(today, 21) }).expect(200)).body as OpeningPreviewResponse;
+      expect(preview.skipped.map((entry) => entry.date)).toEqual(matchingDates(addDays(today, 8), addDays(today, 21)));
+      expect(preview.skipped.every((entry) => entry.reason === 'outside_windows')).toBe(true);
     });
   });
 

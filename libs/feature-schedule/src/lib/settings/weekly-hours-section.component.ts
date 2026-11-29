@@ -15,11 +15,13 @@ import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { map } from 'rxjs';
 import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
-import { ScheduleSettingsResponse, WeeklyWindow, toMinutes, toTimeOfDay } from '@app/shared/types';
+import { ScheduleAppointment, ScheduleSettingsResponse, WeeklyWindow, toMinutes, toTimeOfDay } from '@app/shared/types';
 import { GENERIC_ERROR_MESSAGE } from '@app/shared/utils';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
 import { UiIconComponent } from '@app/ui/icons';
+import { shrinkBlocked } from '../common/schedule-errors';
+import { ShrinkBlockedDialogComponent } from '../shrink/shrink-blocked-dialog.component';
 import { createBreakForm, createDayForm } from './day-hours';
 import { MAX_BREAKS_PER_DAY, WEEKDAY_NAMES } from './schedule-settings.constants';
 import type { DayForm, DayHours, DayNotice } from './schedule-settings.types';
@@ -32,7 +34,7 @@ import { daysToWindows, windowsToDays } from './schedule-time';
 @Component({
   selector: 'feature-schedule-weekly-hours-section',
   standalone: true,
-  imports: [ReactiveFormsModule, UiButtonComponent, UiCardComponent, UiIconComponent],
+  imports: [ReactiveFormsModule, ShrinkBlockedDialogComponent, UiButtonComponent, UiCardComponent, UiIconComponent],
   templateUrl: './weekly-hours-section.component.html',
   styleUrl: './weekly-hours-section.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,6 +63,8 @@ export class WeeklyHoursSectionComponent implements OnInit {
   protected readonly submitting = signal(false);
   protected readonly saveError = signal<string | null>(null);
   protected readonly saveSuccess = signal(false);
+  /** The bookings that block the change (HTTP 409); the popup shows while this is set. The form keeps the edits. */
+  protected readonly blockedBy = signal<readonly ScheduleAppointment[] | null>(null);
   /** "No room for another break" on one day, until the next edit. */
   protected readonly breakNotice = signal<DayNotice | null>(null);
 
@@ -150,6 +154,13 @@ export class WeeklyHoursSectionComponent implements OnInit {
         },
         error: (error: unknown) => {
           this.submitting.set(false);
+          const blocked = shrinkBlocked(error);
+
+          if (blocked) {
+            this.blockedBy.set(blocked.appointments);
+            return;
+          }
+
           this.saveError.set(
             error instanceof HttpErrorResponse && error.status === 400
               ? 'לא ניתן לשמור: בדקו את השעות וההפסקות.'

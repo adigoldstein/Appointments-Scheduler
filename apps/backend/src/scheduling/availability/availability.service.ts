@@ -31,7 +31,7 @@ import { ExtraWindowEntity } from '../entities/extra-window.entity';
 import { MeetingTypeEntity } from '../entities/meeting-type.entity';
 import { WeeklyWindowEntity } from '../entities/weekly-window.entity';
 import { requireSettings } from '../provider-settings-access';
-import { bookRulesIntoOpenedDates } from '../recurring/recurring-placement';
+import { bookRulesIntoOpenedDates, previewRulesInOpenedDates } from '../recurring/recurring-placement';
 import {
   groupByDate,
   hhmm,
@@ -157,7 +157,9 @@ export class AvailabilityService {
       (date) => windowsForDate(date, weekly, extra).length > 0,
     ).length;
 
-    return { from, until: dto.until, workingDays };
+    const skipped = await previewRulesInOpenedDates(manager, { ...settings, openUntil: dto.until }, from, dto.until);
+
+    return { from, until: dto.until, workingDays, skipped };
   }
 
   /**

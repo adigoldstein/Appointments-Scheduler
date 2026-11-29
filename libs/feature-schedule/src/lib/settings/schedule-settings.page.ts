@@ -6,6 +6,7 @@ import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { MeetingType, ScheduleSettingsResponse } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
+import { RecurringSectionComponent } from '../recurring/recurring-section.component';
 import { GeneralSectionComponent } from './general-section.component';
 import { MeetingTypesSectionComponent } from './meeting-types-section.component';
 import { WeeklyHoursSectionComponent } from './weekly-hours-section.component';
@@ -21,6 +22,7 @@ import { WeeklyHoursSectionComponent } from './weekly-hours-section.component';
   imports: [
     GeneralSectionComponent,
     MeetingTypesSectionComponent,
+    RecurringSectionComponent,
     RouterLink,
     UiButtonComponent,
     WeeklyHoursSectionComponent,

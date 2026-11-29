@@ -53,17 +53,20 @@
       }
 
       @for (appointment of day.appointments; track appointment.id) {
-        <div
+        <button
+          type="button"
           class="grid__appointment"
           [style.top]="top(appointment.start)"
           [style.height]="height(appointment.start, appointment.end)"
+          [attr.aria-label]="'פרטי התור של ' + appointment.client.name + ', ' + weekdayName(day.date) + ' ' + shortDate(day.date) + ' ' + isolatedTimeRange(appointment.start, appointment.end)"
+          (click)="selectAppointment.emit(appointment)"
         >
           <span class="grid__appointment-name">{{ appointment.client.name }}</span>
           <span class="grid__appointment-meta">
             <span dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
             · {{ appointment.meetingType.name }}
           </span>
-        </div>
+        </button>
       }
     </div>
   }

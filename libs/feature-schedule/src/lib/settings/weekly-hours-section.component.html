@@ -100,3 +100,13 @@
     </div>
   </form>
 </ui-card>
+
+@defer (when blockedBy() !== null) {
+  @if (blockedBy(); as appointments) {
+    <feature-schedule-shrink-blocked-dialog
+      [appointments]="appointments"
+      keepsEdits
+      (closed)="blockedBy.set(null)"
+    />
+  }
+}
