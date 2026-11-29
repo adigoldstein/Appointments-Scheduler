@@ -5,7 +5,7 @@ The app is an MVP / POC, not production. Edge cases found while building are col
 | # | Case | Where it came from | Current behaviour | Status |
 |---|------|--------------------|-------------------|--------|
 | 1 | A recurring rule uses a meeting type that was later archived. When a period opens, the rule keeps booking that type. | Epic 4 step 6a review | Keeps booking. | Decided: leave as is (MVP). Option to stop booking instead, so archiving means "no new bookings of this type". |
-| 2 | Two recurring rules take the same weekday and time. Both are saved, because the check covers only open dates. The second one loses at opening. | Epic 4 step 6a review | Silently skipped at opening. | **Open decision**: show it in the opening preview (plan decision 6). |
-| 3 | The provider changes weekly hours after a rule is created, so the rule's start time is no longer a free start. | Epic 4 step 6a review | Silently skipped at opening. | **Open decision**: same as case 2. |
-| 4 | The opening preview does not list dates skipped by recurring rules. | Plan decision 6 | Not shown. | **Open decision**: add to the preview in step 6c. |
-| 5 | A client is deactivated while they have future bookings. New rules are blocked, but existing bookings stay `BOOKED`. | Epic 4 step 6a review | Bookings stay. | Open. Could be handled with the deactivation flow. |
+| 2 | Two recurring rules take the same weekday and time. Both are saved, because the check covers only open dates. The second one loses at opening. | Epic 4 step 6a review | Silently skipped at opening. | **Required in step 6c**: the opening preview lists every skipped date with the client and the reason. Overwriting is not possible (the DB constraint refuses it), so the risk is a silent gap, not a double booking. |
+| 3 | The provider changes weekly hours after a rule is created, so the rule's start time is no longer a free start. | Epic 4 step 6a review | Silently skipped at opening. | **Required in step 6c**: same fix as case 2. |
+| 4 | The opening preview does not list dates skipped by recurring rules. | Plan decision 6 | Not shown. | **Required in step 6c**: the fix for cases 2 and 3. |
+| 5 | A client is deactivated while they have future bookings. New rules are blocked, but existing bookings stay `BOOKED`. | Epic 4 step 6a review | Bookings stay. | Low priority for the MVP. Not planned. |

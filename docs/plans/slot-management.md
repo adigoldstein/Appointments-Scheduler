@@ -92,7 +92,7 @@ Weekly view: a column per day (one day on a phone), hours down the side. Windows
      - The Provider's single-appointment cancel is the default action (no cancellation window; the Client's own cancel stays in Epic 6). It writes one `AppointmentEvent`.
      - Removing a recurring rule asks for confirmation with the number of future appointments that will be freed. All future `BOOKED` appointments of the rule are cancelled in one transaction, each with an event. Past appointments stay.
      - Decision 5: changing windows or deleting an extra window is refused while a booking would fall outside the new hours. The refusal carries the list.
-   - **6c: frontend** for 6a and 6b: the recurring form (Client chosen by autocomplete inside the form, `@defer` on open), the skipped report, the cancel and remove popups, and the shrink-block popup with a link to the weekly view. Written by Claude for this step, as agreed in the discussion.
+   - **6c: frontend** for 6a and 6b: the recurring form (Client chosen by autocomplete inside the form, `@defer` on open), the skipped report, the opening preview listing every date that recurring rules would skip, with client and reason (edge cases 2–4 in [docs/edge-cases.md](../edge-cases.md)), the cancel and remove popups, and the shrink-block popup with a link to the weekly view. Written by Claude for this step, as agreed in the discussion.
 7. **Provider home page**: "open until" card + upcoming appointments.
 
 The `ScheduleStore` and the refresh button arrive with the first screen that loads schedule data (step 5) and are reused in step 7.
