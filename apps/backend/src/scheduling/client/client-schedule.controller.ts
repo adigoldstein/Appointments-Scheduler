@@ -1,4 +1,16 @@
-import { BadRequestException, Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientMeetingType, DayFreeTimes, Role, ScheduleAppointment } from '@app/shared/types';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { Roles } from '../../auth/decorators/roles.decorator';
@@ -54,5 +66,15 @@ export class ClientScheduleController {
     @CurrentUser() actor: AuthenticatedUserPayload,
   ): Promise<ScheduleAppointment> {
     return this.clientScheduleService.createAppointment(actor.userId, dto);
+  }
+
+  /** The Client cancels one of their own meetings; refused inside the cancellation window (Epic 6). */
+  @Post('appointments/:appointmentId/cancel')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async cancelAppointment(
+    @Param('appointmentId', ParseUUIDPipe) appointmentId: string,
+    @CurrentUser() actor: AuthenticatedUserPayload,
+  ): Promise<void> {
+    await this.clientScheduleService.cancelAppointment(actor.userId, appointmentId);
   }
 }

@@ -25,9 +25,19 @@ export class ShellNavigationService {
 
   readonly userDisplayName = this.session.displayName;
 
-  readonly roleLabel = computed(() => {
-    const role = this.session.user()?.role;
-    return role ? ROLE_LABELS[role] : '';
+  /** Under the name: the role for Provider/Admin; for a Client the Provider's business name (empty when unknown, never the role). */
+  readonly userSubtitle = computed(() => {
+    const user = this.session.user();
+
+    if (!user) {
+      return '';
+    }
+
+    if (user.role === Role.CLIENT) {
+      return user.providerBusinessName ?? '';
+    }
+
+    return ROLE_LABELS[user.role];
   });
 
   /**

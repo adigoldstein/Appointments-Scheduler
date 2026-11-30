@@ -1,7 +1,7 @@
 <section class="mine">
   <header>
     <h1 class="mine__title">התורים שלי</h1>
-    <p class="mine__note">לביטול פנו למטפל</p>
+    <p class="mine__note">לביטול בתוך חלון הביטול פנו למטפל.</p>
   </header>
 
   <div class="mine__tabs" role="group" aria-label="סינון תורים">
@@ -25,6 +25,13 @@
     </button>
   </div>
 
+  @if (successMessage()) {
+    <p class="mine__status" role="status">{{ successMessage() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="mine__error" role="alert">{{ errorMessage() }}</p>
+  }
+
   <ui-card [title]="scope() === 'upcoming' ? 'תורים קרובים' : 'תורים מהעבר'">
     @if (appointments.error()) {
       <div class="mine__message" role="alert">
@@ -43,8 +50,31 @@
         [appointments]="appointments.value()"
         [visibleCount]="shownCount()"
         [emptyText]="scope() === 'upcoming' ? 'אין לכם תורים קרובים.' : 'אין תורים מהעבר.'"
+        [cancellable]="scope() === 'upcoming'"
+        (cancelRequested)="onCancelRequested($event)"
         (loadMore)="loadMore()"
       />
     }
   </ui-card>
 </section>
+
+<!-- The confirmation's code downloads the first time "ביטול" is pressed (CLAUDE.md, deferrable views). -->
+@defer (when pendingCancel() !== null) {
+  @if (pendingCancel(); as appointment) {
+    <ui-modal [open]="true" title="ביטול תור" (close)="onDismissCancel()">
+      <p class="mine__question">לבטל את התור?</p>
+      <dl class="mine__summary">
+        <dt>תאריך</dt>
+        <dd>{{ weekdayName(appointment.date) }}, {{ shortDate(appointment.date) }}</dd>
+        <dt>שעה</dt>
+        <dd dir="ltr" class="mine__summary-time">{{ appointment.start }}</dd>
+        <dt>סוג הפגישה</dt>
+        <dd>{{ appointment.meetingType.name }}</dd>
+      </dl>
+      <div class="mine__actions">
+        <ui-button variant="secondary" [disabled]="cancelling()" (click)="onDismissCancel()">חזרה</ui-button>
+        <ui-button [loading]="cancelling()" (click)="onConfirmCancel()">כן, לבטל</ui-button>
+      </div>
+    </ui-modal>
+  }
+}

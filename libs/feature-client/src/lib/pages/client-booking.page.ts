@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ScheduleApiService, israelToday } from '@app/shared/schedule';
 import { shortDate, weekdayName } from '@app/shared/schedule-components';
 import { SCHEDULE_RANGE_MAX_DAYS, addDays, type ClientMeetingType, type DayFreeTimes } from '@app/shared/types';
@@ -38,6 +39,8 @@ export class ClientBookingPageComponent {
   private readonly api = inject(ScheduleApiService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly weekdayName = weekdayName;
   protected readonly shortDate = shortDate;
@@ -121,11 +124,11 @@ export class ClientBookingPageComponent {
       next: () => {
         this.submitting.set(false);
         this.pending.set(null);
-        this.successMessage.set(
-          `התור נקבע: ${type.name}, ${weekdayName(booking.date)} ${shortDate(booking.date)} בשעה ⁦${booking.start}⁩. אפשר לראות אותו ב"התורים שלי".`,
-        );
-        this.showFeedback();
         this.refresh();
+        void this.router.navigate(['../appointments'], {
+          relativeTo: this.route,
+          state: { message: 'התור נקבע.' },
+        });
       },
       error: (error: unknown) => {
         this.submitting.set(false);

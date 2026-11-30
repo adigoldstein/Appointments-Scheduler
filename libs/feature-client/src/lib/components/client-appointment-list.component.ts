@@ -3,7 +3,7 @@ import { shortDate, timeRange, weekdayShortName } from '@app/shared/schedule-com
 import type { ScheduleAppointment } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
 
-/** The Client's own meetings as rows: date, time and meeting type. Presentational; no actions. */
+/** The Client's own meetings as rows: date, time and meeting type. Presentational; asks to cancel via an event. */
 @Component({
   selector: 'feature-client-appointment-list',
   standalone: true,
@@ -18,6 +18,10 @@ export class ClientAppointmentListComponent {
   readonly emptyText = input.required<string>();
   /** How many rows to display from the start of the list. Default: all of them. */
   readonly visibleCount = input(Number.POSITIVE_INFINITY);
+  /** Whether each row has a "ביטול" button (the upcoming list). */
+  readonly cancellable = input(false);
+  /** Emitted with the row whose "ביטול" was pressed. */
+  readonly cancelRequested = output<ScheduleAppointment>();
   /** Emitted when "טען עוד" is pressed. */
   readonly loadMore = output<void>();
 

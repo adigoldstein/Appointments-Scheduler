@@ -9,6 +9,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, IsNull, LessThan, MoreThan } from 'typeorm';
 import {
   BookingConflictResponse,
+  CancelConflictResponse,
   ClientAppointmentsScope,
   ClientMeetingType,
   DayFreeTimes,
@@ -21,7 +22,8 @@ import { User } from '../../auth/entities/user.entity';
 import { AvailabilityService } from '../availability/availability.service';
 import { toLocalBooking, toScheduleAppointment } from '../availability/availability-data';
 import { isOpenForBooking } from '../availability/free-times';
-import { earliestClientBooking, israelNow } from '../availability/israel-time';
+import { earliestClientBooking, israelNow, toIsraelTime } from '../availability/israel-time';
+import { cancelAppointment } from '../booking/cancel-appointment';
 import { assertFreeStart, saveCheckedBooking } from '../booking/checked-booking';
 import { ClientCreateAppointmentDto } from '../dto/client-create-appointment.dto';
 import { ClientFreeTimesQueryDto } from '../dto/client-free-times-query.dto';
@@ -194,6 +196,49 @@ export class ClientScheduleService {
         startMinutes,
         range: { start: startMinutes, end: startMinutes + meetingType.lengthMinutes },
       });
+    });
+  }
+
+  /**
+   * Cancels one of the logged-in Client's own BOOKED meetings (Epic 6). Unlike the Provider, a
+   * Client may not cancel inside the cancellation window. Another Client's or Provider's
+   * appointment is the same 404 as a missing one. The CANCELLED event carries the Client as actor.
+   */
+  async cancelAppointment(clientId: string, appointmentId: string): Promise<void> {
+    const providerId = await this.providerIdOf(clientId);
+
+    await this.dataSource.transaction(async (manager) => {
+      const settings = await requireSettings(manager, providerId, true);
+      const appointment = await manager.findOne(AppointmentEntity, {
+        where: { id: appointmentId, providerId, clientId },
+      });
+
+      if (!appointment) {
+        throw new NotFoundException('Appointment not found');
+      }
+
+      if (appointment.status === 'CANCELLED') {
+        throw new ConflictException('The appointment is already cancelled');
+      }
+
+      const now = new Date();
+
+      if (appointment.startsAt.getTime() <= now.getTime()) {
+        throw new ConflictException('The appointment has already started');
+      }
+
+      const earliest = earliestClientBooking(settings.cancellationWindowMinutes, now);
+      const { date, minutes } = toIsraelTime(appointment.startsAt);
+
+      if (date < earliest.today || (date === earliest.today && minutes < earliest.notBeforeMinute)) {
+        const body: CancelConflictResponse = {
+          message: 'Clients cannot cancel within the cancellation window',
+          reason: 'too_late',
+        };
+        throw new ConflictException(body);
+      }
+
+      await cancelAppointment(manager, appointment, clientId);
     });
   }
 
