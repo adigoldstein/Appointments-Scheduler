@@ -204,6 +204,7 @@ export class AvailabilityService {
     providerId: string,
     meetingType: MeetingTypeEntity,
     range: { from: string; to: string },
+    earliest?: { today: string; notBeforeMinute: number },
   ): Promise<DayFreeTimes[]> {
     assertRange(range.from, range.to);
     const manager = this.dataSource.manager;
@@ -228,12 +229,19 @@ export class AvailabilityService {
 
     return dates.map((date) => ({
       date,
-      starts: freeStartTimes({
+      // `earliest` (the Client's lead time) is never before now: earlier dates have no starts.
+      starts: earliest && date < earliest.today ? [] : freeStartTimes({
         windows: windowsForDate(date, weekly, extra),
         bookings: (bookingsByDate.get(date) ?? []).map((booking) => booking.range),
         timeUnitMinutes: settings.timeUnitMinutes,
         lengthMinutes: meetingType.lengthMinutes,
-        notBeforeMinute: date === today ? notBeforeMinute : undefined,
+        notBeforeMinute: earliest
+          ? date === earliest.today
+            ? earliest.notBeforeMinute
+            : undefined
+          : date === today
+            ? notBeforeMinute
+            : undefined,
       }).map(toTimeOfDay),
     }));
   }

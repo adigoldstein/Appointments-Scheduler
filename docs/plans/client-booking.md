@@ -11,6 +11,7 @@ A Client books a meeting with their own Provider, from the dates that are open, 
 - Free times for the Client, only for open dates ("פתוח עד") and only for the Client's allowed meeting types.
 - One-time booking by the Client. Series are created by the Provider or the Admin only (decided 2026-11-30).
 - Removed (decided 2026-11-30): clients do not create series, so there is no taken-dates check for clients.
+- Client lead time (decided 2026-11-30): a Client cannot book a start inside the Provider's cancellation window, counted from now. It is the same window as cancelling; clients only (the Provider and the Admin are not restricted). Free times for the Client start after it; a booking inside it is refused with 409 `too_soon`.
 - The Client's own meeting types: the list the Client can book, set by the Provider or Admin. New Clients get the defaults (already built: `grantDefaultMeetingTypes`).
 - The Client's home page ("סקירה כללית") and "התורים שלי": upcoming and past meetings.
 - A Provider or Admin screen to change a Client's meeting types.

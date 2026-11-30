@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -7,6 +8,7 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, IsNull, LessThan, MoreThan } from 'typeorm';
 import {
+  BookingConflictResponse,
   ClientAppointmentsScope,
   ClientMeetingType,
   DayFreeTimes,
@@ -19,7 +21,7 @@ import { User } from '../../auth/entities/user.entity';
 import { AvailabilityService } from '../availability/availability.service';
 import { toLocalBooking, toScheduleAppointment } from '../availability/availability-data';
 import { isOpenForBooking } from '../availability/free-times';
-import { israelNow } from '../availability/israel-time';
+import { earliestClientBooking, israelNow } from '../availability/israel-time';
 import { assertFreeStart, saveCheckedBooking } from '../booking/checked-booking';
 import { ClientCreateAppointmentDto } from '../dto/client-create-appointment.dto';
 import { ClientFreeTimesQueryDto } from '../dto/client-free-times-query.dto';
@@ -64,10 +66,14 @@ export class ClientScheduleService {
       throw new NotFoundException('Meeting type not found');
     }
 
+    const settings = await requireSettings(this.dataSource.manager, providerId);
+
+    // A Client's free starts begin after the cancellation window, counted from now.
     return this.availabilityService.freeTimesForType(
       providerId,
       link.meetingType,
       query,
+      earliestClientBooking(settings.cancellationWindowMinutes),
     );
   }
 
@@ -169,6 +175,16 @@ export class ClientScheduleService {
 
       const meetingType = link.meetingType;
       const startMinutes = toMinutes(dto.start);
+      const earliest = earliestClientBooking(settings.cancellationWindowMinutes);
+
+      if (dto.date < earliest.today || (dto.date === earliest.today && startMinutes < earliest.notBeforeMinute)) {
+        const body: BookingConflictResponse = {
+          message: 'Clients cannot book within the cancellation window',
+          reason: 'too_soon',
+        };
+        throw new ConflictException(body);
+      }
+
       await assertFreeStart(manager, settings, meetingType, dto.date, startMinutes);
 
       return saveCheckedBooking(manager, providerId, clientId, {

@@ -47,6 +47,7 @@
 
     @if (selectedType()) {
       <ui-card title="בחרו יום ושעה">
+        <p class="booking__empty">שעות קרובות מדי לקביעה אינן מוצגות.</p>
         @if (freeTimes.error() && !days()) {
           <div class="booking__message" role="alert">
             <p>לא הצלחנו לטעון את השעות הפנויות.</p>
