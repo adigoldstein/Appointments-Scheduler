@@ -54,6 +54,17 @@ export function fromIsraelTime(date: string, minutes: number): Date {
 }
 
 /**
+ * The earliest instant a Client may book: now plus the Provider's cancellation window, as an Israel
+ * date and a minute of the day (rounded up, like `israelNow`). Starts before it are not bookable.
+ */
+export function earliestClientBooking(
+  cancellationWindowMinutes: number,
+  now: Date = new Date(),
+): { today: string; notBeforeMinute: number } {
+  return israelNow(new Date(now.getTime() + cancellationWindowMinutes * 60_000));
+}
+
+/**
  * "Today" and "now" in Israel for the free-time calculation. The minute is rounded UP, so at
  * 10:00:50 a 10:00 start is already in the past.
  */

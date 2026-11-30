@@ -38,8 +38,11 @@ export interface BookingSeriesClash {
   meetingTypeName: string;
 }
 
-/** Why a booking is refused with 409 (besides the series clash, which can be confirmed). */
-export type BookingConflictReason = 'taken' | 'outside_windows';
+/**
+ * Why a booking is refused with 409 (besides the series clash, which can be confirmed).
+ * `too_soon`: a Client's start is inside the Provider's cancellation window, counted from now.
+ */
+export type BookingConflictReason = 'taken' | 'outside_windows' | 'too_soon';
 
 /** The 409 body when the start is not a free start for that date. English `message`. */
 export interface BookingConflictResponse {

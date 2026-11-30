@@ -6,6 +6,8 @@ Snapshot from the slice-1 planning session (2026-07-13). This is a plan, not a s
 
 Sequenced by dependency; each epic is independently shippable once its dependencies are done.
 
+**V1 = Epics 5, 6 and 7 done** (decided 2026-11-30). Epics 8 and 9 come after V1. Epic 5 includes its browser walk-through (step 5e).
+
 1. **App Shell & Navigation** — role-based responsive nav (persistent bar on desktop, `MatSidenav` drawer on mobile), header, wiring the shell into the existing route-guarded feature libs. No backend dependency; can run in parallel with anything below.
 2. **Provider Onboarding & Settings** — `ProviderSettings` entity + migration, atomic settings-creation endpoint, backend onboarding gate, frontend settings form + redirect guard.
 3. **Active/Inactive Users** — `deactivatedAt` on `User` + migration, login/JWT rejection for inactive users, deactivate/reactivate via the existing `PATCH users/:userId`, `create-user` conflict detection + reactivation prompt, removal of `DELETE users/:userId`.
@@ -61,7 +63,7 @@ Sequenced by dependency; each epic is independently shippable once its dependenc
   4. **Automatic payment request after the meeting**: a `payment_requests` table (appointment, sent at, status sent / paid / failed / expired, link, provider reference), a payment provider (e.g. Grow, Tranzila, PayPlus) with a verified webhook that marks the Appointment paid, receipts / invoices through an invoicing service (e.g. Morning) for Israeli tax rules, and delivery over email / SMS / WhatsApp (the multi-channel outbox below). Medium to large, almost all of it integrations. The job must be idempotent (never send twice).
 - **Multi-channel notification delivery** (email/Telegram/WhatsApp) — needs a real outbox/dispatcher entity that consumes `AppointmentEvent`, tracking per-channel send status. The in-app notification design (deriving from `AppointmentEvent` + a cursor) stays as-is underneath it.
 - **WebSocket real-time notifications** — an enhancement layered on top of the polling/cursor design, not a replacement for it.
-- **Minimum booking lead time** — mirror of the cancellation window, but restricting how last-minute a Client can book.
+- **Minimum booking lead time** — decided for Clients (2026-11-30): a Client cannot book a start inside the Provider's cancellation window, counted from now (the same window as cancelling); built in Epic 5. Still open for the Provider: the Provider and the Admin are not restricted, and there is no separate setting.
 - **Require-approval bookings** — a `PENDING` status, non-instant-book flow.
 - **Per-Provider timezone** — the app is Israel-only / single-timezone. (Working-hours templates moved into Epic 4 as weekly windows; buffer time was replaced by the time unit and meeting lengths, ADR-0009.)
 - **Same person as a Client of several Providers** — not planned (decided 2026-10-04). This is a POC: a Client belongs to exactly one Provider and email stays globally unique, so a Provider simply can't add a Client whose email is already used elsewhere. If it's ever needed, the direction discussed was splitting login identity (`users`) from per-Provider client records (`clients`).

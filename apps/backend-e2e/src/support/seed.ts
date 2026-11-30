@@ -47,6 +47,7 @@ export class SeedRegistry {
         clientLabel: 'לקוח',
         timeUnitMinutes: 60,
         openUntil: options.openUntil,
+        cancellationWindowMinutes: options.cancellationWindowMinutes ?? 0,
       }),
     );
     await manager.save(

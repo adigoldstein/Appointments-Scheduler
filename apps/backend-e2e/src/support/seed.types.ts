@@ -6,6 +6,8 @@ export interface SeedProviderOptions {
   weeklyWindows: WeeklyWindow[];
   /** `YYYY-MM-DD`, or null when nothing is open yet. */
   openUntil: string | null;
+  /** The Provider's cancellation window in minutes. Default 0, so a Client's lead time never gets in the way. */
+  cancellationWindowMinutes?: number;
 }
 
 export interface SeededProvider {
