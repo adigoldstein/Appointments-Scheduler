@@ -63,3 +63,13 @@ export interface ReplaceWeeklyWindowsRequest {
 
 /** A meeting type a Client may book: what the Client sees (no Provider-side settings). */
 export type ClientMeetingType = Pick<MeetingType, 'id' | 'name' | 'lengthMinutes'>;
+
+/** One of the Provider's active meeting types, with whether a given Client may book it themselves. */
+export interface ClientMeetingTypeOption extends ClientMeetingType {
+  allowed: boolean;
+}
+
+/** `PUT /schedule/clients/:clientId/meeting-types` body: the Client's whole allowed set. Backend: `ReplaceClientMeetingTypesDto implements ReplaceClientMeetingTypesRequest`. */
+export interface ReplaceClientMeetingTypesRequest {
+  meetingTypeIds: string[];
+}

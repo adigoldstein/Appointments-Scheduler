@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, Subject, tap } from 'rxjs';
 import { API_BASE_URL } from '@app/shared/api';
 import {
+  ClientMeetingTypeOption,
   CreateAppointmentRequest,
   CreateExtraWindowRequest,
   CreateRecurringAppointmentRequest,
@@ -16,6 +17,7 @@ import {
   RecurringPreviewResponse,
   RecurringRemovalPreviewResponse,
   RemoveRecurringResponse,
+  ReplaceClientMeetingTypesRequest,
   ReplaceWeeklyWindowsRequest,
   ScheduleAppointment,
   ScheduleDay,
@@ -93,6 +95,26 @@ export class ScheduleApiService {
   ): Observable<ScheduleSettingsResponse> {
     return this.http
       .put<ScheduleSettingsResponse>(this.url('weekly-windows'), payload, {
+        params: targetParams(providerId),
+      })
+      .pipe(this.announceChange());
+  }
+
+  /** The Provider's active types, each with whether this Client may book it. */
+  getClientMeetingTypes(clientId: string, providerId: string | null): Observable<ClientMeetingTypeOption[]> {
+    return this.http.get<ClientMeetingTypeOption[]>(this.url(`clients/${clientId}/meeting-types`), {
+      params: targetParams(providerId),
+    });
+  }
+
+  /** Replaces the Client's whole allowed set; answers with the list as it is after the change. */
+  replaceClientMeetingTypes(
+    clientId: string,
+    payload: ReplaceClientMeetingTypesRequest,
+    providerId: string | null,
+  ): Observable<ClientMeetingTypeOption[]> {
+    return this.http
+      .put<ClientMeetingTypeOption[]>(this.url(`clients/${clientId}/meeting-types`), payload, {
         params: targetParams(providerId),
       })
       .pipe(this.announceChange());

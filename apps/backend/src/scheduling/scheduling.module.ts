@@ -5,6 +5,8 @@ import { AppointmentsController } from './appointments/appointments.controller';
 import { AppointmentsService } from './appointments/appointments.service';
 import { AvailabilityController } from './availability/availability.controller';
 import { AvailabilityService } from './availability/availability.service';
+import { ClientMeetingTypesController } from './client/client-meeting-types.controller';
+import { ClientMeetingTypesService } from './client/client-meeting-types.service';
 import { ClientScheduleController } from './client/client-schedule.controller';
 import { ClientScheduleService } from './client/client-schedule.service';
 import { AppointmentEntity } from './entities/appointment.entity';
@@ -41,8 +43,9 @@ import { ScheduleSettingsService } from './schedule-settings.service';
     RecurringAppointmentsController,
     AppointmentsController,
     ClientScheduleController,
+    ClientMeetingTypesController,
   ],
-  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService, AppointmentsService, ClientScheduleService],
+  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService, AppointmentsService, ClientScheduleService, ClientMeetingTypesService],
   exports: [ScheduleSettingsService],
 })
 export class SchedulingModule {}

@@ -1,0 +1,25 @@
+@if (visible().length === 0) {
+  <p class="meeting-types__empty">אין סוגי פגישות להצגה.</p>
+} @else {
+  <ul class="meeting-types">
+    @for (item of visible(); track item.id) {
+      <li class="meeting-types__item">
+        @if (editable()) {
+          <label class="meeting-types__label">
+            <input
+              class="meeting-types__checkbox"
+              type="checkbox"
+              [checked]="isSelected(item.id)"
+              (change)="onToggle(item.id, $any($event.target).checked)"
+            />
+            <span class="meeting-types__name">{{ item.name }}</span>
+            <span class="meeting-types__length">{{ item.lengthMinutes }} דקות</span>
+          </label>
+        } @else {
+          <span class="meeting-types__name">{{ item.name }}</span>
+          <span class="meeting-types__length">{{ item.lengthMinutes }} דקות</span>
+        }
+      </li>
+    }
+  </ul>
+}
