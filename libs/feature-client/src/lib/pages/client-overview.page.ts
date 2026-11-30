@@ -1,28 +1,32 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ScheduleApiService } from '@app/shared/schedule';
+import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
+import { ClientAppointmentListComponent } from '../components/client-appointment-list.component';
 
+/** How many upcoming meetings the home page shows. */
+const NEXT_COUNT = 3;
+
+/** "סקירה כללית" for the Client: the next meetings and the way to book one. */
 @Component({
   selector: 'feature-client-overview-page',
   standalone: true,
-  imports: [UiCardComponent],
-  template: `
-    <ui-card
-      title="Client portal feature"
-      subtitle="Portal workflows are isolated for future splitting."
-    >
-      <p class="feature-copy">
-        This feature can become its own deployed app without moving shared UI or
-        design tokens.
-      </p>
-    </ui-card>
-  `,
-  styles: [
-    `
-      .feature-copy {
-        color: var(--color-text-muted);
-      }
-    `,
-  ],
+  imports: [ClientAppointmentListComponent, UiButtonComponent, UiCardComponent],
+  templateUrl: './client-overview.page.html',
+  styleUrl: './client-overview.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ClientOverviewPageComponent {}
+export class ClientOverviewPageComponent {
+  private readonly api = inject(ScheduleApiService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly upcoming = rxResource({ stream: () => this.api.getOwnAppointments('upcoming') });
+  protected readonly next = computed(() => (this.upcoming.hasValue() ? this.upcoming.value().slice(0, NEXT_COUNT) : []));
+
+  protected onBook(): void {
+    void this.router.navigate(['book'], { relativeTo: this.route });
+  }
+}

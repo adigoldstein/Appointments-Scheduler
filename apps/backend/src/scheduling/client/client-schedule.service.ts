@@ -5,8 +5,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, IsNull } from 'typeorm';
+import { DataSource, IsNull, LessThan, MoreThan } from 'typeorm';
 import {
+  ClientAppointmentsScope,
   ClientMeetingType,
   DayFreeTimes,
   Role,
@@ -16,13 +17,18 @@ import {
 } from '@app/shared/types';
 import { User } from '../../auth/entities/user.entity';
 import { AvailabilityService } from '../availability/availability.service';
+import { toLocalBooking, toScheduleAppointment } from '../availability/availability-data';
 import { isOpenForBooking } from '../availability/free-times';
 import { israelNow } from '../availability/israel-time';
 import { assertFreeStart, saveCheckedBooking } from '../booking/checked-booking';
 import { ClientCreateAppointmentDto } from '../dto/client-create-appointment.dto';
 import { ClientFreeTimesQueryDto } from '../dto/client-free-times-query.dto';
+import { AppointmentEntity } from '../entities/appointment.entity';
 import { ClientMeetingTypeEntity } from '../entities/client-meeting-type.entity';
 import { requireSettings } from '../provider-settings-access';
+
+/** How many of the Client's own meetings one list returns (a POC cap, not paging). */
+const MAX_OWN_APPOINTMENTS = 100;
 
 /**
  * What a Client may see of the schedule (Epic 5a): only their own Provider's open dates, only the
@@ -82,6 +88,31 @@ export class ClientScheduleService {
         (a, b) =>
           a.name.localeCompare(b.name) || a.lengthMinutes - b.lengthMinutes,
       );
+  }
+
+  /**
+   * The Client's own BOOKED meetings (Epic 5d). Upcoming = starts after now, oldest first; past =
+   * started before now, newest first. Only rows of this Client with their own Provider; capped.
+   */
+  async appointments(
+    clientId: string,
+    scope: ClientAppointmentsScope,
+  ): Promise<ScheduleAppointment[]> {
+    const providerId = await this.providerIdOf(clientId);
+    const now = new Date();
+    const rows = await this.dataSource.manager.find(AppointmentEntity, {
+      where: {
+        providerId,
+        clientId,
+        status: 'BOOKED',
+        startsAt: scope === 'upcoming' ? MoreThan(now) : LessThan(now),
+      },
+      relations: { client: true, meetingType: true },
+      order: { startsAt: scope === 'upcoming' ? 'ASC' : 'DESC' },
+      take: MAX_OWN_APPOINTMENTS,
+    });
+
+    return rows.map(toLocalBooking).map(toScheduleAppointment);
   }
 
   /**

@@ -1,0 +1,85 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.mine {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0 auto;
+  max-width: 40rem;
+  min-width: 0;
+}
+
+.mine__title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
+  margin: 0;
+}
+
+.mine__note {
+  color: var(--color-appointment-blocked-text);
+  margin: var(--space-2) 0 0;
+}
+
+.mine__tabs {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1fr 1fr;
+}
+
+.mine__tab {
+  background: var(--color-surface-raised);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+}
+
+.mine__tab--selected {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.mine__message {
+  align-items: center;
+  border: var(--border-width-thin) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-6);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.mine__skeleton {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mine__bar {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  height: 3rem;
+}
+
+.mine__visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

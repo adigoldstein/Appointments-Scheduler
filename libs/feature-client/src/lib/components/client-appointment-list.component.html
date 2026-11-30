@@ -1,0 +1,18 @@
+@if (appointments().length === 0) {
+  <p class="appointments__empty">{{ emptyText() }}</p>
+} @else {
+  <ul class="appointments">
+    @for (appointment of visibleAppointments(); track appointment.id) {
+      <li class="appointments__item">
+        <span class="appointments__date">{{ weekdayShortName(appointment.date) }}, {{ shortDate(appointment.date) }}</span>
+        <span class="appointments__time" dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
+        <span class="appointments__type">{{ appointment.meetingType.name }}</span>
+      </li>
+    }
+  </ul>
+  @if (hasMore()) {
+    <div class="appointments__more">
+      <ui-button variant="secondary" size="sm" (click)="loadMore.emit()">טען עוד</ui-button>
+    </div>
+  }
+}
