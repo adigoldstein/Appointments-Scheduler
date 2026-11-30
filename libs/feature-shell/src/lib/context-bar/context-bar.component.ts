@@ -66,8 +66,13 @@ export class ContextBarComponent {
     return names.length ? names.join(' ‹ ') : null;
   });
 
-  /** An Admin has to pick a Provider before their Clients can be listed. */
-  protected readonly clientPickerEnabled = computed(() => this.actingContext.providerId() !== null);
+  /**
+   * Only an Admin or a Provider lists Clients, and an Admin has to pick a Provider first.
+   * A Client's providerId is their own Provider, so the role check is what keeps a Client out.
+   */
+  protected readonly clientPickerEnabled = computed(
+    () => this.visible() && this.actingContext.providerId() !== null,
+  );
 
   protected readonly providerQuery = signal('');
   protected readonly clientQuery = signal('');
