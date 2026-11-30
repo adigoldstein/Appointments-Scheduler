@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ScheduleApiService, israelToday } from '@app/shared/schedule';
 import { shortDate, weekdayName } from '@app/shared/schedule-components';
@@ -26,6 +36,8 @@ const DAYS_STEP = 14;
 })
 export class ClientBookingPageComponent {
   private readonly api = inject(ScheduleApiService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly weekdayName = weekdayName;
   protected readonly shortDate = shortDate;
@@ -64,6 +76,9 @@ export class ClientBookingPageComponent {
     computation: (next, previous) =>
       next.value ?? (previous && previous.source.typeId === next.typeId ? previous.value : null),
   });
+
+  /** Only the days that have a free start: a closed or full day is not worth a heading. */
+  protected readonly openDays = computed(() => (this.days() ?? []).filter((day) => day.starts.length > 0));
 
   protected readonly pending = signal<PendingBooking | null>(null);
   protected readonly submitting = signal(false);
@@ -109,17 +124,27 @@ export class ClientBookingPageComponent {
         this.successMessage.set(
           `התור נקבע: ${type.name}, ${weekdayName(booking.date)} ${shortDate(booking.date)} בשעה ⁦${booking.start}⁩. אפשר לראות אותו ב"התורים שלי".`,
         );
+        this.showFeedback();
         this.refresh();
       },
       error: (error: unknown) => {
         this.submitting.set(false);
         this.pending.set(null);
         this.errorMessage.set(bookingErrorMessage(error));
+        this.showFeedback();
         // The picture is out of date (taken start, type removed, closed day): load it again.
         this.refresh();
         this.types.reload();
       },
     });
+  }
+
+  /** The list is long: bring the success or error message into view, it sits above the start the Client pressed. */
+  private showFeedback(): void {
+    afterNextRender(
+      () => this.host.nativeElement.querySelector('.booking__status, .booking__error')?.scrollIntoView({ block: 'center' }),
+      { injector: this.injector },
+    );
   }
 
   private refresh(): void {

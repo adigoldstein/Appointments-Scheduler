@@ -6,6 +6,8 @@ Snapshot from the slice-1 planning session (2026-07-13). This is a plan, not a s
 
 Sequenced by dependency; each epic is independently shippable once its dependencies are done.
 
+**V1 = Epics 5, 6 and 7 done** (decided 2026-11-30). Epics 8 and 9 come after V1. Epic 5 includes its browser walk-through (step 5e).
+
 1. **App Shell & Navigation** — role-based responsive nav (persistent bar on desktop, `MatSidenav` drawer on mobile), header, wiring the shell into the existing route-guarded feature libs. No backend dependency; can run in parallel with anything below.
 2. **Provider Onboarding & Settings** — `ProviderSettings` entity + migration, atomic settings-creation endpoint, backend onboarding gate, frontend settings form + redirect guard.
 3. **Active/Inactive Users** — `deactivatedAt` on `User` + migration, login/JWT rejection for inactive users, deactivate/reactivate via the existing `PATCH users/:userId`, `create-user` conflict detection + reactivation prompt, removal of `DELETE users/:userId`.

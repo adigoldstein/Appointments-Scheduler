@@ -60,11 +60,11 @@
           </div>
           <p class="booking__visually-hidden" role="status">טוען שעות פנויות…</p>
         } @else {
-          @if (days()!.length === 0) {
+          @if (openDays().length === 0) {
             <p class="booking__empty">אין שעות פנויות בימים הקרובים.</p>
           } @else {
             <ul class="booking__days">
-              @for (day of days(); track day.date) {
+              @for (day of openDays(); track day.date) {
                 <li class="booking__day">
                   <h3 class="booking__date">{{ weekdayName(day.date) }}, {{ shortDate(day.date) }}</h3>
                   <ul class="booking__starts">
