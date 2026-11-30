@@ -3,7 +3,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, Subject, tap } from 'rxjs';
 import { API_BASE_URL } from '@app/shared/api';
 import {
+  ClientAppointmentsScope,
+  ClientCreateAppointmentRequest,
+  ClientMeetingType,
   ClientMeetingTypeOption,
+  DayFreeTimes,
   CreateAppointmentRequest,
   CreateExtraWindowRequest,
   CreateRecurringAppointmentRequest,
@@ -242,6 +246,35 @@ export class ScheduleApiService {
       .post<void>(this.url(`appointments/${appointmentId}/cancel`), null, {
         params: targetParams(providerId),
       })
+      .pipe(this.announceChange());
+  }
+
+  // --- the logged-in Client's own calls (`/client/schedule/*`, Epic 5d) ---
+  // The Provider and the Client come from the login, so none of these take an id.
+
+  /** The meeting types this Client may book (allowed and active). */
+  getOwnMeetingTypes(): Observable<ClientMeetingType[]> {
+    return this.http.get<ClientMeetingType[]>(`${this.apiBaseUrl}/client/schedule/meeting-types`);
+  }
+
+  /** Open dates in the range, each with the free start times for one meeting type. */
+  getOwnFreeTimes(from: string, to: string, meetingTypeId: string): Observable<DayFreeTimes[]> {
+    return this.http.get<DayFreeTimes[]>(`${this.apiBaseUrl}/client/schedule/free-times`, {
+      params: new HttpParams().set('from', from).set('to', to).set('meetingTypeId', meetingTypeId),
+    });
+  }
+
+  /** The Client's own booked meetings: `upcoming` oldest first, `past` newest first. */
+  getOwnAppointments(scope: ClientAppointmentsScope): Observable<ScheduleAppointment[]> {
+    return this.http.get<ScheduleAppointment[]>(`${this.apiBaseUrl}/client/schedule/appointments`, {
+      params: new HttpParams().set('scope', scope),
+    });
+  }
+
+  /** The Client books ONE meeting on an open date. 409 bodies are `BookingConflictResponse`. */
+  bookOwnAppointment(payload: ClientCreateAppointmentRequest): Observable<ScheduleAppointment> {
+    return this.http
+      .post<ScheduleAppointment>(`${this.apiBaseUrl}/client/schedule/appointments`, payload)
       .pipe(this.announceChange());
   }
 

@@ -1,0 +1,115 @@
+<section class="booking">
+  <header>
+    <h1 class="booking__title">קביעת תור</h1>
+  </header>
+
+  @if (successMessage()) {
+    <p class="booking__status" role="status">{{ successMessage() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="booking__error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (types.error() && !types.hasValue()) {
+    <div class="booking__message" role="alert">
+      <p>לא הצלחנו לטעון את סוגי הפגישות.</p>
+      <ui-button variant="secondary" size="sm" (click)="types.reload()">נסו שוב</ui-button>
+    </div>
+  } @else if (!types.hasValue()) {
+    <div class="booking__skeleton" aria-hidden="true">
+      <span class="booking__bar"></span>
+      <span class="booking__bar"></span>
+    </div>
+    <p class="booking__visually-hidden" role="status">טוען…</p>
+  } @else if (types.value().length === 0) {
+    <div class="booking__message">
+      <p>עדיין לא נפתחו עבורכם סוגי פגישות לקביעה. פנו למטפל כדי שיפתח אותם.</p>
+    </div>
+  } @else {
+    <ui-card title="סוג הפגישה">
+      <ul class="booking__types" role="group" aria-label="סוג הפגישה">
+        @for (type of types.value(); track type.id) {
+          <li>
+            <button
+              type="button"
+              class="booking__type"
+              [class.booking__type--selected]="selectedType()?.id === type.id"
+              [attr.aria-pressed]="selectedType()?.id === type.id"
+              (click)="onChooseType(type)"
+            >
+              <span class="booking__type-name">{{ type.name }}</span>
+              <span class="booking__type-length">{{ type.lengthMinutes }} דקות</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </ui-card>
+
+    @if (selectedType()) {
+      <ui-card title="בחרו יום ושעה">
+        @if (freeTimes.error() && !days()) {
+          <div class="booking__message" role="alert">
+            <p>לא הצלחנו לטעון את השעות הפנויות.</p>
+            <ui-button variant="secondary" size="sm" (click)="freeTimes.reload()">נסו שוב</ui-button>
+          </div>
+        } @else if (!days()) {
+          <div class="booking__skeleton" aria-hidden="true">
+            <span class="booking__bar"></span>
+            <span class="booking__bar"></span>
+            <span class="booking__bar"></span>
+          </div>
+          <p class="booking__visually-hidden" role="status">טוען שעות פנויות…</p>
+        } @else {
+          @if (days()!.length === 0) {
+            <p class="booking__empty">אין שעות פנויות בימים הקרובים.</p>
+          } @else {
+            <ul class="booking__days">
+              @for (day of days(); track day.date) {
+                <li class="booking__day">
+                  <h3 class="booking__date">{{ weekdayName(day.date) }}, {{ shortDate(day.date) }}</h3>
+                  <ul class="booking__starts">
+                    @for (start of day.starts; track start) {
+                      <li>
+                        <button type="button" class="booking__start" dir="ltr" (click)="onPick(day.date, start)">
+                          {{ start }}
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (dayCount() < maxDays) {
+            <ui-button variant="secondary" [loading]="freeTimes.isLoading()" (click)="onMoreDays()">
+              הצגת ימים נוספים
+            </ui-button>
+          } @else {
+            <p class="booking__empty">אלה כל הימים שאפשר להציג. לתאריכים רחוקים יותר פנו למטפל.</p>
+          }
+        }
+      </ui-card>
+    }
+  }
+</section>
+
+<!-- The confirmation's code downloads the first time a start is pressed (CLAUDE.md, deferrable views). -->
+@defer (when pending() !== null) {
+  @if (pending(); as booking) {
+    <ui-modal [open]="true" title="אישור קביעת תור" (close)="onCancelPending()">
+      <dl class="booking__summary">
+        <dt>סוג הפגישה</dt>
+        <dd>{{ selectedType()?.name }} ({{ selectedType()?.lengthMinutes }} דקות)</dd>
+        <dt>תאריך</dt>
+        <dd>{{ weekdayName(booking.date) }}, {{ shortDate(booking.date) }}</dd>
+        <dt>שעה</dt>
+        <dd dir="ltr" class="booking__summary-time">{{ booking.start }}</dd>
+      </dl>
+      <div class="booking__actions">
+        <ui-button variant="secondary" [disabled]="submitting()" (click)="onCancelPending()">חזרה</ui-button>
+        <ui-button [loading]="submitting()" (click)="onConfirm()">אישור וקביעה</ui-button>
+      </div>
+    </ui-modal>
+  }
+}

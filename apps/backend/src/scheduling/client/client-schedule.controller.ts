@@ -5,6 +5,7 @@ import { Roles } from '../../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { AuthenticatedUserPayload } from '../../auth/interfaces';
+import { ClientAppointmentsQueryDto } from '../dto/client-appointments-query.dto';
 import { ClientCreateAppointmentDto } from '../dto/client-create-appointment.dto';
 import { ClientFreeTimesQueryDto } from '../dto/client-free-times-query.dto';
 import { ClientScheduleService } from './client-schedule.service';
@@ -35,6 +36,15 @@ export class ClientScheduleController {
     }
 
     return this.clientScheduleService.meetingTypes(actor.userId);
+  }
+
+  /** The logged-in Client's own booked meetings, upcoming or past (Epic 5d). */
+  @Get('appointments')
+  appointments(
+    @Query() query: ClientAppointmentsQueryDto,
+    @CurrentUser() actor: AuthenticatedUserPayload,
+  ): Promise<ScheduleAppointment[]> {
+    return this.clientScheduleService.appointments(actor.userId, query.scope);
   }
 
   /** Books ONE meeting on an open date; the Client and Provider come from the login (Epic 5b). */

@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.appointments {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.appointments__item {
+  align-items: baseline;
+  background: var(--color-accent-soft);
+  border-inline-start: 3px solid var(--color-appointment-available);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: var(--space-half) var(--space-3);
+  grid-template-columns: 1fr auto;
+  padding: var(--space-3);
+}
+
+.appointments__date {
+  font-weight: var(--font-weight-semibold);
+}
+
+.appointments__time {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.appointments__type {
+  color: var(--color-appointment-blocked-text);
+  font-size: var(--font-size-sm);
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.appointments__empty {
+  color: var(--color-appointment-blocked-text);
+  margin: 0;
+}
+
+.appointments__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-3);
+}

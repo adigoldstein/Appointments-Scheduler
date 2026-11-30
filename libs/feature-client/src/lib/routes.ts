@@ -1,9 +1,16 @@
 import { Route } from '@angular/router';
-import { ClientOverviewPageComponent } from './pages/client-overview.page';
 
 export const featureClientRoutes: Route[] = [
   {
     path: '',
-    component: ClientOverviewPageComponent,
+    loadComponent: () => import('./pages/client-overview.page').then((m) => m.ClientOverviewPageComponent),
+  },
+  {
+    path: 'book',
+    loadComponent: () => import('./pages/client-booking.page').then((m) => m.ClientBookingPageComponent),
+  },
+  {
+    path: 'appointments',
+    loadComponent: () => import('./pages/client-appointments.page').then((m) => m.ClientAppointmentsPageComponent),
   },
 ];

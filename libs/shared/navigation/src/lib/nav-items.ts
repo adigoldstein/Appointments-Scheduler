@@ -23,7 +23,11 @@ export const NAV_ITEMS_BY_AREA: Readonly<Record<Role, readonly NavItem[]>> = {
     { label: 'הגדרות תורים', path: 'schedule-settings' },
     { label: 'פרטי העסק', path: 'settings' },
   ],
-  [Role.CLIENT]: [{ label: 'סקירה כללית', path: '' }],
+  [Role.CLIENT]: [
+    { label: 'סקירה כללית', path: '' },
+    { label: 'קביעת תור', path: 'book' },
+    { label: 'התורים שלי', path: 'appointments' },
+  ],
 };
 
 export function resolveNavPath(areaBaseUrl: string, item: NavItem): string {

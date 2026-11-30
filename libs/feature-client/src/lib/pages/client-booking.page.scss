@@ -1,0 +1,186 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.booking {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0 auto;
+  max-width: 40rem;
+  min-width: 0;
+}
+
+.booking__title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
+  margin: 0;
+}
+
+.booking__status,
+.booking__error {
+  border-radius: var(--radius-sm);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.booking__status {
+  background: var(--color-pastel-green-bg);
+  color: var(--color-pastel-green-text);
+}
+
+.booking__error {
+  background: var(--color-pastel-red-bg);
+  color: var(--color-pastel-red-text);
+}
+
+.booking__types,
+.booking__days,
+.booking__starts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.booking__types {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.booking__type {
+  align-items: baseline;
+  background: var(--color-surface-raised);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--space-3);
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  text-align: start;
+  width: 100%;
+}
+
+.booking__type--selected {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.booking__type-name {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.booking__type-length {
+  color: var(--color-appointment-blocked-text);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.booking__days {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.booking__date {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--space-2);
+}
+
+.booking__starts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.booking__start {
+  background: var(--color-surface-raised);
+  border: var(--border-width-thin) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  color: var(--color-accent);
+  cursor: pointer;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+.booking__start:hover {
+  background: var(--color-accent-soft);
+}
+
+.booking__empty {
+  color: var(--color-appointment-blocked-text);
+  margin: 0 0 var(--space-4);
+}
+
+.booking__message {
+  align-items: center;
+  border: var(--border-width-thin) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-6);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.booking__skeleton {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.booking__bar {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  height: 3rem;
+}
+
+.booking__summary {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  grid-template-columns: auto 1fr;
+  margin: 0 0 var(--space-5);
+
+  dt {
+    color: var(--color-appointment-blocked-text);
+  }
+
+  dd {
+    font-weight: var(--font-weight-medium);
+    margin: 0;
+  }
+}
+
+.booking__summary-time {
+  justify-self: start;
+}
+
+.booking__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.booking__visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

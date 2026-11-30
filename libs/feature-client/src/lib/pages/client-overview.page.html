@@ -1,0 +1,25 @@
+<section class="overview">
+  <header class="overview__header">
+    <h1 class="overview__title">סקירה כללית</h1>
+  </header>
+
+  <ui-card title="התורים הקרובים">
+    @if (upcoming.error()) {
+      <div class="overview__message" role="alert">
+        <p>לא הצלחנו לטעון את התורים שלכם.</p>
+        <ui-button variant="secondary" size="sm" (click)="upcoming.reload()">נסו שוב</ui-button>
+      </div>
+    } @else if (!upcoming.hasValue()) {
+      <div class="overview__skeleton" aria-hidden="true">
+        <span class="overview__bar"></span>
+        <span class="overview__bar"></span>
+        <span class="overview__bar"></span>
+      </div>
+      <p class="overview__visually-hidden" role="status">טוען את התורים…</p>
+    } @else {
+      <feature-client-appointment-list [appointments]="next()" emptyText="אין לכם תורים קרובים. אפשר לקבוע תור חדש." />
+    }
+  </ui-card>
+
+  <ui-button size="lg" (click)="onBook()">קביעת תור</ui-button>
+</section>

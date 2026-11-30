@@ -70,3 +70,14 @@ export interface ClientCreateAppointmentRequest {
   date: string;
   start: string;
 }
+
+/** Which of the Client's own meetings to list: those starting after now, or before it. */
+export type ClientAppointmentsScope = 'upcoming' | 'past';
+
+/**
+ * `GET /client/schedule/appointments` query. Answers `ScheduleAppointment[]` (BOOKED only): upcoming
+ * oldest first, past newest first. Backend: `ClientAppointmentsQueryDto implements ClientAppointmentsQuery`.
+ */
+export interface ClientAppointmentsQuery {
+  scope: ClientAppointmentsScope;
+}

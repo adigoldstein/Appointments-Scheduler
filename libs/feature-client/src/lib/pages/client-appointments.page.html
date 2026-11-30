@@ -1,0 +1,50 @@
+<section class="mine">
+  <header>
+    <h1 class="mine__title">התורים שלי</h1>
+    <p class="mine__note">לביטול פנו למטפל</p>
+  </header>
+
+  <div class="mine__tabs" role="group" aria-label="סינון תורים">
+    <button
+      type="button"
+      class="mine__tab"
+      [class.mine__tab--selected]="scope() === 'upcoming'"
+      [attr.aria-pressed]="scope() === 'upcoming'"
+      (click)="scope.set('upcoming')"
+    >
+      קרובים
+    </button>
+    <button
+      type="button"
+      class="mine__tab"
+      [class.mine__tab--selected]="scope() === 'past'"
+      [attr.aria-pressed]="scope() === 'past'"
+      (click)="scope.set('past')"
+    >
+      עבר
+    </button>
+  </div>
+
+  <ui-card [title]="scope() === 'upcoming' ? 'תורים קרובים' : 'תורים מהעבר'">
+    @if (appointments.error()) {
+      <div class="mine__message" role="alert">
+        <p>לא הצלחנו לטעון את התורים שלכם.</p>
+        <ui-button variant="secondary" size="sm" (click)="appointments.reload()">נסו שוב</ui-button>
+      </div>
+    } @else if (!appointments.hasValue() || appointments.isLoading()) {
+      <div class="mine__skeleton" aria-hidden="true">
+        <span class="mine__bar"></span>
+        <span class="mine__bar"></span>
+        <span class="mine__bar"></span>
+      </div>
+      <p class="mine__visually-hidden" role="status">טוען את התורים…</p>
+    } @else {
+      <feature-client-appointment-list
+        [appointments]="appointments.value()"
+        [visibleCount]="shownCount()"
+        [emptyText]="scope() === 'upcoming' ? 'אין לכם תורים קרובים.' : 'אין תורים מהעבר.'"
+        (loadMore)="loadMore()"
+      />
+    }
+  </ui-card>
+</section>
