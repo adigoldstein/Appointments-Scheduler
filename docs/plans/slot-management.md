@@ -127,6 +127,16 @@ The `ScheduleStore` and the refresh button arrive with the first screen that loa
 - The one-time appointment form (see "Deferred" in the roadmap) may later sit on the same page with a "פעם אחת / קבוע" switch, so one-time and recurring bookings are created in one place.
 - Moving the section is a UI change to the 6c work. It is a separate step after approval, before step 7.
 
+## Next (decided 2026-11-30)
+
+- **Step 9: edit and drag in the week grid.**
+  - Edit an appointment from its details dialog: change the day, the start and the meeting type. Each change goes through the same checks as a single booking (working hours, time grid, other bookings, series clashes). The client can be changed too, if the Provider chooses; it is checked as a Client of the same Provider.
+  - Drag to create: drag over free 30-minute slots to create an appointment for that range.
+  - Drag to move: moving a booking is done as one transaction (cancel the old row, book the new one, both events written).
+  - Drag a window edge: changes the working hours, under the same block as today (the list of appointments that would fall outside is shown before saving).
+  - Warn the Provider before a move: the Client is not notified until Epic 7.
+- **Epic 7 (notifications), on the home page for both roles.** Decided 2026-11-30: a notification area on the home page of the Provider and of the Client, not only a separate inbox.
+
 ## Testing plan (added with step 6)
 
 - **Backend API tests** live in `apps/backend-e2e`, the existing Jest `e2e` target. They call the endpoints with `supertest`, which is a new dev dependency (approved).
