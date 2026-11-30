@@ -184,7 +184,7 @@ export class AvailabilityService {
   async freeTimes(providerId: string, query: FreeTimesQueryDto): Promise<DayFreeTimes[]> {
     assertRange(query.from, query.to);
     const manager = this.dataSource.manager;
-    const settings = await requireSettings(manager, providerId);
+    await requireSettings(manager, providerId);
     const meetingType = await manager.findOne(MeetingTypeEntity, {
       where: { id: query.meetingTypeId, providerId, archivedAt: IsNull() },
     });
@@ -193,8 +193,23 @@ export class AvailabilityService {
       throw new NotFoundException('Meeting type not found');
     }
 
+    return this.freeTimesForType(providerId, meetingType, query);
+  }
+
+  /**
+   * The free-times calculation for an already-checked meeting type of the Provider. Shared by the
+   * Provider's endpoint and the Client's (Epic 5), which differ only in how the type is checked.
+   */
+  async freeTimesForType(
+    providerId: string,
+    meetingType: MeetingTypeEntity,
+    range: { from: string; to: string },
+  ): Promise<DayFreeTimes[]> {
+    assertRange(range.from, range.to);
+    const manager = this.dataSource.manager;
+    const settings = await requireSettings(manager, providerId);
     const { today, notBeforeMinute } = israelNow();
-    const dates = eachDate(query.from, query.to).filter((date) =>
+    const dates = eachDate(range.from, range.to).filter((date) =>
       isOpenForBooking(date, today, settings.openUntil),
     );
 
