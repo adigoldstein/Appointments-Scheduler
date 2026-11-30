@@ -58,3 +58,15 @@ export interface BookingClashesResponse {
   requiresConfirmation: true;
   clashes: BookingSeriesClash[];
 }
+
+/**
+ * `POST /client/schedule/appointments` body (Epic 5b): a Client books ONE meeting, only on an open
+ * date. The Client and their Provider come from the login, never from the body; there is no series
+ * and no `confirm`. Answers 201 with a `ScheduleAppointment`; 409 bodies are `BookingConflictResponse`.
+ * Backend: `ClientCreateAppointmentDto implements ClientCreateAppointmentRequest`.
+ */
+export interface ClientCreateAppointmentRequest {
+  meetingTypeId: string;
+  date: string;
+  start: string;
+}
