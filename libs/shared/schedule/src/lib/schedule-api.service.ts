@@ -278,6 +278,13 @@ export class ScheduleApiService {
       .pipe(this.announceChange());
   }
 
+  /** The Client cancels one of their own meetings. 409 `too_late` body is `CancelConflictResponse`. */
+  cancelOwnAppointment(appointmentId: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.apiBaseUrl}/client/schedule/appointments/${appointmentId}/cancel`, null)
+      .pipe(this.announceChange());
+  }
+
   private url(path: string): string {
     return `${this.apiBaseUrl}/schedule/${path}`;
   }

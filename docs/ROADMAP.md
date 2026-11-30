@@ -29,9 +29,9 @@ Sequenced by dependency; each epic is independently shippable once its dependenc
 | 3. Active/Inactive Users | ✅ done: backend, add-user page, Clients and Providers lists with deactivate / reactivate, edit page (`docs/plans/client-list.md`, `docs/plans/edit-user.md`). Only the "עבודה בשמו" row shortcut is parked (below). |
 | Acting on behalf (cross-cutting) | ✅ done: acting context held as state, context bar with Provider / Client pickers (ADR-0004, ADR-0005) |
 | Conventions | ✅ thin app + Signal Stores (ADR-0007), Hebrew-only UI (ADR-0006), types and API contracts (ADR-0008) |
-| 4. Slot Management | not started |
-| 5. Client Booking | not started |
-| 6. Cancellation | not started |
+| 4. Slot Management | ✅ done (2026-11-30): settings, opening, weekly view, recurring series, cancellations, provider home, single booking and click-to-add, edit and drag (`docs/plans/slot-management.md`) |
+| 5. Client Booking | ✅ done (2026-11-30): free times and meeting types for the Client, one-time booking, client screens (home, booking, my appointments), per-client meeting types, lead time = cancellation window; the walk-through fixes are in PR #14 (`docs/plans/client-booking.md`) |
+| 6. Cancellation | ✅ done (2026-11-30): the Client cancels their own upcoming meeting from "התורים שלי", refused inside the cancellation window (409 `too_late`); the Provider's and Admin's cancel is unchanged. Done in branch `epic-6-client-cancel`, pending PR. |
 | 7. In-App Notifications | not started |
 | 8. Meeting summaries & follow-ups | planned (2026-10-14) |
 | 9. Pricing & payments | planned (2026-10-14) |

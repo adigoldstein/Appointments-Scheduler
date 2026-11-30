@@ -15,6 +15,8 @@ export interface AuthUser {
   city: IsraelLocality | null;
   /** Whether a ProviderSettings row exists for this user; only meaningful when role is PROVIDER, always false otherwise */
   hasCompletedOnboarding: boolean;
+  /** Business name of the owning Provider; only set for a CLIENT whose active Provider finished onboarding, null otherwise */
+  providerBusinessName?: string | null;
 }
 
 /** `POST /auth/login` body. Backend: `LoginDto implements LoginRequest`. */

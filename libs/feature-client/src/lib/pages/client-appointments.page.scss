@@ -83,3 +83,52 @@
   white-space: nowrap;
   width: 1px;
 }
+
+.mine__status,
+.mine__error {
+  border-radius: var(--radius-sm);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.mine__status {
+  background: var(--color-pastel-green-bg);
+  color: var(--color-pastel-green-text);
+}
+
+.mine__error {
+  background: var(--color-pastel-red-bg);
+  color: var(--color-pastel-red-text);
+}
+
+.mine__question {
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--space-3);
+}
+
+.mine__summary {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  grid-template-columns: auto 1fr;
+  margin: 0 0 var(--space-5);
+
+  dt {
+    color: var(--color-appointment-blocked-text);
+  }
+
+  dd {
+    font-weight: var(--font-weight-medium);
+    margin: 0;
+  }
+}
+
+.mine__summary-time {
+  justify-self: start;
+}
+
+.mine__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}

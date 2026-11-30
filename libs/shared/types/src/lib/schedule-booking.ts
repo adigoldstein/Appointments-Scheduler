@@ -44,6 +44,15 @@ export interface BookingSeriesClash {
  */
 export type BookingConflictReason = 'taken' | 'outside_windows' | 'too_soon';
 
+/** Why a Client's cancel is refused because of the window: `too_late` = inside the cancellation window. */
+export type CancelConflictReason = 'too_late';
+
+/** The 409 body when a Client cancels inside the cancellation window. English `message`. */
+export interface CancelConflictResponse {
+  message: string;
+  reason: CancelConflictReason;
+}
+
 /** The 409 body when the start is not a free start for that date. English `message`. */
 export interface BookingConflictResponse {
   message: string;

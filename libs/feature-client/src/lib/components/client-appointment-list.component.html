@@ -7,6 +7,16 @@
         <span class="appointments__date">{{ weekdayShortName(appointment.date) }}, {{ shortDate(appointment.date) }}</span>
         <span class="appointments__time" dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
         <span class="appointments__type">{{ appointment.meetingType.name }}</span>
+        @if (cancellable()) {
+          <ui-button
+            class="appointments__cancel"
+            variant="secondary"
+            size="sm"
+            (click)="cancelRequested.emit(appointment)"
+          >
+            ביטול
+          </ui-button>
+        }
       </li>
     }
   </ul>

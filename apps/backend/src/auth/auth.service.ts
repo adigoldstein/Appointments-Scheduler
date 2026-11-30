@@ -536,6 +536,13 @@ export class AuthService {
         ? await this.providerSettingsService.existsForProvider(user.id)
         : false;
 
+    const providerBusinessName =
+      user.role === Role.CLIENT && user.providerId
+        ? await this.providerSettingsService.findBusinessNameForActiveProvider(
+            user.providerId,
+          )
+        : null;
+
     return {
       id: user.id,
       email: user.email,
@@ -546,6 +553,7 @@ export class AuthService {
       phone: parseIsraeliMobile(user.phone),
       city: getIsraelLocalityById(user.cityId),
       hasCompletedOnboarding,
+      providerBusinessName,
     };
   }
 

@@ -7,7 +7,9 @@
   >
     <div class="shell__nav-user">
       <span class="shell__nav-user-name">{{ navigation.userDisplayName() }}</span>
-      <span class="shell__nav-user-role">{{ navigation.roleLabel() }}</span>
+      @if (navigation.userSubtitle()) {
+        <span class="shell__nav-user-role">{{ navigation.userSubtitle() }}</span>
+      }
     </div>
 
     <nav class="shell__nav-list" aria-label="ניווט ראשי">

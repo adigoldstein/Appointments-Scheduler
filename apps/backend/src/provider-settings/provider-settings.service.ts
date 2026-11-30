@@ -122,6 +122,18 @@ export class ProviderSettingsService {
     };
   }
 
+  /** The business name of an active Provider; null when the Provider is missing, deactivated or has no settings yet. */
+  async findBusinessNameForActiveProvider(providerId: string): Promise<string | null> {
+    const settings = await this.providerSettingsRepository
+      .createQueryBuilder('settings')
+      .innerJoin(User, 'provider', 'provider.id = settings.providerId')
+      .where('settings.providerId = :providerId', { providerId })
+      .andWhere('provider.deactivatedAt IS NULL')
+      .getOne();
+
+    return settings?.businessName ?? null;
+  }
+
   existsForProvider(providerId: string): Promise<boolean> {
     return this.providerSettingsRepository.exists({ where: { providerId } });
   }
