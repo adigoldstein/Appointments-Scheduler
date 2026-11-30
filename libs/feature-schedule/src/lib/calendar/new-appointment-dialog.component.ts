@@ -63,8 +63,12 @@ export class NewAppointmentDialogComponent implements OnInit {
   /** The saved time unit: the start time moves in steps of it. */
   readonly timeUnitMinutes = input.required<number>();
   readonly today = input.required<string>();
+  /** Set to edit this appointment: the form starts with its values and saving calls PATCH. */
+  readonly editing = input<ScheduleAppointment | null>(null);
   readonly closed = output<void>();
   readonly created = output<ScheduleAppointment>();
+  /** The edited appointment was saved (as a new row: the answer has the new id). */
+  readonly updated = output<ScheduleAppointment>();
 
   protected readonly weekdayName = weekdayName;
   protected readonly shortDate = shortDate;
@@ -132,10 +136,19 @@ export class NewAppointmentDialogComponent implements OnInit {
   ngOnInit(): void {
     const prefill = this.prefill();
     const types = this.meetingTypes();
+    const editing = this.editing();
+    // An edited appointment keeps its own type; if that type was removed, the Provider must pick one.
     const typeId = types.some((type) => type.id === prefill.meetingTypeId)
       ? prefill.meetingTypeId
-      : (types[0]?.id ?? '');
-    this.form.patchValue({ meetingTypeId: typeId, date: prefill.date, start: prefill.start });
+      : editing
+        ? ''
+        : (types[0]?.id ?? '');
+    this.form.patchValue({
+      client: editing ? { id: editing.client.id, label: editing.client.name } : null,
+      meetingTypeId: typeId,
+      date: prefill.date,
+      start: prefill.start,
+    });
   }
 
   protected onClientChange(client: UiAutocompleteOption | null): void {
@@ -171,13 +184,17 @@ export class NewAppointmentDialogComponent implements OnInit {
   private send(request: CreateAppointmentRequest): void {
     this.request = { clientId: request.clientId, meetingTypeId: request.meetingTypeId, date: request.date, start: request.start };
     this.saving.set(true);
-    this.scheduleApi
-      .createAppointment(request, this.actingContext.providerIdForRequest())
+    const editing = this.editing();
+    const providerId = this.actingContext.providerIdForRequest();
+    (editing
+      ? this.scheduleApi.updateAppointment(editing.id, request, providerId)
+      : this.scheduleApi.createAppointment(request, providerId)
+    )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (appointment) => {
           this.saving.set(false);
-          this.created.emit(appointment);
+          (editing ? this.updated : this.created).emit(appointment);
         },
         error: (error: unknown) => {
           this.saving.set(false);

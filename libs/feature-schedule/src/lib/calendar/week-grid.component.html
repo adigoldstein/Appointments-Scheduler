@@ -25,6 +25,7 @@
       [class.grid__column--not-open]="notOpenYet(day)"
       role="group"
       (click)="onColumnClick(day, $event)"
+      (pointerdown)="onColumnPointerDown(day, $event)"
       [attr.aria-label]="weekdayName(day.date) + ' ' + shortDate(day.date) + (day.date === today() ? ', היום' : notOpenYet(day) ? ', עוד לא נפתח' : '')"
     >
       @for (window of day.windows; track $index) {
@@ -60,7 +61,7 @@
           [style.top]="top(slotTime(start))"
           [style.height]="slotHeight()"
           [attr.aria-label]="slotLabel(day.date, start)"
-          (click)="newAppointment.emit({ date: day.date, start: slotTime(start) })"
+          (click)="onSlotClick(day.date, start)"
         >
           <ui-icon name="plus" size="0.875rem" />
         </button>
@@ -70,16 +71,35 @@
         <button
           type="button"
           class="grid__appointment"
+          [class.grid__appointment--movable]="canMove(appointment, day.date)"
+          [class.grid__appointment--dragging]="movingId() === appointment.id"
           [style.top]="top(appointment.start)"
           [style.height]="height(appointment.start, appointment.end)"
           [attr.aria-label]="'פרטי התור של ' + appointment.client.name + ', ' + weekdayName(day.date) + ' ' + shortDate(day.date) + ' ' + isolatedTimeRange(appointment.start, appointment.end)"
-          (click)="selectAppointment.emit(appointment)"
+          (click)="onAppointmentClick(appointment)"
+          (pointerdown)="onAppointmentPointerDown(appointment, $event)"
         >
           <span class="grid__appointment-name">{{ appointment.client.name }}</span>
           @if (showMeetingType(appointment.start, appointment.end)) {
             <span class="grid__appointment-meta">{{ appointment.meetingType.name }}</span>
           }
         </button>
+      }
+
+      @if (preview(); as drag) {
+        @if (drag.date === day.date) {
+          <div
+            class="grid__drag"
+            [class.grid__drag--invalid]="!drag.valid"
+            [style.top]="topAt(drag.startMinutes)"
+            [style.height]="heightOfMinutes(drag.startMinutes, drag.endMinutes)"
+            aria-hidden="true"
+          >
+            @if (drag.label) {
+              <span class="grid__appointment-name">{{ drag.label }}</span>
+            }
+          </div>
+        }
       }
     </div>
   }

@@ -20,6 +20,7 @@ import {
   ScheduleAppointment,
   ScheduleDay,
   ScheduleSettingsResponse,
+  UpdateAppointmentRequest,
   UpdateMeetingTypeRequest,
   UpdateScheduleSettingsRequest,
 } from '@app/shared/types';
@@ -193,6 +194,23 @@ export class ScheduleApiService {
   ): Observable<ScheduleAppointment> {
     return this.http
       .post<ScheduleAppointment>(this.url('appointments'), payload, { params: targetParams(providerId) })
+      .pipe(this.announceChange());
+  }
+
+  /**
+   * The Provider edits or moves one appointment (any of the Client, meeting type, date and start).
+   * The server cancels the old row and books a new one, so the answer has a new id. Same 409 bodies
+   * as `createAppointment`.
+   */
+  updateAppointment(
+    appointmentId: string,
+    payload: UpdateAppointmentRequest,
+    providerId: string | null,
+  ): Observable<ScheduleAppointment> {
+    return this.http
+      .patch<ScheduleAppointment>(this.url(`appointments/${appointmentId}`), payload, {
+        params: targetParams(providerId),
+      })
       .pipe(this.announceChange());
   }
 

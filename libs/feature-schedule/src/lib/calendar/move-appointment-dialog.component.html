@@ -1,0 +1,51 @@
+<ui-modal [open]="true" [title]="clashes() ? 'התור נוגע בתור קבוע' : 'הזזת תור'" (close)="closed.emit()">
+  <div class="move">
+    @if (clashes(); as list) {
+      <ul class="move__clashes">
+        @for (clash of list; track $index) {
+          <li>
+            יום {{ weekdayName(clash.date) }} {{ shortDate(clash.date) }} בשעה
+            <span dir="ltr">{{ move().start }}</span>
+            תפוס בסדרה של {{ clash.clientName }} ({{ clash.meetingTypeName }}).
+          </li>
+        }
+      </ul>
+      <p class="move__note">אם תמשיכו, התור יוזז והסדרה תדלג על התאריך הזה כשיפתחו תורים. להמשיך?</p>
+    } @else {
+      <dl class="move__details">
+        <div class="move__row">
+          <dt>לקוח</dt>
+          <dd>{{ move().appointment.client.name }}</dd>
+        </div>
+        <div class="move__row">
+          <dt>מ-</dt>
+          <dd>
+            {{ weekdayName(move().appointment.date) }}, {{ shortDate(move().appointment.date) }}
+            <span dir="ltr" class="move__time">{{ move().appointment.start }}</span>
+          </dd>
+        </div>
+        <div class="move__row">
+          <dt>אל</dt>
+          <dd>
+            {{ weekdayName(move().date) }}, {{ shortDate(move().date) }}
+            <span dir="ltr" class="move__time">{{ move().start }}</span>
+          </dd>
+        </div>
+      </dl>
+      <p class="move__warning">הלקוח לא יקבל הודעה על השינוי עדיין</p>
+    }
+
+    @if (error()) {
+      <p class="move__error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="move__actions">
+      @if (clashes()) {
+        <ui-button [loading]="saving()" (click)="onConfirmClashes()">המשך והזזה</ui-button>
+      } @else {
+        <ui-button [loading]="saving()" (click)="onConfirm()">אישור הזזה</ui-button>
+      }
+      <ui-button variant="ghost" [disabled]="saving()" (click)="closed.emit()">ביטול</ui-button>
+    </div>
+  </div>
+</ui-modal>

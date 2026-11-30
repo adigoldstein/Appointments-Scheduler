@@ -4,6 +4,7 @@
 }
 
 .grid {
+  user-select: none;
   border: var(--border-width-thin) solid var(--color-border);
   border-radius: var(--radius-lg);
   display: grid;
@@ -171,6 +172,34 @@
   overflow: hidden;
   padding: var(--space-1) var(--space-2);
   position: absolute;
+}
+
+.grid__appointment--movable {
+  cursor: grab;
+}
+
+.grid__appointment--dragging {
+  opacity: 0.4;
+}
+
+// What a drag would create, or where the moved block would land; above the blocks.
+.grid__drag {
+  background: var(--color-accent-soft);
+  border: var(--border-width-thin) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  display: grid;
+  align-content: start;
+  inset-inline: var(--space-1);
+  overflow: hidden;
+  padding: var(--space-1) var(--space-2);
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+.grid__drag--invalid {
+  background: var(--color-pastel-red-bg);
+  border-color: var(--color-pastel-red-text);
 }
 
 .grid__appointment-name {

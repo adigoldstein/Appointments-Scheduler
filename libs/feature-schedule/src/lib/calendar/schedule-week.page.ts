@@ -42,9 +42,11 @@ import { ShrinkBlockedDialogComponent } from '../shrink/shrink-blocked-dialog.co
 import { AppointmentDialogComponent } from './appointment-dialog.component';
 import { DayAgendaComponent } from './day-agenda.component';
 import { ExtraWindowDialogComponent } from './extra-window-dialog.component';
+import { MoveAppointmentDialogComponent } from './move-appointment-dialog.component';
 import { NewAppointmentDialogComponent } from './new-appointment-dialog.component';
 import type { NewAppointmentPrefill } from './new-appointment.types';
 import { WeekGridComponent } from './week-grid.component';
+import type { AppointmentMove } from './week-grid.types';
 
 /**
  * "יומן" (plan step 5): the Provider's week. A grid on wide screens, one day at a time on narrow
@@ -59,6 +61,7 @@ import { WeekGridComponent } from './week-grid.component';
     AppointmentDialogComponent,
     DayAgendaComponent,
     ExtraWindowDialogComponent,
+    MoveAppointmentDialogComponent,
     NewAppointmentDialogComponent,
     OpeningDialogComponent,
     RouterLink,
@@ -187,6 +190,10 @@ export class ScheduleWeekPageComponent {
   protected readonly blockedBy = signal<readonly ScheduleAppointment[] | null>(null);
   /** The new-appointment form while set: the slot (or day) it started from. */
   protected readonly newAppointmentPrefill = signal<NewAppointmentPrefill | null>(null);
+  /** Set with the prefill when the form edits this appointment (instead of booking a new one). */
+  protected readonly editingAppointment = signal<ScheduleAppointment | null>(null);
+  /** A block dragged to another free start, waiting for the Provider's confirmation. */
+  protected readonly pendingMove = signal<AppointmentMove | null>(null);
   /** Why the last click on an empty cell opened nothing (Hebrew); cleared by the next action. */
   protected readonly slotHint = signal<string | null>(null);
   /** The result of the last change, announced politely; cleared by the next action. */
@@ -207,6 +214,8 @@ export class ScheduleWeekPageComponent {
         this.selectedAppointment.set(null);
         this.blockedBy.set(null);
         this.newAppointmentPrefill.set(null);
+        this.editingAppointment.set(null);
+        this.pendingMove.set(null);
         this.slotHint.set(null);
         this.statusMessage.set(null);
       });
@@ -324,7 +333,53 @@ export class ScheduleWeekPageComponent {
     this.statusMessage.set(null);
     this.slotHint.set(null);
     this.today.set(israelToday());
+    this.editingAppointment.set(null);
     this.newAppointmentPrefill.set({ date, start, meetingTypeId: this.slotType()?.id ?? '' });
+  }
+
+  /** "עריכה" in the details: the same form, filled with the appointment, in edit mode. */
+  protected onEditAppointment(appointment: ScheduleAppointment): void {
+    this.statusMessage.set(null);
+    this.slotHint.set(null);
+    this.today.set(israelToday());
+    this.selectedAppointment.set(null);
+    this.editingAppointment.set(appointment);
+    this.newAppointmentPrefill.set({
+      date: appointment.date,
+      start: appointment.start,
+      meetingTypeId: appointment.meetingType.id,
+    });
+  }
+
+  protected onCloseAppointmentForm(): void {
+    this.newAppointmentPrefill.set(null);
+    this.editingAppointment.set(null);
+  }
+
+  protected onAppointmentUpdated(appointment: ScheduleAppointment): void {
+    this.onCloseAppointmentForm();
+    this.statusMessage.set(
+      `התור של ${appointment.client.name} עודכן: ${shortDate(appointment.date)} בשעה ${appointment.start}.`,
+    );
+    this.weekStart.set(weekStartOf(appointment.date));
+    this.reloadAfterChange();
+  }
+
+  /** A block was dragged onto another free start: ask first (the Client is not told yet). */
+  protected onMoveAppointment(move: AppointmentMove): void {
+    this.statusMessage.set(null);
+    this.slotHint.set(null);
+    this.today.set(israelToday());
+    this.pendingMove.set(move);
+  }
+
+  protected onAppointmentMoved(appointment: ScheduleAppointment): void {
+    this.pendingMove.set(null);
+    this.statusMessage.set(
+      `התור של ${appointment.client.name} הוזז ל-${shortDate(appointment.date)} בשעה ${appointment.start}.`,
+    );
+    this.weekStart.set(weekStartOf(appointment.date));
+    this.reloadAfterChange();
   }
 
   protected onAppointmentBooked(appointment: ScheduleAppointment): void {

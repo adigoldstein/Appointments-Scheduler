@@ -1,4 +1,4 @@
-<ui-modal [open]="true" [title]="clashes() ? 'התור נוגע בתור קבוע' : 'תור חדש'" (close)="closed.emit()">
+<ui-modal [open]="true" [title]="clashes() ? 'התור נוגע בתור קבוע' : editing() ? 'עריכת תור' : 'תור חדש'" (close)="closed.emit()">
   @if (clashes(); as list) {
     <div class="new-appointment">
       <ul class="new-appointment__clashes">

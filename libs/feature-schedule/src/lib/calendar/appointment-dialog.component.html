@@ -37,6 +37,7 @@
       }
       <div class="appointment__actions">
         @if (canCancel()) {
+          <ui-button variant="secondary" (click)="edit.emit(appointment())">עריכה</ui-button>
           <ui-button variant="secondary" (click)="onAskCancel()">ביטול תור</ui-button>
         }
         <ui-button variant="ghost" (click)="closed.emit()">סגירה</ui-button>
