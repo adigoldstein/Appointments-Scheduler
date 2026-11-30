@@ -128,6 +128,31 @@
   }
 }
 
+// A free start for the chosen meeting type: invisible until hovered or focused.
+.grid__slot {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  cursor: pointer;
+  display: flex;
+  inset-inline: var(--space-1);
+  justify-content: center;
+  opacity: 0;
+  position: absolute;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-accent-soft);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: var(--outline-width-focus-visible) solid var(--color-focus-ring);
+  }
+}
+
 .grid__appointment {
   border-block: 0;
   border-inline-end: 0;
@@ -141,6 +166,7 @@
   display: grid;
   align-content: start;
   gap: var(--space-half);
+  grid-template-columns: minmax(0, 1fr);
   inset-inline: var(--space-1);
   overflow: hidden;
   padding: var(--space-1) var(--space-2);

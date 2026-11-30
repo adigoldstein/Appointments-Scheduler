@@ -1,0 +1,61 @@
+.new-appointment {
+  display: grid;
+  gap: var(--space-4);
+  min-width: min(28rem, 100%);
+}
+
+.new-appointment__note,
+.new-appointment__error {
+  margin: 0;
+}
+
+.new-appointment__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.new-appointment__field {
+  display: grid;
+  flex: 1 1 10rem;
+  gap: var(--space-2);
+}
+
+.new-appointment__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.new-appointment__input {
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+}
+
+.new-appointment__clashes {
+  background: var(--color-pastel-yellow-bg);
+  border-radius: var(--radius-sm);
+  color: var(--color-pastel-yellow-text);
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.new-appointment__error {
+  background: var(--color-pastel-red-bg);
+  border-radius: var(--radius-sm);
+  color: var(--color-pastel-red-text);
+  padding: var(--space-3);
+}
+
+.new-appointment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

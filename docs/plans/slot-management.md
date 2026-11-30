@@ -25,7 +25,7 @@ A Provider defines when they work and which kinds of meetings they hold, opens t
 ## Out of scope (later)
 
 - Client booking, the Client's home page, the per-Client meeting types screen (Epic 5). The data model for per-Client types is decided in ADR-0009. Decided for Epic 5 (2026-10-12): the Client chooses one-time (the default) or series; a series shows the taken dates and asks to confirm, and the Client books alternatives for those dates themselves.
-- A Provider booking a single meeting for a Client (Epic 5). Decided (2026-10-12): the Provider may book beyond "open until" (Clients can't); that booking is also checked against recurring rules and warned before saving ("Wednesday 10:00 will be taken by Yosef Levi's series. Continue?"), see ADR-0009.
+- ~~A Provider booking a single meeting for a Client (Epic 5)~~: moved into Epic 4 as step 8 (2026-11-29).
 - Cancelling (Epic 6).
 - The automatic daily job that moves "open until" (future; it will call the same "open period" logic).
 - Notifications, including "time to open next month" (Epic 7).
@@ -94,6 +94,11 @@ Weekly view: a column per day (one day on a phone), hours down the side. Windows
      - Decision 5: changing windows or deleting an extra window is refused while a booking would fall outside the new hours. The refusal carries the list.
    - **6c: frontend** for 6a and 6b: the recurring form (Client chosen by autocomplete inside the form, `@defer` on open), the skipped report, the opening preview listing every date that recurring rules would skip, with client and reason (edge cases 2–4 in [docs/edge-cases.md](../edge-cases.md)), the cancel and remove popups, and the shrink-block popup with a link to the weekly view. Written by Claude for this step, as agreed in the discussion.
 7. **Provider home page**: "open until" card + upcoming appointments.
+8. **Provider books a single appointment** (moved from Epic 5, 2026-11-29; closes Epic 4). `POST /schedule/appointments` (Provider, Admin with `?providerId=`): `clientId`, `meetingTypeId`, `date`, `start`, optional `confirm`.
+   - The Client must be an active Client of the Provider and the meeting type the Provider's and not archived (not found and "another Provider's" give the same 404). The start must be a free start for that date (same calculation as the free times: windows, time-unit grid, meeting length, no overlap with `BOOKED`), else 409 `taken` / `outside_windows`. The Provider may book beyond "open until" (ADR-0009), but the working hours still apply there. Past dates are refused (400).
+   - Series clash: when the date is not open yet, an active rule that covers the date (weekday, start/end date, active Client, its start a real free start for that day) and overlaps the new booking makes the call answer 409 `{ message, reason: 'series_clash', requiresConfirmation: true, clashes: [{ date, clientName, meetingTypeName }] }` and nothing is saved. With `confirm: true` it saves; when the period opens, placement finds the time taken and skips that date (the existing "taken" path). On an open date a rule has already been placed, so a taken time is simply "taken".
+   - Written through `bookAppointment` in a transaction under the settings lock; the `BOOKED` event carries the real actor.
+   - Frontend: in the weekly grid a free start for the meeting type picked beside the grid (default: the default type) opens "תור חדש" pre-filled; a click outside the hours shows a hint; on a phone the day agenda has a "תור חדש" button. The free starts come from the week already in `ScheduleStore` plus the settings (time unit, meeting types), calculated in `freeStartsOfDay` (a mirror of the server logic; the server decides on save). The clash list is shown inside the same dialog with "המשך ושמירה".
 
 The `ScheduleStore` and the refresh button arrive with the first screen that loads schedule data (step 5) and are reused in step 7.
 
@@ -122,6 +127,16 @@ The `ScheduleStore` and the refresh button arrive with the first screen that loa
 - The one-time appointment form (see "Deferred" in the roadmap) may later sit on the same page with a "פעם אחת / קבוע" switch, so one-time and recurring bookings are created in one place.
 - Moving the section is a UI change to the 6c work. It is a separate step after approval, before step 7.
 
+## Next (decided 2026-11-30)
+
+- **Step 9: edit and drag in the week grid.**
+  - Edit an appointment from its details dialog: change the day, the start and the meeting type. Each change goes through the same checks as a single booking (working hours, time grid, other bookings, series clashes). The client can be changed too, if the Provider chooses; it is checked as a Client of the same Provider.
+  - Drag to create: drag over free 30-minute slots to create an appointment for that range.
+  - Drag to move: moving a booking is done as one transaction (cancel the old row, book the new one, both events written).
+  - Drag a window edge: changes the working hours, under the same block as today (the list of appointments that would fall outside is shown before saving).
+  - Warn the Provider before a move: the Client is not notified until Epic 7.
+- **Epic 7 (notifications), on the home page for both roles.** Decided 2026-11-30: a notification area on the home page of the Provider and of the Client, not only a separate inbox.
+
 ## Testing plan (added with step 6)
 
 - **Backend API tests** live in `apps/backend-e2e`, the existing Jest `e2e` target. They call the endpoints with `supertest`, which is a new dev dependency (approved).
@@ -132,6 +147,8 @@ The `ScheduleStore` and the refresh button arrive with the first screen that loa
 - **Swagger / OpenAPI** (`@nestjs/swagger`): optional, later. Not part of step 6. The tests themselves document the request and response shapes meanwhile.
 
 ## Open, later (raised 2026-10-12, deferred "if needed")
+
+- **Visual editing in the weekly view**: stage 1 (click an empty spot to open the form pre-filled, click a meeting to open it) is **done for meetings** (step 8). Stage 2 (drag to create, move, resize) stays deferred, see the roadmap.
 
 - Edge cases found while building are collected in [docs/edge-cases.md](../edge-cases.md).
 

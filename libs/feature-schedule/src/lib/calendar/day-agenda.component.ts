@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { ScheduleAppointment, ScheduleDay, ScheduleWindow } from '@app/shared/types';
+import { UiButtonComponent } from '@app/ui/button';
 import { UiIconComponent } from '@app/ui/icons';
 import {
   isolatedTimeRange,
@@ -14,7 +15,7 @@ import {
 @Component({
   selector: 'feature-schedule-day-agenda',
   standalone: true,
-  imports: [UiIconComponent],
+  imports: [UiButtonComponent, UiIconComponent],
   templateUrl: './day-agenda.component.html',
   styleUrl: './day-agenda.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +25,8 @@ export class DayAgendaComponent {
   readonly removeExtraWindow = output<ExtraWindowTarget>();
   /** A booked appointment was clicked; the page opens its details. */
   readonly selectAppointment = output<ScheduleAppointment>();
+  /** "תור חדש" was pressed for this day; the page opens the new-appointment form. */
+  readonly newAppointment = output<string>();
   readonly day = input.required<ScheduleDay>();
   readonly today = input.required<string>();
 

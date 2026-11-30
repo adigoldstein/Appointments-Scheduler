@@ -6,6 +6,9 @@
     } @else if (notOpenYet()) {
       <span class="agenda__badge">עוד לא נפתח</span>
     }
+    @if (!isPast()) {
+      <ui-button class="agenda__new" size="sm" (click)="newAppointment.emit(day().date)">תור חדש</ui-button>
+    }
   </header>
 
   @if (day().windows.length === 0 && day().appointments.length === 0) {

@@ -1,0 +1,45 @@
+/**
+ * Single-appointment booking API shapes (ADR-0009, Epic 4 step 8): the Provider books one meeting
+ * for a Client, also beyond "open until". Dates are `YYYY-MM-DD` and times `HH:MM`, Israel time.
+ */
+
+/**
+ * `POST /schedule/appointments` body. Backend: `CreateAppointmentDto implements CreateAppointmentRequest`.
+ */
+export interface CreateAppointmentRequest {
+  clientId: string;
+  meetingTypeId: string;
+  date: string;
+  start: string;
+  /** True once the Provider approved the series clashes the first attempt listed. Default false. */
+  confirm?: boolean;
+}
+
+/** One date of a recurring rule that this booking would take (the rule will skip it when opening). */
+export interface BookingSeriesClash {
+  date: string;
+  /** The Client of the series. */
+  clientName: string;
+  meetingTypeName: string;
+}
+
+/** Why a booking is refused with 409 (besides the series clash, which can be confirmed). */
+export type BookingConflictReason = 'taken' | 'outside_windows';
+
+/** The 409 body when the start is not a free start for that date. English `message`. */
+export interface BookingConflictResponse {
+  message: string;
+  reason: BookingConflictReason;
+}
+
+/**
+ * The 409 body when the booking would take a date of an active recurring rule that is not booked
+ * yet. Nothing was saved; send the same request with `confirm: true` to book anyway (the series
+ * then skips that date when the period opens).
+ */
+export interface BookingClashesResponse {
+  message: string;
+  reason: 'series_clash';
+  requiresConfirmation: true;
+  clashes: BookingSeriesClash[];
+}

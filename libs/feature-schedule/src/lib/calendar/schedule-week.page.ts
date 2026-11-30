@@ -14,7 +14,15 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService, ScheduleStore, israelToday } from '@app/shared/schedule';
-import { ExtraWindow, OpeningResponse, ScheduleAppointment, addDays, weekStartOf } from '@app/shared/types';
+import {
+  ExtraWindow,
+  MeetingType,
+  OpeningResponse,
+  ScheduleAppointment,
+  ScheduleSettingsResponse,
+  addDays,
+  weekStartOf,
+} from '@app/shared/types';
 import { GENERIC_ERROR_MESSAGE } from '@app/shared/utils';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiIconComponent } from '@app/ui/icons';
@@ -34,6 +42,8 @@ import { ShrinkBlockedDialogComponent } from '../shrink/shrink-blocked-dialog.co
 import { AppointmentDialogComponent } from './appointment-dialog.component';
 import { DayAgendaComponent } from './day-agenda.component';
 import { ExtraWindowDialogComponent } from './extra-window-dialog.component';
+import { NewAppointmentDialogComponent } from './new-appointment-dialog.component';
+import type { NewAppointmentPrefill } from './new-appointment.types';
 import { WeekGridComponent } from './week-grid.component';
 
 /**
@@ -49,6 +59,7 @@ import { WeekGridComponent } from './week-grid.component';
     AppointmentDialogComponent,
     DayAgendaComponent,
     ExtraWindowDialogComponent,
+    NewAppointmentDialogComponent,
     OpeningDialogComponent,
     RouterLink,
     ShrinkBlockedDialogComponent,
@@ -88,6 +99,28 @@ export class ScheduleWeekPageComponent {
   protected readonly opening = rxResource({
     params: () => ({ providerId: this.actingContext.providerIdForRequest() }),
     stream: () => this.store.opening(),
+  });
+
+  /** The time unit and meeting types: the grid's slots and the new-appointment form need them. */
+  protected readonly settings = rxResource({
+    params: () => ({ providerId: this.actingContext.providerIdForRequest() }),
+    stream: ({ params }) => this.scheduleApi.getSettings(params.providerId),
+  });
+  protected readonly scheduleSettings = linkedSignal<ScheduleSettingsResponse | null, ScheduleSettingsResponse | null>({
+    source: () => (this.settings.hasValue() ? this.settings.value() : null),
+    computation: (next, previous) => next ?? previous?.value ?? null,
+  });
+  protected readonly meetingTypes = computed(() => this.scheduleSettings()?.meetingTypes ?? []);
+  /** The meeting type picked for the grid's free slots; empty = the default one. */
+  protected readonly pickedTypeId = signal('');
+  protected readonly slotType = computed<MeetingType | null>(() => {
+    const types = this.meetingTypes();
+    return (
+      types.find((type) => type.id === this.pickedTypeId()) ??
+      types.find((type) => type.defaultForClients) ??
+      types[0] ??
+      null
+    );
   });
 
   /**
@@ -152,6 +185,10 @@ export class ScheduleWeekPageComponent {
   protected readonly selectedAppointment = signal<ScheduleAppointment | null>(null);
   /** Bookings that block removing an extra window (HTTP 409); the shrink popup shows while set. */
   protected readonly blockedBy = signal<readonly ScheduleAppointment[] | null>(null);
+  /** The new-appointment form while set: the slot (or day) it started from. */
+  protected readonly newAppointmentPrefill = signal<NewAppointmentPrefill | null>(null);
+  /** Why the last click on an empty cell opened nothing (Hebrew); cleared by the next action. */
+  protected readonly slotHint = signal<string | null>(null);
   /** The result of the last change, announced politely; cleared by the next action. */
   protected readonly statusMessage = signal<string | null>(null);
 
@@ -169,6 +206,8 @@ export class ScheduleWeekPageComponent {
         this.removeTarget.set(null);
         this.selectedAppointment.set(null);
         this.blockedBy.set(null);
+        this.newAppointmentPrefill.set(null);
+        this.slotHint.set(null);
         this.statusMessage.set(null);
       });
     });
@@ -275,8 +314,32 @@ export class ScheduleWeekPageComponent {
       });
   }
 
+  protected onPickType(typeId: string): void {
+    this.slotHint.set(null);
+    this.pickedTypeId.set(typeId);
+  }
+
+  /** A free slot in the grid, or the agenda's "תור חדש" (no start yet). */
+  protected onNewAppointment(date: string, start: string): void {
+    this.statusMessage.set(null);
+    this.slotHint.set(null);
+    this.today.set(israelToday());
+    this.newAppointmentPrefill.set({ date, start, meetingTypeId: this.slotType()?.id ?? '' });
+  }
+
+  protected onAppointmentBooked(appointment: ScheduleAppointment): void {
+    this.newAppointmentPrefill.set(null);
+    this.statusMessage.set(
+      `נקבע תור ל${appointment.client.name} ב-${shortDate(appointment.date)} בשעה ${appointment.start}.`,
+    );
+    // Show the week the new appointment is in.
+    this.weekStart.set(weekStartOf(appointment.date));
+    this.reloadAfterChange();
+  }
+
   protected onSelectAppointment(appointment: ScheduleAppointment): void {
     this.statusMessage.set(null);
+    this.slotHint.set(null);
     this.selectedAppointment.set(appointment);
   }
 
@@ -313,5 +376,6 @@ export class ScheduleWeekPageComponent {
     this.today.set(israelToday());
     this.week.reload();
     this.opening.reload();
+    this.settings.reload();
   }
 }

@@ -24,6 +24,7 @@
       [class.grid__column--past]="day.date < today()"
       [class.grid__column--not-open]="notOpenYet(day)"
       role="group"
+      (click)="onColumnClick(day, $event)"
       [attr.aria-label]="weekdayName(day.date) + ' ' + shortDate(day.date) + (day.date === today() ? ', היום' : notOpenYet(day) ? ', עוד לא נפתח' : '')"
     >
       @for (window of day.windows; track $index) {
@@ -52,6 +53,19 @@
         </div>
       }
 
+      @for (start of slots().get(day.date) ?? []; track start) {
+        <button
+          type="button"
+          class="grid__slot"
+          [style.top]="top(slotTime(start))"
+          [style.height]="slotHeight()"
+          [attr.aria-label]="slotLabel(day.date, start)"
+          (click)="newAppointment.emit({ date: day.date, start: slotTime(start) })"
+        >
+          <ui-icon name="plus" size="0.875rem" />
+        </button>
+      }
+
       @for (appointment of day.appointments; track appointment.id) {
         <button
           type="button"
@@ -62,10 +76,9 @@
           (click)="selectAppointment.emit(appointment)"
         >
           <span class="grid__appointment-name">{{ appointment.client.name }}</span>
-          <span class="grid__appointment-meta">
-            <span dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
-            · {{ appointment.meetingType.name }}
-          </span>
+          @if (showMeetingType(appointment.start, appointment.end)) {
+            <span class="grid__appointment-meta">{{ appointment.meetingType.name }}</span>
+          }
         </button>
       }
     </div>

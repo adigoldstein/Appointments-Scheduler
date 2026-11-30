@@ -1,5 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import type { ScheduleAppointment, ShrinkBlockedResponse } from '@app/shared/types';
+import type {
+  BookingClashesResponse,
+  BookingConflictReason,
+  ScheduleAppointment,
+  ShrinkBlockedResponse,
+} from '@app/shared/types';
 import { GENERIC_ERROR_MESSAGE } from '@app/shared/utils';
 
 /** The HTTP status of a failed call, or null when it wasn't an HTTP error (e.g. offline). */
@@ -68,6 +73,61 @@ export function toScheduleErrorMessage(error: unknown): string {
 
     if (message.includes('endDate must not be before')) {
       return 'תאריך הסיום חייב להיות אחרי תאריך ההתחלה.';
+    }
+
+    return 'חלק מהפרטים אינם תקינים. בדקו ונסו שוב.';
+  }
+
+  return GENERIC_ERROR_MESSAGE;
+}
+
+/**
+ * The 409 body of a booking that would take dates of a recurring series, or null for any other
+ * error. Only `clashes` is used: the English `message` is never shown (ADR-0006).
+ */
+export function bookingClashes(error: unknown): BookingClashesResponse['clashes'] | null {
+  if (!(error instanceof HttpErrorResponse) || error.status !== 409) {
+    return null;
+  }
+
+  const body = error.error as Partial<BookingClashesResponse> | null;
+  return body?.reason === 'series_clash' && Array.isArray(body.clashes) ? body.clashes : null;
+}
+
+/** The Hebrew reason a booking was refused (ADR-0006); the backend's English text is never shown. */
+export function toBookingErrorMessage(error: unknown): string {
+  const status = httpStatus(error);
+  const body = (error as HttpErrorResponse | undefined)?.error as
+    { message?: unknown; reason?: BookingConflictReason } | null | undefined;
+  const message = String(body?.message ?? '');
+
+  if (status === 409) {
+    if (body?.reason === 'taken') {
+      return 'השעה הזאת כבר תפוסה.';
+    }
+
+    if (body?.reason === 'outside_windows') {
+      return 'השעה מחוץ לשעות הפעילות.';
+    }
+
+    return 'אי אפשר לקבוע את התור כרגע. רעננו את היומן ונסו שוב.';
+  }
+
+  if (status === 404) {
+    return 'הלקוח או סוג הפגישה לא נמצאו.';
+  }
+
+  if (status === 400) {
+    if (message.includes('deactivated')) {
+      return 'הלקוח לא פעיל, ולכן אי אפשר לקבוע לו תורים.';
+    }
+
+    if (message.includes('archived')) {
+      return 'סוג הפגישה הוסר.';
+    }
+
+    if (message.includes('in the past')) {
+      return 'אי אפשר לקבוע תור בזמן שעבר.';
     }
 
     return 'חלק מהפרטים אינם תקינים. בדקו ונסו שוב.';
