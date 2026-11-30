@@ -26,3 +26,9 @@ export function hasStarted(date: string, start: string, now: Date = new Date()):
 
   return start <= israelClock.format(now);
 }
+
+/** Minutes since midnight, now, in Israel. */
+export function israelNowMinutes(now: Date = new Date()): number {
+  const [hours, minutes] = israelClock.format(now).split(':').map(Number);
+  return hours * 60 + minutes;
+}

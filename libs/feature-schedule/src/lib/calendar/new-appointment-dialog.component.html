@@ -1,0 +1,78 @@
+<ui-modal [open]="true" [title]="clashes() ? 'התור נוגע בתור קבוע' : 'תור חדש'" (close)="closed.emit()">
+  @if (clashes(); as list) {
+    <div class="new-appointment">
+      <ul class="new-appointment__clashes">
+        @for (clash of list; track $index) {
+          <li>
+            יום {{ weekdayName(clash.date) }} {{ shortDate(clash.date) }} בשעה
+            <span dir="ltr">{{ requestedStart() }}</span>
+            תפוס בסדרה של {{ clash.clientName }} ({{ clash.meetingTypeName }}).
+          </li>
+        }
+      </ul>
+      <p class="new-appointment__note">
+        אם תמשיכו, התור יישמר והסדרה תדלג על התאריך הזה כשיפתחו תורים. להמשיך?
+      </p>
+
+      @if (error()) {
+        <p class="new-appointment__error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="new-appointment__actions">
+        <ui-button [loading]="saving()" (click)="onConfirmClashes()">המשך ושמירה</ui-button>
+        <ui-button variant="ghost" [disabled]="saving()" (click)="onBackToForm()">חזרה לעריכה</ui-button>
+      </div>
+    </div>
+  } @else {
+    <form class="new-appointment" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <ui-autocomplete
+        label="לקוח"
+        placeholder="חיפוש לפי שם או אימייל"
+        clearLabel="ביטול בחירת הלקוח"
+        emptyText="לא נמצאו לקוחות פעילים"
+        [(query)]="clientQuery"
+        [value]="form.controls.client.value"
+        (valueChange)="onClientChange($event)"
+        [options]="clientSearch.results()"
+        [loading]="clientSearch.loading()"
+      />
+
+      <label class="new-appointment__field">
+        <span class="new-appointment__label">סוג פגישה</span>
+        <select class="new-appointment__input" formControlName="meetingTypeId">
+          @for (type of meetingTypes(); track type.id) {
+            <option [value]="type.id">{{ type.name }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="new-appointment__row">
+        <label class="new-appointment__field">
+          <span class="new-appointment__label">תאריך</span>
+          <input class="new-appointment__input" type="date" dir="ltr" formControlName="date" [min]="today()" />
+        </label>
+        <label class="new-appointment__field">
+          <span class="new-appointment__label">שעת התחלה</span>
+          <input
+            class="new-appointment__input"
+            type="time"
+            dir="ltr"
+            formControlName="start"
+            [attr.step]="timeStepSeconds()"
+          />
+        </label>
+      </div>
+
+      @if (submitted() && problem()) {
+        <p class="new-appointment__error" role="alert">{{ problem() }}</p>
+      } @else if (error()) {
+        <p class="new-appointment__error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="new-appointment__actions">
+        <ui-button type="submit" [loading]="saving()">שמירה</ui-button>
+        <ui-button variant="ghost" [disabled]="saving()" (click)="closed.emit()">ביטול</ui-button>
+      </div>
+    </form>
+  }
+</ui-modal>

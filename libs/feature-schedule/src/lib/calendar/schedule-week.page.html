@@ -47,6 +47,26 @@
     }
   </nav>
 
+  @if (meetingTypes().length > 0) {
+    <div class="week__slot-picker">
+      <label class="week__slot-label" for="slot-meeting-type">סוג פגישה לתור חדש</label>
+      <select
+        id="slot-meeting-type"
+        class="week__slot-select"
+        (change)="onPickType($any($event.target).value)"
+      >
+        @for (type of meetingTypes(); track type.id) {
+          <option [value]="type.id" [selected]="type.id === slotType()?.id">{{ type.name }}</option>
+        }
+      </select>
+      <span class="week__slot-hint">לחצו על שעה פנויה ביומן כדי לקבוע תור.</span>
+    </div>
+  }
+
+  @if (slotHint()) {
+    <p class="week__hint" role="status">{{ slotHint() }}</p>
+  }
+
   @if (notOnboarded()) {
     <div class="week__message">
       <p>קודם צריך להשלים את פרטי העסק.</p>
@@ -65,8 +85,12 @@
       class="week__grid"
       [days]="days()"
       [today]="today()"
+      [timeUnitMinutes]="scheduleSettings()?.timeUnitMinutes ?? null"
+      [meetingLengthMinutes]="slotType()?.lengthMinutes ?? null"
       (removeExtraWindow)="onAskRemove($event)"
       (selectAppointment)="onSelectAppointment($event)"
+      (newAppointment)="onNewAppointment($event.date, $event.start)"
+      (blockedClick)="slotHint.set($event)"
     />
 
     <div class="week__phone">
@@ -91,6 +115,7 @@
           [today]="today()"
           (removeExtraWindow)="onAskRemove($event)"
           (selectAppointment)="onSelectAppointment($event)"
+          (newAppointment)="onNewAppointment($event, '')"
         />
       }
     </div>
@@ -128,6 +153,21 @@
       (cancelled)="onAppointmentCancelled($event)"
       (stale)="onAppointmentStale()"
     />
+  }
+}
+
+@defer (when newAppointmentPrefill() !== null) {
+  @if (newAppointmentPrefill(); as prefill) {
+    @if (scheduleSettings(); as settings) {
+      <feature-schedule-new-appointment-dialog
+        [prefill]="prefill"
+        [meetingTypes]="settings.meetingTypes"
+        [timeUnitMinutes]="settings.timeUnitMinutes"
+        [today]="today()"
+        (closed)="newAppointmentPrefill.set(null)"
+        (created)="onAppointmentBooked($event)"
+      />
+    }
   }
 }
 

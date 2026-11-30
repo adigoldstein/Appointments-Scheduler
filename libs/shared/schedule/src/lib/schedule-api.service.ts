@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, Subject, tap } from 'rxjs';
 import { API_BASE_URL } from '@app/shared/api';
 import {
+  CreateAppointmentRequest,
   CreateExtraWindowRequest,
   CreateRecurringAppointmentRequest,
   CreateRecurringAppointmentResponse,
@@ -16,6 +17,7 @@ import {
   RecurringRemovalPreviewResponse,
   RemoveRecurringResponse,
   ReplaceWeeklyWindowsRequest,
+  ScheduleAppointment,
   ScheduleDay,
   ScheduleSettingsResponse,
   UpdateMeetingTypeRequest,
@@ -178,6 +180,19 @@ export class ScheduleApiService {
       .delete<RemoveRecurringResponse>(this.url(`recurring-appointments/${ruleId}`), {
         params: targetParams(providerId),
       })
+      .pipe(this.announceChange());
+  }
+
+  /**
+   * The Provider books one meeting for a Client, also beyond "open until". A 409 with
+   * `reason: 'series_clash'` lists the series dates it would take; send again with `confirm: true`.
+   */
+  createAppointment(
+    payload: CreateAppointmentRequest,
+    providerId: string | null,
+  ): Observable<ScheduleAppointment> {
+    return this.http
+      .post<ScheduleAppointment>(this.url('appointments'), payload, { params: targetParams(providerId) })
       .pipe(this.announceChange());
   }
 
