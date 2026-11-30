@@ -60,3 +60,6 @@ export interface UpdateMeetingTypeRequest {
 export interface ReplaceWeeklyWindowsRequest {
   windows: WeeklyWindow[];
 }
+
+/** A meeting type a Client may book: what the Client sees (no Provider-side settings). */
+export type ClientMeetingType = Pick<MeetingType, 'id' | 'name' | 'lengthMinutes'>;

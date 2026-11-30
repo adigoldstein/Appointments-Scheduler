@@ -107,3 +107,10 @@ export interface ScheduleDay {
   windows: ScheduleWindow[];
   appointments: ScheduleAppointment[];
 }
+
+/** `GET /client/schedule/free-times` query: the Provider is always the Client's own, never sent. Backend: `ClientFreeTimesQueryDto`. */
+export interface ClientFreeTimesQuery {
+  from: string;
+  to: string;
+  meetingTypeId: string;
+}
