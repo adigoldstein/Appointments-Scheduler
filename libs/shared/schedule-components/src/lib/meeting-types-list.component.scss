@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.meeting-types {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.meeting-types__item,
+.meeting-types__label {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.meeting-types__label {
+  cursor: pointer;
+  min-height: var(--size-button-md);
+  width: 100%;
+}
+
+.meeting-types__checkbox {
+  accent-color: var(--color-accent);
+  flex-shrink: 0;
+  height: 1.125rem;
+  margin: 0;
+  width: 1.125rem;
+}
+
+.meeting-types__name {
+  overflow-wrap: anywhere;
+}
+
+.meeting-types__length {
+  color: var(--color-appointment-blocked-text);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.meeting-types__empty {
+  color: var(--color-appointment-blocked-text);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}

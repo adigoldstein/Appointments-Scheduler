@@ -1,0 +1,29 @@
+<ui-card title="סוגי פגישות מותרים" subtitle="הלקוח יוכל לקבוע בעצמו רק את סוגי הפגישות שמסומנים כאן.">
+  @if (options.isLoading() && !options.hasValue()) {
+    <div class="meeting-types-section__skeleton" aria-hidden="true">
+      <span class="meeting-types-section__bar"></span>
+      <span class="meeting-types-section__bar"></span>
+    </div>
+    <p class="meeting-types-section__visually-hidden" role="status">טוען את סוגי הפגישות…</p>
+  } @else if (options.error()) {
+    <div class="meeting-types-section__message" role="alert">
+      <p>לא הצלחנו לטעון את סוגי הפגישות.</p>
+      <ui-button variant="secondary" size="sm" (click)="onRetry()">נסו שוב</ui-button>
+    </div>
+  } @else {
+    <div class="meeting-types-section">
+      <shared-meeting-types-list [items]="items()" [editable]="true" (changed)="onChanged($event)" />
+
+      @if (errorMessage()) {
+        <p class="meeting-types-section__alert" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="meeting-types-section__success" role="status">{{ successMessage() }}</p>
+      }
+
+      <div>
+        <ui-button type="button" [loading]="saving()" (click)="onSave()">שמירה</ui-button>
+      </div>
+    </div>
+  }
+</ui-card>

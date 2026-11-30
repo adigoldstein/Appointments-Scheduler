@@ -38,6 +38,7 @@ import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
 import { UiIconComponent } from '@app/ui/icons';
 import { UiInputComponent } from '@app/ui/input';
+import { ClientMeetingTypesSectionComponent } from './client-meeting-types-section.component';
 import {
   CREATE_USER_FAILURE_MESSAGES,
   EDIT_USER_FAILURE_MESSAGES,
@@ -80,6 +81,7 @@ function httpStatus(error: unknown): number | null {
   imports: [
     ReactiveFormsModule,
     RouterLink,
+    ClientMeetingTypesSectionComponent,
     UiAutocompleteComponent,
     UiButtonComponent,
     UiCardComponent,
@@ -103,6 +105,7 @@ export class UserFormPageComponent {
     ? this.route.snapshot.data['mode']
     : 'client';
   protected readonly isEdit = this.mode === 'edit-client' || this.mode === 'edit-provider';
+  protected readonly editedUserId = this.route.snapshot.paramMap.get('userId') ?? '';
 
   /** Edit only: the list this page was opened from, i.e. this URL without `/<userId>/edit`. */
   protected readonly listUrl =

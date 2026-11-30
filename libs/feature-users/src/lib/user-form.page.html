@@ -151,4 +151,15 @@
       }
     }
   </ui-card>
+
+  @if (mode === 'edit-client' && loadState() === 'ready') {
+    @defer (on viewport) {
+      <feature-client-meeting-types-section class="user-form__section" [clientId]="editedUserId" />
+    } @placeholder {
+      <div class="user-form__section user-form__section-placeholder" aria-hidden="true">
+        <span class="user-form__bar"></span>
+        <span class="user-form__bar"></span>
+      </div>
+    }
+  }
 </div>

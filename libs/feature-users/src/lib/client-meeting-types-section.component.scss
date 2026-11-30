@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.meeting-types-section,
+.meeting-types-section__skeleton,
+.meeting-types-section__message {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.meeting-types-section__message {
+  justify-items: start;
+
+  p {
+    margin: 0;
+  }
+}
+
+.meeting-types-section__bar {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+  display: block;
+  height: 2.75rem;
+}
+
+.meeting-types-section__alert,
+.meeting-types-section__success {
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.meeting-types-section__alert {
+  background: var(--color-pastel-red-bg);
+  color: var(--color-pastel-red-text);
+}
+
+.meeting-types-section__success {
+  background: var(--color-pastel-green-bg);
+  color: var(--color-pastel-green-text);
+}
+
+.meeting-types-section__visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
