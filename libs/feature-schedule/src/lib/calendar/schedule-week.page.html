@@ -59,7 +59,7 @@
           <option [value]="type.id" [selected]="type.id === slotType()?.id">{{ type.name }}</option>
         }
       </select>
-      <span class="week__slot-hint">לחצו על שעה פנויה ביומן כדי לקבוע תור.</span>
+      <span class="week__slot-hint">לחצו על שעה פנויה ביומן או גררו על כמה שעות פנויות כדי לקבוע תור. אפשר גם לגרור תור כדי להזיז אותו.</span>
     </div>
   }
 
@@ -90,6 +90,7 @@
       (removeExtraWindow)="onAskRemove($event)"
       (selectAppointment)="onSelectAppointment($event)"
       (newAppointment)="onNewAppointment($event.date, $event.start)"
+      (moveAppointment)="onMoveAppointment($event)"
       (blockedClick)="slotHint.set($event)"
     />
 
@@ -150,6 +151,7 @@
     <feature-schedule-appointment-dialog
       [appointment]="appointment"
       (closed)="selectedAppointment.set(null)"
+      (edit)="onEditAppointment($event)"
       (cancelled)="onAppointmentCancelled($event)"
       (stale)="onAppointmentStale()"
     />
@@ -161,13 +163,26 @@
     @if (scheduleSettings(); as settings) {
       <feature-schedule-new-appointment-dialog
         [prefill]="prefill"
+        [editing]="editingAppointment()"
         [meetingTypes]="settings.meetingTypes"
         [timeUnitMinutes]="settings.timeUnitMinutes"
         [today]="today()"
-        (closed)="newAppointmentPrefill.set(null)"
+        (closed)="onCloseAppointmentForm()"
         (created)="onAppointmentBooked($event)"
+        (updated)="onAppointmentUpdated($event)"
       />
     }
+  }
+}
+
+@defer (when pendingMove() !== null) {
+  @if (pendingMove(); as move) {
+    <feature-schedule-move-appointment-dialog
+      [move]="move"
+      (closed)="pendingMove.set(null)"
+      (moved)="onAppointmentMoved($event)"
+      (stale)="onAppointmentStale()"
+    />
   }
 }
 

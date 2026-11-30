@@ -19,7 +19,7 @@ import { shortDate, timeRange, weekdayName } from '@app/shared/schedule-componen
 
 /**
  * One booked appointment (opened by clicking it in the grid or the agenda), with the Provider's
- * "ביטול תור": a confirmation step, then the cancel call (ADR-0009: no cancellation window for
+ * "עריכה" and "ביטול תור": a confirmation step, then the cancel call (ADR-0009: no cancellation window for
  * the Provider; the appointment is kept, marked cancelled). The action is hidden once the
  * appointment has started. Rendered only while open (the page wraps it in `@defer`).
  */
@@ -38,6 +38,8 @@ export class AppointmentDialogComponent {
 
   readonly appointment = input.required<ScheduleAppointment>();
   readonly closed = output<void>();
+  /** The Provider asked to edit it; the page opens the form in edit mode. */
+  readonly edit = output<ScheduleAppointment>();
   /** The appointment was cancelled; the page reloads the week. */
   readonly cancelled = output<ScheduleAppointment>();
   /** The server says it changed elsewhere (not found / already cancelled): the page reloads. */

@@ -133,7 +133,7 @@ The `ScheduleStore` and the refresh button arrive with the first screen that loa
   - Edit an appointment from its details dialog: change the day, the start and the meeting type. Each change goes through the same checks as a single booking (working hours, time grid, other bookings, series clashes). The client can be changed too, if the Provider chooses; it is checked as a Client of the same Provider.
   - Drag to create: drag over free 30-minute slots to create an appointment for that range.
   - Drag to move: moving a booking is done as one transaction (cancel the old row, book the new one, both events written).
-  - Drag a window edge: changes the working hours, under the same block as today (the list of appointments that would fall outside is shown before saving).
+  - Dropped (decided 2026-11-30): dragging a window edge. Meeting types have fixed lengths and a time grid, so free dragging of hours does not fit. Working hours are changed only on the settings screen, under the existing block.
   - Warn the Provider before a move: the Client is not notified until Epic 7.
 - **Epic 7 (notifications), on the home page for both roles.** Decided 2026-11-30: a notification area on the home page of the Provider and of the Client, not only a separate inbox.
 

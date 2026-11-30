@@ -110,11 +110,20 @@ export function toBookingErrorMessage(error: unknown): string {
       return 'השעה מחוץ לשעות הפעילות.';
     }
 
+    // Editing or moving: the appointment itself changed since the calendar loaded.
+    if (message.includes('already cancelled')) {
+      return 'התור כבר בוטל. רעננו את היומן.';
+    }
+
+    if (message.includes('already started')) {
+      return 'התור כבר התחיל, ולכן אי אפשר לשנות אותו.';
+    }
+
     return 'אי אפשר לקבוע את התור כרגע. רעננו את היומן ונסו שוב.';
   }
 
   if (status === 404) {
-    return 'הלקוח או סוג הפגישה לא נמצאו.';
+    return message.includes('Appointment') ? 'התור לא נמצא. ייתכן שהוא כבר בוטל.' : 'הלקוח או סוג הפגישה לא נמצאו.';
   }
 
   if (status === 400) {

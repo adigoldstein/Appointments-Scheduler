@@ -15,6 +15,21 @@ export interface CreateAppointmentRequest {
   confirm?: boolean;
 }
 
+/**
+ * `PATCH /schedule/appointments/:appointmentId` body (step 9). Every field is optional; what is
+ * left out keeps its current value. Answers with the new `ScheduleAppointment` (an edit writes a
+ * new row and cancels the old one, so the id changes). Same 409 bodies as the booking.
+ * Backend: `UpdateAppointmentDto implements UpdateAppointmentRequest`.
+ */
+export interface UpdateAppointmentRequest {
+  clientId?: string;
+  meetingTypeId?: string;
+  date?: string;
+  start?: string;
+  /** True once the Provider approved the series clashes the first attempt listed. Default false. */
+  confirm?: boolean;
+}
+
 /** One date of a recurring rule that this booking would take (the rule will skip it when opening). */
 export interface BookingSeriesClash {
   date: string;
