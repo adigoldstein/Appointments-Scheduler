@@ -3,7 +3,6 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager } from 'typeorm';
 import {
   BookingClashesResponse,
-  BookingConflictResponse,
   CreateAppointmentRequest,
   Role,
   ScheduleAppointment,
@@ -13,17 +12,9 @@ import {
 } from '@app/shared/types';
 import { User } from '../../auth/entities/user.entity';
 import { ProviderSettings } from '../../provider-settings/entities/provider-settings.entity';
-import {
-  groupByDate,
-  loadBookings,
-  loadExtraWindows,
-  loadWeeklyWindows,
-  toLocalBooking,
-} from '../availability/availability-data';
-import { freeStartTimes, windowsForDate } from '../availability/free-times';
 import { israelNow, toIsraelTime } from '../availability/israel-time';
-import { bookAppointment, isOverlapViolation } from '../booking/book-appointment';
 import { cancelAppointment } from '../booking/cancel-appointment';
+import { assertFreeStart, saveCheckedBooking } from '../booking/checked-booking';
 import { findSeriesClashes } from '../booking/series-clashes';
 import { CreateAppointmentDto } from '../dto/create-appointment.dto';
 import { UpdateAppointmentDto } from '../dto/update-appointment.dto';
@@ -63,7 +54,7 @@ export class AppointmentsService {
       const settings = await requireSettings(manager, providerId, true);
       const checked = await this.checkBooking(manager, settings, dto);
 
-      return this.bookChecked(manager, providerId, actorId, checked);
+      return saveCheckedBooking(manager, providerId, actorId, checked);
     });
   }
 
@@ -125,7 +116,7 @@ export class AppointmentsService {
       // Free the old time first, so the exclusion constraint sees only the new row.
       await cancelAppointment(manager, old, actorId);
 
-      return this.bookChecked(
+      return saveCheckedBooking(
         manager,
         providerId,
         actorId,
@@ -192,27 +183,7 @@ export class AppointmentsService {
     }
 
     const startMinutes = toMinutes(dto.start);
-    const [weekly, extra, bookings] = await Promise.all([
-      loadWeeklyWindows(manager, providerId),
-      loadExtraWindows(manager, providerId, dto.date, dto.date),
-      loadBookings(manager, providerId, dto.date, dto.date, false),
-    ]);
-    const input = {
-      windows: windowsForDate(dto.date, weekly, extra),
-      timeUnitMinutes: settings.timeUnitMinutes,
-      lengthMinutes: meetingType.lengthMinutes,
-      notBeforeMinute: dto.date === today ? notBeforeMinute : undefined,
-    };
-    const others = bookings.filter((row) => row.id !== ignoreAppointmentId).map(toLocalBooking);
-    const taken = (groupByDate(others).get(dto.date) ?? []).map((booking) => booking.range);
-
-    if (!freeStartTimes({ ...input, bookings: taken }).includes(startMinutes)) {
-      const fitsWhenEmpty = freeStartTimes({ ...input, bookings: [] }).includes(startMinutes);
-      const body: BookingConflictResponse = fitsWhenEmpty
-        ? { message: 'That time is already taken', reason: 'taken' }
-        : { message: 'That time is outside the working hours', reason: 'outside_windows' };
-      throw new ConflictException(body);
-    }
+    await assertFreeStart(manager, settings, meetingType, dto.date, startMinutes, ignoreAppointmentId);
 
     const range = { start: startMinutes, end: startMinutes + meetingType.lengthMinutes };
 
@@ -231,44 +202,5 @@ export class AppointmentsService {
     }
 
     return { client, meetingType, date: dto.date, startMinutes, range };
-  }
-
-  /** Writes the checked booking through the shared primitive and returns it as the schedule shows it. */
-  private async bookChecked(
-    manager: EntityManager,
-    providerId: string,
-    actorId: string,
-    { client, meetingType, date, startMinutes, range }: CheckedBooking,
-    recurringAppointmentId?: string,
-  ): Promise<ScheduleAppointment> {
-    try {
-      const saved = await bookAppointment(manager, {
-        providerId,
-        clientId: client.id,
-        meetingTypeId: meetingType.id,
-        date,
-        startMinutes,
-        lengthMinutes: meetingType.lengthMinutes,
-        createdBy: actorId,
-        recurringAppointmentId,
-      });
-
-      return {
-        id: saved.id,
-        date,
-        start: toTimeOfDay(startMinutes),
-        end: toTimeOfDay(range.end),
-        client: { id: client.id, name: `${client.firstName} ${client.lastName}` },
-        meetingType: { id: meetingType.id, name: meetingType.name },
-      };
-    } catch (error) {
-      // A race the check could not see: Postgres' exclusion constraint is the backstop.
-      if (isOverlapViolation(error)) {
-        const body: BookingConflictResponse = { message: 'That time is already taken', reason: 'taken' };
-        throw new ConflictException(body);
-      }
-
-      throw error;
-    }
   }
 }

@@ -1,10 +1,11 @@
-import { BadRequestException, Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { ClientMeetingType, DayFreeTimes, Role } from '@app/shared/types';
+import { BadRequestException, Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { ClientMeetingType, DayFreeTimes, Role, ScheduleAppointment } from '@app/shared/types';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { AuthenticatedUserPayload } from '../../auth/interfaces';
+import { ClientCreateAppointmentDto } from '../dto/client-create-appointment.dto';
 import { ClientFreeTimesQueryDto } from '../dto/client-free-times-query.dto';
 import { ClientScheduleService } from './client-schedule.service';
 
@@ -34,5 +35,14 @@ export class ClientScheduleController {
     }
 
     return this.clientScheduleService.meetingTypes(actor.userId);
+  }
+
+  /** Books ONE meeting on an open date; the Client and Provider come from the login (Epic 5b). */
+  @Post('appointments')
+  createAppointment(
+    @Body() dto: ClientCreateAppointmentDto,
+    @CurrentUser() actor: AuthenticatedUserPayload,
+  ): Promise<ScheduleAppointment> {
+    return this.clientScheduleService.createAppointment(actor.userId, dto);
   }
 }

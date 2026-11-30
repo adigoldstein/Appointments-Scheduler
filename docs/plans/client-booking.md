@@ -1,6 +1,6 @@
 # Plan: client booking (Epic 5)
 
-Status: **approved 2026-11-30** (decisions 1 to 5 confirmed by the user). Step 5a is in progress. Builds on ADR-0009 (availability, meeting types, bookings), ADR-0004 (acting on behalf), ADR-0006 (Hebrew only), ADR-0007/0008 (libs, stores, contracts), and the Epic 4 work (free times, booking primitive, series, edit and drag, all merged).
+Status: **approved 2026-11-30** (decisions confirmed by the user; amended the same day: clients book one-time only). Step 5a is merged; step 5b is in progress. Builds on ADR-0009 (availability, meeting types, bookings), ADR-0004 (acting on behalf), ADR-0006 (Hebrew only), ADR-0007/0008 (libs, stores, contracts), and the Epic 4 work (free times, booking primitive, series, edit and drag, all merged).
 
 ## Goal
 
@@ -9,8 +9,8 @@ A Client books a meeting with their own Provider, from the dates that are open, 
 ## In scope
 
 - Free times for the Client, only for open dates ("פתוח עד") and only for the Client's allowed meeting types.
-- One-time booking by the Client, and a series (recurring rule) booked by the Client.
-- Series dates that are taken are shown and confirmed before saving; the Client books alternatives for those dates separately (decided in ADR-0009).
+- One-time booking by the Client. Series are created by the Provider or the Admin only (decided 2026-11-30).
+- Removed (decided 2026-11-30): clients do not create series, so there is no taken-dates check for clients.
 - The Client's own meeting types: the list the Client can book, set by the Provider or Admin. New Clients get the defaults (already built: `grantDefaultMeetingTypes`).
 - The Client's home page ("סקירה כללית") and "התורים שלי": upcoming and past meetings.
 - A Provider or Admin screen to change a Client's meeting types.
@@ -38,7 +38,7 @@ A Client books a meeting with their own Provider, from the dates that are open, 
 
 **5b: Client booking (backend).**
 - `POST /client/appointments`: one time, with the same checks as the Provider's booking (free start, windows, grid, length), except: beyond "open until" is refused, and the meeting type must be one of the Client's allowed types. Saves through the shared booking primitive, actor = the Client.
-- `POST /client/recurring-appointments/preview` and `POST /client/recurring-appointments`: a series for the Client, only on open dates and only for allowed types. The preview lists taken dates; the save requires the Client to confirm them. The placement logic already exists and is reused.
+- Removed (decided 2026-11-30): no series endpoints for the Client.
 - Tests: every refusal above, the series preview with taken dates, confirm, and tenant isolation.
 
 **5c: Client meeting types (backend + Provider/Admin screen).**
@@ -59,7 +59,7 @@ A Client books a meeting with their own Provider, from the dates that are open, 
 1. **Booking beyond "open until" by the Client:** refused, as in ADR-0009. Proposed: keep.
 2. **Free-times screen layout:** a list of open days with their free times (phone first), not a week grid. Proposed: list.
 3. **Client cancellation in Epic 5:** not available; the screen points to the provider. Proposed: keep until Epic 6.
-4. **Series dates that are taken:** shown with the reason, not booked; the Client books them separately. Proposed: keep (ADR-0009).
+4. **Series dates that are taken:** withdrawn (decided 2026-11-30): clients cannot create series.
 5. **A Client whose meeting-type list is empty:** the booking screen says that no meeting types are open for them, and asks them to contact the provider. Proposed: keep.
 
 ## Model
