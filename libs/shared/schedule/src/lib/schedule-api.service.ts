@@ -14,7 +14,9 @@ import {
   CreateRecurringAppointmentResponse,
   CreateMeetingTypeRequest,
   ExtraWindow,
+  MarkAllReadResponse,
   MeetingType,
+  NotificationsPage,
   OpeningPreviewResponse,
   OpeningResponse,
   RecurringAppointment,
@@ -283,6 +285,31 @@ export class ScheduleApiService {
     return this.http
       .post<void>(`${this.apiBaseUrl}/client/schedule/appointments/${appointmentId}/cancel`, null)
       .pipe(this.announceChange());
+  }
+
+  // --- the logged-in user's own notifications (`/notifications/*`, Epic 7) ---
+  // Not schedule changes, so they do not announce on `scheduleChanged$`.
+
+  listNotifications(cursor?: string, limit?: number): Observable<NotificationsPage> {
+    let params = new HttpParams();
+
+    if (cursor) {
+      params = params.set('cursor', cursor);
+    }
+
+    if (limit) {
+      params = params.set('limit', limit);
+    }
+
+    return this.http.get<NotificationsPage>(`${this.apiBaseUrl}/notifications`, { params });
+  }
+
+  markNotificationRead(notificationId: string): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/notifications/${notificationId}/read`, null);
+  }
+
+  markAllNotificationsRead(): Observable<MarkAllReadResponse> {
+    return this.http.post<MarkAllReadResponse>(`${this.apiBaseUrl}/notifications/read-all`, null);
   }
 
   private url(path: string): string {
