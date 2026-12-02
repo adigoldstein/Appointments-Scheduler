@@ -29,6 +29,7 @@
     "@angular/material": "~21.2.0",
     "@angular/platform-browser": "~21.2.0",
     "@angular/router": "~21.2.0",
+    "@anthropic-ai/sdk": "^1.16.0",
     "@fontsource/rubik": "^5.2.8",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.4",

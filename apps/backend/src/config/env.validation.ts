@@ -78,5 +78,6 @@ export function validateEnvironment(
       ENV_KEYS.JWT_REFRESH_EXPIRES_IN,
     ),
     BCRYPT_SALT_ROUNDS: numberFromEnv(config, ENV_KEYS.BCRYPT_SALT_ROUNDS, 12),
+    ANTHROPIC_API_KEY: requiredString(config, ENV_KEYS.ANTHROPIC_API_KEY),
   };
 }
