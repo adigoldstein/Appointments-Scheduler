@@ -26,16 +26,30 @@ A scheduling system where independent **Providers** (a clinic, a salon, a therap
 
 ## Install and run
 
-**Prerequisites:** Node 22 (or newer), npm, PostgreSQL 16 or 17 running locally.
+**Prerequisites:**
+- Node 22 or newer, and npm. Nothing else: no Python, no .NET, no Docker.
+- PostgreSQL 16 or 17, running locally, with a user that can create databases (needed by the test setup).
+- On Windows, if `npm install` fails while building `bcrypt`, install the Visual Studio Build Tools (C++ workload). This is needed only when no prebuilt binary matches your Node version.
+
+**1. Create the development database** (once), in `psql` or pgAdmin, with the user and password you will put in `.env`:
+
+```sql
+CREATE DATABASE appointments;
+```
+
+**2. Install and configure:**
 
 ```bash
-npm install                       # install dependencies
-cp .env.example .env              # then set the database and JWT values
+npm install
+cp .env.example .env              # set DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_DATABASE=appointments, and the JWT values
 npm run migration:run             # create the schema in the development database
+npm run admin:create -- --email admin@example.com --password "Admin123" --first-name Admin --last-name Owner
 npm run start                     # backend on port 3000 (/api) and frontend dev server together
 ```
 
-Then open the frontend dev server (default `http://localhost:4200`).
+**3. Open** the frontend dev server (default `http://localhost:4200`) and sign in with the admin you created. An admin creates Providers; a Provider creates its Clients.
+
+The password must follow the same rules as the rest of the app: 6 to 72 characters of English letters, digits and symbols (no spaces), with at least one letter and one digit. `admin:create` refuses an email that already exists, and never prints the password.
 
 **Tests and checks** (the API tests use their own database, `appointments_test`, never the development one):
 
@@ -46,8 +60,6 @@ npx jest -c apps/backend/jest.config.cts         # unit tests
 npx nx run-many -t lint --all --skip-nx-cache    # lint all projects
 npm run storybook                                # UI component stories (port 6006)
 ```
-
-**Creating an admin user:** there is **no admin creation command yet**. The API can only create Providers and Clients, so the first admin has to be added to the database directly, with a bcrypt password hash. A small script (`npm run admin:create`) is the planned fix.
 
 ---
 
@@ -183,23 +195,7 @@ This project was built step by step with AI coding agents (Claude Code, with a m
 
 ## Running it locally
 
-Requirements: Node 22 (or newer), PostgreSQL 16 or 17, npm.
-
-```bash
-npm install
-cp .env.example .env            # then fill in the database and JWT values
-npm run migration:run           # apply the schema to the development database
-npm run start                   # backend (port 3000, /api) and frontend dev server together
-```
-
-Run the API tests against a separate database (never the development one):
-
-```bash
-npm run e2e:db                  # creates appointments_test and applies the migrations
-npx nx e2e backend-e2e --skip-nx-cache
-npx jest -c apps/backend/jest.config.cts
-npx nx run-many -t lint --all --skip-nx-cache
-```
+The step-by-step setup, including the database, the first admin and the test commands, is in **Install and run** near the top of this file.
 
 Required environment variables are validated at boot (`apps/backend/src/config/env.validation.ts`): database connection, `JWT_ACCESS_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_SECRET`, `JWT_REFRESH_EXPIRES_IN`, and `BCRYPT_SALT_ROUNDS` (optional, default 12).
 
