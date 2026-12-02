@@ -12,3 +12,6 @@ process.env['DB_DATABASE'] = TEST_DATABASE;
 if (process.env['DB_DATABASE'] !== TEST_DATABASE) {
   throw new Error(`The e2e tests run only against "${TEST_DATABASE}".`);
 }
+
+// The assistant tests use a fake model; the key only has to pass the boot validation.
+process.env['ANTHROPIC_API_KEY'] ||= 'e2e-fake-anthropic-key-not-used';

@@ -13,4 +13,6 @@ export interface EnvironmentVariables {
   JWT_REFRESH_SECRET: string;
   JWT_REFRESH_EXPIRES_IN: StringValue;
   BCRYPT_SALT_ROUNDS: number;
+  /** The Anthropic API key for the assistant; read only here, never logged or sent to the browser. */
+  ANTHROPIC_API_KEY: string;
 }

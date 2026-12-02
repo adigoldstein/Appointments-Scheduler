@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AssistantModule } from '../assistant/assistant.module';
 import { AuthModule } from '../auth/auth.module';
 import { ENV_KEYS } from '../config/env.constants';
 import type { EnvironmentVariables } from '../config/env.types';
@@ -41,6 +42,7 @@ import { AppService } from './app.service';
         synchronize: false,
       }),
     }),
+    AssistantModule,
     AuthModule,
     LocalitiesModule,
     ProviderSettingsModule,
