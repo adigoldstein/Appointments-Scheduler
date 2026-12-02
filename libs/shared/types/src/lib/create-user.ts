@@ -2,7 +2,7 @@ import { Role } from './user-role';
 
 /**
  * Body of the 409 from `POST /auth/create-user` when the email belongs to a deactivated account
- * the caller may reactivate (Admin, or that Client's own Provider). Anyone else gets a plain 409
+ * the caller may reactivate (an Admin for a Provider, or a Client's own Provider). Anyone else gets a plain 409
  * without `reactivatable`, so another Provider's Client is never revealed (ADR-0002).
  */
 export interface ReactivatableConflictBody {
@@ -20,8 +20,6 @@ export interface CreateUserRequest {
   email: string;
   password: string;
   role: Role;
-  /** Admin only, when creating a CLIENT; a Provider's Clients are always linked to themselves. */
-  providerId?: string;
   /** Israeli mobile, `05XXXXXXXX` (spaces and dashes allowed). */
   phone?: string;
   cityId?: number;

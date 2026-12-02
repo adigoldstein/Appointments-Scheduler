@@ -6,7 +6,7 @@ import { AppointmentEntity } from './appointment.entity';
 /**
  * One thing that happened to an appointment (ADR-0009): booked, or cancelled. An append-only log:
  * rows are only ever inserted, never updated or deleted (they go only when the appointment or its
- * Provider is deleted). `actor_id` is the real actor (ADR-0004), with no foreign key, like
+ * Provider is deleted). `actor_id` is the real actor, with no foreign key, like
  * `appointments.created_by`, so the log outlives the actor's account.
  */
 @Entity({ name: 'appointment_events' })

@@ -13,7 +13,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { map } from 'rxjs';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { ScheduleAppointment, ScheduleSettingsResponse, WeeklyWindow, toMinutes, toTimeOfDay } from '@app/shared/types';
 import { GENERIC_ERROR_MESSAGE } from '@app/shared/utils';
@@ -41,7 +40,6 @@ import { daysToWindows, windowsToDays } from './schedule-time';
 })
 export class WeeklyHoursSectionComponent implements OnInit {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly weeklyWindows = input.required<readonly WeeklyWindow[]>();
@@ -142,7 +140,7 @@ export class WeeklyHoursSectionComponent implements OnInit {
     const days: DayHours[] = this.days.getRawValue().map((day, weekday) => ({ ...day, weekday }));
     this.submitting.set(true);
     this.scheduleApi
-      .replaceWeeklyWindows({ windows: daysToWindows(days) }, this.actingContext.providerIdForRequest())
+      .replaceWeeklyWindows({ windows: daysToWindows(days) })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (settings) => {

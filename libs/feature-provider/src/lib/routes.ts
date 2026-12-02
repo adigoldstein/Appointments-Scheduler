@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { onboardingGuard } from '@app/shared/acting-context';
+import { onboardingGuard } from '@app/shared/auth';
 import { ProviderOverviewPageComponent } from './pages/provider-overview.page';
 import { ProviderSettingsPageComponent } from './pages/provider-settings.page';
 
@@ -11,8 +11,6 @@ export const featureProviderRoutes: Route[] = [
   {
     path: '',
     canActivate: [onboardingGuard],
-    // Re-check on every navigation, including the same-URL reload an Admin's Provider switch triggers.
-    runGuardsAndResolvers: 'always',
     children: [
       {
         path: '',

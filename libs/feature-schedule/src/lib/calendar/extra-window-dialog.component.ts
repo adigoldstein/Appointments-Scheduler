@@ -11,7 +11,6 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { ExtraWindow } from '@app/shared/types';
 import { GENERIC_ERROR_MESSAGE } from '@app/shared/utils';
@@ -59,7 +58,6 @@ function toServerErrorMessage(error: unknown): string {
 })
 export class ExtraWindowDialogComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly today = input.required<string>();
@@ -106,7 +104,7 @@ export class ExtraWindowDialogComponent {
 
     this.submitting.set(true);
     this.scheduleApi
-      .createExtraWindow(this.form.getRawValue(), this.actingContext.providerIdForRequest())
+      .createExtraWindow(this.form.getRawValue())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (window) => {

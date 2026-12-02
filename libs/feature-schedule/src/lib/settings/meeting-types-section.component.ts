@@ -13,7 +13,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import {
   MEETING_TYPE_MAX_LENGTH_MINUTES,
@@ -53,7 +52,6 @@ import { formatLength } from './schedule-time';
 })
 export class MeetingTypesSectionComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly meetingTypes = input.required<readonly MeetingType[]>();
@@ -116,11 +114,10 @@ export class MeetingTypesSectionComponent {
     }
 
     const value = { ...this.form.getRawValue(), name: this.form.getRawValue().name.trim() };
-    const providerId = this.actingContext.providerIdForRequest();
     const request$ =
       target === 'new'
-        ? this.scheduleApi.createMeetingType(value, providerId)
-        : this.scheduleApi.updateMeetingType(target, value, providerId);
+        ? this.scheduleApi.createMeetingType(value)
+        : this.scheduleApi.updateMeetingType(target, value);
 
     this.run(request$, (saved) => {
       const others = this.meetingTypes().filter((type) => type.id !== saved.id);
@@ -142,7 +139,7 @@ export class MeetingTypesSectionComponent {
     }
 
     this.run(
-      this.scheduleApi.deleteMeetingType(type.id, this.actingContext.providerIdForRequest()),
+      this.scheduleApi.deleteMeetingType(type.id),
       () => {
         this.confirmDelete.set(null);
         this.changed.emit(this.meetingTypes().filter((other) => other.id !== type.id));

@@ -19,7 +19,6 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import {
   CANCELLATION_WINDOW_MAX_MINUTES,
@@ -73,7 +72,6 @@ const MAX_OPEN_WEEKS_ERROR_MESSAGES: FieldErrorMessages = {
 })
 export class GeneralSectionComponent implements OnInit {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly settings = input.required<ScheduleSettingsResponse>();
@@ -162,9 +160,7 @@ export class GeneralSectionComponent implements OnInit {
           timeUnitMinutes,
           cancellationWindowMinutes: parseHoursMinutes(cancellationWindow) ?? 0,
           maxOpenWeeks: Number(maxOpenWeeks),
-        },
-        this.actingContext.providerIdForRequest(),
-      )
+        })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (settings) => {

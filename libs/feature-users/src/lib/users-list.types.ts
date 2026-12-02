@@ -2,7 +2,7 @@ import type { UserStatusFilter } from '@app/shared/types';
 
 export type StatusFilter = 'all' | UserStatusFilter;
 
-/** `clients`: a Provider's Clients (Provider, or Admin with a Provider selected). `providers`: Admin's list. */
+/** `clients`: the logged-in Provider's own Clients. `providers`: the Admin's list of Providers. */
 export type UsersListMode = 'clients' | 'providers';
 
 /** Everything that reads differently between the two modes. */

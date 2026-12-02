@@ -10,7 +10,6 @@ import {
   withState,
 } from '@ngrx/signals';
 import { Observable, map, of, tap } from 'rxjs';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { SessionStore } from '@app/shared/auth';
 import { addDays, type OpeningResponse, type ScheduleDay } from '@app/shared/types';
 import { ScheduleApiService } from './schedule-api.service';
@@ -28,9 +27,9 @@ const isFresh = <T>(entry: CachedEntry<T> | undefined): entry is CachedEntry<T> 
  * the weekly view or the home page and coming back costs no request. `providedIn: 'root'` and
  * never in a route's `providers`, or each lazy route would get its own, empty copy.
  *
- * Cleared by any change made through ScheduleApiService in this tab, when the user or the
- * Provider on screen changes, and per entry after 5 minutes. Entries are keyed by that scope too,
- * so a response that arrives after a Provider switch is never shown for the new one.
+ * Cleared by any change made through ScheduleApiService in this tab, when the logged-in user
+ * changes, and per entry after 5 minutes. Entries are keyed by the user too, so a response that
+ * arrives after a user switch is never shown for the new one.
  *
  * How a page uses it: `rxResource({ stream: () => store.week(weekStart) })`. The store hands back
  * an Observable either way: the cached entry right away (`of(...)`), or the HTTP call, which
@@ -53,17 +52,15 @@ export const ScheduleStore = signalStore(
   // other stores.
   withProps(() => ({
     _api: inject(ScheduleApiService),
-    _acting: inject(ActingContextStore),
     _session: inject(SessionStore),
   })),
 
-  withComputed(({ _acting, _session }) => ({
+  withComputed(({ _session }) => ({
     /**
-     * Whose data the cache holds right now: the logged-in user and the Provider on screen,
-     * e.g. "3c9…|b42…" for an Admin acting for Provider b42…, or "7a1…|self" for a Provider on
-     * their own schedule. It prefixes every cache key, and a change of it clears the cache (hooks).
+     * Whose data the cache holds right now: the logged-in Provider. It prefixes every cache key,
+     * and a change of it clears the cache (hooks).
      */
-    _scope: computed(() => `${_session.user()?.id ?? '-'}|${_acting.providerIdForRequest() ?? 'self'}`),
+    _scope: computed(() => _session.user()?.id ?? '-'),
   })),
 
   withMethods((store) => ({
@@ -81,17 +78,15 @@ export const ScheduleStore = signalStore(
       // before the request: if a clear() happens while it's on its way, the response is dropped
       // instead of putting data from before the change back into the cache.
       const generation = store.generation();
-      return store._api
-        .getDays(weekStart, addDays(weekStart, 6), store._acting.providerIdForRequest())
-        .pipe(
-          map((value) => ({ value, loadedAt: Date.now() })),
-          tap((entry) =>
-            patchState(store, (state) =>
-              // A new object, never a mutation: signals only notice new references.
-              state.generation === generation ? { weeks: { ...state.weeks, [key]: entry } } : {},
-            ),
+      return store._api.getDays(weekStart, addDays(weekStart, 6)).pipe(
+        map((value) => ({ value, loadedAt: Date.now() })),
+        tap((entry) =>
+          patchState(store, (state) =>
+            // A new object, never a mutation: signals only notice new references.
+            state.generation === generation ? { weeks: { ...state.weeks, [key]: entry } } : {},
           ),
-        );
+        ),
+      );
     },
 
     /** "Open until" and the opening limit: cached like the weeks (one entry per scope). */
@@ -104,7 +99,7 @@ export const ScheduleStore = signalStore(
       }
 
       const generation = store.generation();
-      return store._api.getOpening(store._acting.providerIdForRequest()).pipe(
+      return store._api.getOpening().pipe(
         map((value) => ({ value, loadedAt: Date.now() })),
         tap((entry) =>
           patchState(store, (state) =>
@@ -131,8 +126,8 @@ export const ScheduleStore = signalStore(
       // cached schedule may be wrong now, so drop it all.
       store._api.scheduleChanged$.pipe(takeUntilDestroyed()).subscribe(() => store.clear());
 
-      // Another user or another Provider on screen: nothing cached belongs to them. (Entries are
-      // keyed by scope as well, so even a late response can never show for the wrong Provider.)
+      // Another user: nothing cached belongs to them. (Entries are keyed by scope as well, so
+      // even a late response can never show for the wrong user.)
       // The effect re-runs whenever `_scope` changes; `untracked` keeps clear()'s own signal
       // reads from becoming dependencies of the effect.
       effect(() => {

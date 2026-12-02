@@ -18,12 +18,6 @@
   margin: 0;
 }
 
-.page__subtitle {
-  // AA-safe secondary grey (see the redesign audit on --color-text-muted).
-  color: var(--color-appointment-blocked-text);
-  margin: var(--space-2) 0 0;
-}
-
 .page__message {
   align-items: center;
   border: var(--border-width-thin) dashed var(--color-border-strong);

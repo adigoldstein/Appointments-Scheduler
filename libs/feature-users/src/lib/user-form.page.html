@@ -40,26 +40,6 @@
 
       @default {
         <form class="user-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-          @if (mode === 'admin') {
-            <fieldset class="user-form-role">
-              <legend class="user-form-role__legend">סוג המשתמש</legend>
-              <label class="user-form-role__option">
-                <input type="radio" [formControl]="roleControl" [value]="Role.PROVIDER" />
-                נותן שירות
-              </label>
-              <label class="user-form-role__option">
-                <input type="radio" [formControl]="roleControl" [value]="Role.CLIENT" />
-                לקוח
-              </label>
-            </fieldset>
-          }
-
-          @if (missingProvider()) {
-            <p class="user-form__notice" role="status">
-              כדי להוסיף לקוח, בחרו קודם את נותן השירות שלו בסרגל העליון.
-            </p>
-          }
-
           <div class="user-form__row">
             <ui-input
               formControlName="firstName"
@@ -140,7 +120,7 @@
           }
 
           <div class="user-form__actions">
-            <ui-button type="submit" [loading]="submitting()" [disabled]="missingProvider()">{{
+            <ui-button type="submit" [loading]="submitting()">{{
               isEdit ? 'שמירה' : 'הוספה'
             }}</ui-button>
             @if (isEdit) {

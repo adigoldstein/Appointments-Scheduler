@@ -26,7 +26,6 @@ export interface CreateExtraWindowRequest {
 export interface ScheduleRangeQuery {
   from: string;
   to: string;
-  providerId?: string;
 }
 
 /** `GET /schedule/free-times` query. Backend: `FreeTimesQueryDto implements FreeTimesQuery`. */

@@ -33,10 +33,7 @@ import {
   UpdateScheduleSettingsRequest,
 } from '@app/shared/types';
 
-/**
- * `/schedule/*` (ADR-0009). Every call takes the Provider it works on: `null` for a Provider's own
- * schedule, the selected Provider's id when an Admin acts for them (`providerIdForRequest()`).
- */
+/** `/schedule/*` (ADR-0009): the logged-in Provider's own schedule; the Provider comes from the login, so no call takes an id. */
 @Injectable({ providedIn: 'root' })
 export class ScheduleApiService {
   private readonly http = inject(HttpClient);
@@ -49,166 +46,108 @@ export class ScheduleApiService {
    */
   readonly scheduleChanged$ = this.scheduleChanged.asObservable();
 
-  getSettings(providerId: string | null): Observable<ScheduleSettingsResponse> {
-    return this.http.get<ScheduleSettingsResponse>(this.url('settings'), {
-      params: targetParams(providerId),
-    });
+  getSettings(): Observable<ScheduleSettingsResponse> {
+    return this.http.get<ScheduleSettingsResponse>(this.url('settings'));
   }
 
-  updateSettings(
-    payload: UpdateScheduleSettingsRequest,
-    providerId: string | null,
-  ): Observable<ScheduleSettingsResponse> {
+  updateSettings(payload: UpdateScheduleSettingsRequest): Observable<ScheduleSettingsResponse> {
     return this.http
-      .put<ScheduleSettingsResponse>(this.url('settings'), payload, {
-        params: targetParams(providerId),
-      })
+      .put<ScheduleSettingsResponse>(this.url('settings'), payload)
       .pipe(this.announceChange());
   }
 
-  createMeetingType(
-    payload: CreateMeetingTypeRequest,
-    providerId: string | null,
-  ): Observable<MeetingType> {
+  createMeetingType(payload: CreateMeetingTypeRequest): Observable<MeetingType> {
+    return this.http.post<MeetingType>(this.url('meeting-types'), payload).pipe(this.announceChange());
+  }
+
+  updateMeetingType(meetingTypeId: string, changes: UpdateMeetingTypeRequest): Observable<MeetingType> {
     return this.http
-      .post<MeetingType>(this.url('meeting-types'), payload, { params: targetParams(providerId) })
+      .patch<MeetingType>(this.url(`meeting-types/${meetingTypeId}`), changes)
       .pipe(this.announceChange());
   }
 
-  updateMeetingType(
-    meetingTypeId: string,
-    changes: UpdateMeetingTypeRequest,
-    providerId: string | null,
-  ): Observable<MeetingType> {
-    return this.http
-      .patch<MeetingType>(this.url(`meeting-types/${meetingTypeId}`), changes, {
-        params: targetParams(providerId),
-      })
-      .pipe(this.announceChange());
+  deleteMeetingType(meetingTypeId: string): Observable<void> {
+    return this.http.delete<void>(this.url(`meeting-types/${meetingTypeId}`)).pipe(this.announceChange());
   }
 
-  deleteMeetingType(meetingTypeId: string, providerId: string | null): Observable<void> {
+  replaceWeeklyWindows(payload: ReplaceWeeklyWindowsRequest): Observable<ScheduleSettingsResponse> {
     return this.http
-      .delete<void>(this.url(`meeting-types/${meetingTypeId}`), {
-        params: targetParams(providerId),
-      })
-      .pipe(this.announceChange());
-  }
-
-  replaceWeeklyWindows(
-    payload: ReplaceWeeklyWindowsRequest,
-    providerId: string | null,
-  ): Observable<ScheduleSettingsResponse> {
-    return this.http
-      .put<ScheduleSettingsResponse>(this.url('weekly-windows'), payload, {
-        params: targetParams(providerId),
-      })
+      .put<ScheduleSettingsResponse>(this.url('weekly-windows'), payload)
       .pipe(this.announceChange());
   }
 
   /** The Provider's active types, each with whether this Client may book it. */
-  getClientMeetingTypes(clientId: string, providerId: string | null): Observable<ClientMeetingTypeOption[]> {
-    return this.http.get<ClientMeetingTypeOption[]>(this.url(`clients/${clientId}/meeting-types`), {
-      params: targetParams(providerId),
-    });
+  getClientMeetingTypes(clientId: string): Observable<ClientMeetingTypeOption[]> {
+    return this.http.get<ClientMeetingTypeOption[]>(this.url(`clients/${clientId}/meeting-types`));
   }
 
   /** Replaces the Client's whole allowed set; answers with the list as it is after the change. */
   replaceClientMeetingTypes(
     clientId: string,
     payload: ReplaceClientMeetingTypesRequest,
-    providerId: string | null,
   ): Observable<ClientMeetingTypeOption[]> {
     return this.http
-      .put<ClientMeetingTypeOption[]>(this.url(`clients/${clientId}/meeting-types`), payload, {
-        params: targetParams(providerId),
-      })
+      .put<ClientMeetingTypeOption[]>(this.url(`clients/${clientId}/meeting-types`), payload)
       .pipe(this.announceChange());
   }
 
   /** The Provider's days (weekly view): windows, booked appointments, open or not. Both dates included. */
-  getDays(from: string, to: string, providerId: string | null): Observable<ScheduleDay[]> {
+  getDays(from: string, to: string): Observable<ScheduleDay[]> {
     return this.http.get<ScheduleDay[]>(this.url('days'), {
-      params: targetParams(providerId).set('from', from).set('to', to),
+      params: new HttpParams().set('from', from).set('to', to),
     });
   }
 
-  getOpening(providerId: string | null): Observable<OpeningResponse> {
-    return this.http.get<OpeningResponse>(this.url('opening'), { params: targetParams(providerId) });
+  getOpening(): Observable<OpeningResponse> {
+    return this.http.get<OpeningResponse>(this.url('opening'));
   }
 
   /** What opening up to `until` would do; nothing is saved. */
-  previewOpening(until: string, providerId: string | null): Observable<OpeningPreviewResponse> {
-    return this.http.post<OpeningPreviewResponse>(this.url('opening/preview'), { until }, {
-      params: targetParams(providerId),
-    });
+  previewOpening(until: string): Observable<OpeningPreviewResponse> {
+    return this.http.post<OpeningPreviewResponse>(this.url('opening/preview'), { until });
   }
 
   /** Moves "open until" forward to `until`. */
-  openPeriod(until: string, providerId: string | null): Observable<OpeningResponse> {
-    return this.http
-      .post<OpeningResponse>(this.url('opening'), { until }, { params: targetParams(providerId) })
-      .pipe(this.announceChange());
+  openPeriod(until: string): Observable<OpeningResponse> {
+    return this.http.post<OpeningResponse>(this.url('opening'), { until }).pipe(this.announceChange());
   }
 
-  createExtraWindow(payload: CreateExtraWindowRequest, providerId: string | null): Observable<ExtraWindow> {
-    return this.http
-      .post<ExtraWindow>(this.url('extra-windows'), payload, { params: targetParams(providerId) })
-      .pipe(this.announceChange());
+  createExtraWindow(payload: CreateExtraWindowRequest): Observable<ExtraWindow> {
+    return this.http.post<ExtraWindow>(this.url('extra-windows'), payload).pipe(this.announceChange());
   }
 
-  deleteExtraWindow(extraWindowId: string, providerId: string | null): Observable<void> {
-    return this.http
-      .delete<void>(this.url('extra-windows/' + extraWindowId), { params: targetParams(providerId) })
-      .pipe(this.announceChange());
+  deleteExtraWindow(extraWindowId: string): Observable<void> {
+    return this.http.delete<void>(this.url('extra-windows/' + extraWindowId)).pipe(this.announceChange());
   }
 
   // --- recurring rules and cancellations (step 6) ---
 
-  listRecurring(providerId: string | null): Observable<RecurringAppointment[]> {
-    return this.http.get<RecurringAppointment[]>(this.url('recurring-appointments'), {
-      params: targetParams(providerId),
-    });
+  listRecurring(): Observable<RecurringAppointment[]> {
+    return this.http.get<RecurringAppointment[]>(this.url('recurring-appointments'));
   }
 
   /** What saving the rule would do, date by date; nothing is saved. */
-  previewRecurring(
-    payload: CreateRecurringAppointmentRequest,
-    providerId: string | null,
-  ): Observable<RecurringPreviewResponse> {
-    return this.http.post<RecurringPreviewResponse>(this.url('recurring-appointments/preview'), payload, {
-      params: targetParams(providerId),
-    });
+  previewRecurring(payload: CreateRecurringAppointmentRequest): Observable<RecurringPreviewResponse> {
+    return this.http.post<RecurringPreviewResponse>(this.url('recurring-appointments/preview'), payload);
   }
 
-  createRecurring(
-    payload: CreateRecurringAppointmentRequest,
-    providerId: string | null,
-  ): Observable<CreateRecurringAppointmentResponse> {
+  createRecurring(payload: CreateRecurringAppointmentRequest): Observable<CreateRecurringAppointmentResponse> {
     return this.http
-      .post<CreateRecurringAppointmentResponse>(this.url('recurring-appointments'), payload, {
-        params: targetParams(providerId),
-      })
+      .post<CreateRecurringAppointmentResponse>(this.url('recurring-appointments'), payload)
       .pipe(this.announceChange());
   }
 
   /** The future appointments that deleting the rule would cancel; nothing is changed. */
-  getRecurringRemovalPreview(
-    ruleId: string,
-    providerId: string | null,
-  ): Observable<RecurringRemovalPreviewResponse> {
+  getRecurringRemovalPreview(ruleId: string): Observable<RecurringRemovalPreviewResponse> {
     return this.http.get<RecurringRemovalPreviewResponse>(
       this.url(`recurring-appointments/${ruleId}/removal-preview`),
-      { params: targetParams(providerId) },
     );
   }
 
   /** Deletes the rule and cancels its future appointments; past ones stay. */
-  deleteRecurring(ruleId: string, providerId: string | null): Observable<RemoveRecurringResponse> {
+  deleteRecurring(ruleId: string): Observable<RemoveRecurringResponse> {
     return this.http
-      .delete<RemoveRecurringResponse>(this.url(`recurring-appointments/${ruleId}`), {
-        params: targetParams(providerId),
-      })
+      .delete<RemoveRecurringResponse>(this.url(`recurring-appointments/${ruleId}`))
       .pipe(this.announceChange());
   }
 
@@ -216,13 +155,8 @@ export class ScheduleApiService {
    * The Provider books one meeting for a Client, also beyond "open until". A 409 with
    * `reason: 'series_clash'` lists the series dates it would take; send again with `confirm: true`.
    */
-  createAppointment(
-    payload: CreateAppointmentRequest,
-    providerId: string | null,
-  ): Observable<ScheduleAppointment> {
-    return this.http
-      .post<ScheduleAppointment>(this.url('appointments'), payload, { params: targetParams(providerId) })
-      .pipe(this.announceChange());
+  createAppointment(payload: CreateAppointmentRequest): Observable<ScheduleAppointment> {
+    return this.http.post<ScheduleAppointment>(this.url('appointments'), payload).pipe(this.announceChange());
   }
 
   /**
@@ -230,24 +164,16 @@ export class ScheduleApiService {
    * The server cancels the old row and books a new one, so the answer has a new id. Same 409 bodies
    * as `createAppointment`.
    */
-  updateAppointment(
-    appointmentId: string,
-    payload: UpdateAppointmentRequest,
-    providerId: string | null,
-  ): Observable<ScheduleAppointment> {
+  updateAppointment(appointmentId: string, payload: UpdateAppointmentRequest): Observable<ScheduleAppointment> {
     return this.http
-      .patch<ScheduleAppointment>(this.url(`appointments/${appointmentId}`), payload, {
-        params: targetParams(providerId),
-      })
+      .patch<ScheduleAppointment>(this.url(`appointments/${appointmentId}`), payload)
       .pipe(this.announceChange());
   }
 
   /** The Provider cancels one appointment (it is kept, marked cancelled). */
-  cancelAppointment(appointmentId: string, providerId: string | null): Observable<void> {
+  cancelAppointment(appointmentId: string): Observable<void> {
     return this.http
-      .post<void>(this.url(`appointments/${appointmentId}/cancel`), null, {
-        params: targetParams(providerId),
-      })
+      .post<void>(this.url(`appointments/${appointmentId}/cancel`), null)
       .pipe(this.announceChange());
   }
 
@@ -319,8 +245,4 @@ export class ScheduleApiService {
   private announceChange<T>() {
     return tap<T>(() => this.scheduleChanged.next());
   }
-}
-
-function targetParams(providerId: string | null): HttpParams {
-  return providerId ? new HttpParams().set('providerId', providerId) : new HttpParams();
 }

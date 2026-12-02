@@ -11,7 +11,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ActingContextStore, OnboardingSkipService } from '@app/shared/acting-context';
 import {
   BUSINESS_NAME_MAX_LENGTH,
   BUSINESS_NAME_MIN_LENGTH,
@@ -43,14 +42,8 @@ export class ProviderSettingsPageComponent implements OnInit {
   private readonly providerSettingsService = inject(ProviderSettingsService);
   private readonly sessionStore = inject(SessionStore);
   private readonly router = inject(Router);
-  private readonly actingContext = inject(ActingContextStore);
-  private readonly onboardingSkip = inject(OnboardingSkipService);
 
   private readonly submitted = signal(false);
-
-  /** Set when an Admin is acting for this Provider; null when the Provider edits their own settings. */
-  protected readonly actingProviderId = this.actingContext.providerIdForRequest;
-  protected readonly actingProviderName = this.actingContext.actingProviderName;
 
   protected readonly isEditing = signal(false);
   readonly loading = signal(true);
@@ -64,8 +57,7 @@ export class ProviderSettingsPageComponent implements OnInit {
       return 'פרטי העסק';
     }
 
-    const name = this.actingProviderName();
-    return name ? `הגדרת העסק של ${name}` : 'הגדרת העסק שלכם';
+    return 'הגדרת העסק שלכם';
   });
 
   readonly form = new FormGroup({
@@ -99,7 +91,7 @@ export class ProviderSettingsPageComponent implements OnInit {
     this.loading.set(true);
     this.loadFailed.set(false);
     this.providerSettingsService
-      .get(this.actingProviderId())
+      .get()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (settings) => {
@@ -136,17 +128,15 @@ export class ProviderSettingsPageComponent implements OnInit {
 
     const payload = this.form.getRawValue();
     const wasEditing = this.isEditing();
-    const providerId = this.actingProviderId();
     const request$ = wasEditing
-      ? this.providerSettingsService.update(payload, providerId)
-      : this.providerSettingsService.create(payload, providerId);
+      ? this.providerSettingsService.update(payload)
+      : this.providerSettingsService.create(payload);
 
     request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         const user = this.sessionStore.user();
 
-        // Only the Provider's own session carries their onboarding flag; an acting Admin's doesn't.
-        if (user && !providerId) {
+        if (user) {
           this.sessionStore.updateUser({ ...user, hasCompletedOnboarding: true });
         }
 
@@ -170,21 +160,8 @@ export class ProviderSettingsPageComponent implements OnInit {
     this.navigateInProviderArea();
   }
 
-  /** Admin only: leave onboarding to the Provider's own first login (ADR-0004). */
-  protected onSkip(): void {
-    const providerId = this.actingProviderId();
-
-    if (!providerId) {
-      return;
-    }
-
-    this.onboardingSkip.skip(providerId);
-    this.navigateInProviderArea();
-  }
-
   private navigateInProviderArea(path = ''): void {
-    const base = this.actingContext.providerBaseUrl() ?? '/provider';
-    void this.router.navigateByUrl(path ? `${base}/${path}` : base);
+    void this.router.navigateByUrl(path ? `/provider/${path}` : '/provider');
   }
 }
 

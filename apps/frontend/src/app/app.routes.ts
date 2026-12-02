@@ -1,12 +1,11 @@
 import { Route } from '@angular/router';
 import { ShellComponent } from '@app/feature-shell';
-import { onboardingGuard, requireClientGuard, requireProviderGuard } from '@app/shared/acting-context';
-import { authGuard } from '@app/shared/auth';
+import { authGuard, onboardingGuard } from '@app/shared/auth';
 import { Role } from '@app/shared/types';
 
-// Each area is mounted wherever it can be reached from (ADR-0005). The target Provider/Client is
-// state (the context bar), not part of the URL. Acting always happens inside the actor's own
-// top-level area, so the exact-role authGuard on each one stays correct.
+// Each role works on its own area only (docs/adr/0010-role-scoped-data.md): an Admin manages
+// Providers, a Provider works on their own schedule and Clients, a Client on their own pages.
+// The exact-role authGuard on each top-level area is the only access check the routes need.
 const providerArea = () =>
   import('@app/feature-provider').then((m) => m.featureProviderRoutes);
 const clientArea = () =>
@@ -43,8 +42,8 @@ export const appRoutes: Route[] = [
         data: { role: Role.ADMIN },
         children: [
           {
-            path: 'users/new',
-            data: { mode: 'admin' },
+            path: 'providers/new',
+            data: { mode: 'provider' },
             loadChildren: userFormPage,
           },
           {
@@ -57,60 +56,8 @@ export const appRoutes: Route[] = [
             data: { mode: 'providers' },
             loadChildren: usersListPage,
           },
-          {
-            path: 'provider/clients/new',
-            canActivate: [requireProviderGuard],
-            data: { mode: 'client' },
-            loadChildren: userFormPage,
-          },
-          {
-            path: 'provider/clients/:userId/edit',
-            canActivate: [requireProviderGuard],
-            data: { mode: 'edit-client' },
-            loadChildren: userFormPage,
-          },
-          {
-            path: 'provider/clients',
-            canActivate: [requireProviderGuard],
-            data: { mode: 'clients' },
-            loadChildren: usersListPage,
-          },
-          {
-            path: 'provider/schedule',
-            canActivate: [requireProviderGuard, onboardingGuard],
-            // Re-check when an Admin switches Provider on this page (same URL).
-            runGuardsAndResolvers: 'always',
-            loadChildren: scheduleWeekPage,
-          },
-          {
-            path: 'provider/recurring',
-            canActivate: [requireProviderGuard, onboardingGuard],
-            // Re-check when an Admin switches Provider on this page (same URL).
-            runGuardsAndResolvers: 'always',
-            loadChildren: scheduleRecurringPage,
-          },
-          {
-            path: 'provider/schedule-settings',
-            canActivate: [requireProviderGuard, onboardingGuard],
-            // Re-check when an Admin switches Provider on this page (same URL).
-            runGuardsAndResolvers: 'always',
-            loadChildren: scheduleSettingsPage,
-          },
-          {
-            path: 'provider',
-            canActivate: [requireProviderGuard],
-            loadChildren: providerArea,
-          },
-          {
-            path: 'client',
-            canActivate: [requireProviderGuard, requireClientGuard],
-            loadChildren: clientArea,
-          },
-          {
-            path: '',
-            loadChildren: () =>
-              import('@app/feature-admin').then((m) => m.featureAdminRoutes),
-          },
+          // The Admin's home is the Providers list: an Admin manages Providers and nothing else.
+          { path: '', pathMatch: 'full', redirectTo: 'providers' },
         ],
       },
       {
@@ -143,11 +90,6 @@ export const appRoutes: Route[] = [
             path: 'schedule-settings',
             canActivate: [onboardingGuard],
             loadChildren: scheduleSettingsPage,
-          },
-          {
-            path: 'client',
-            canActivate: [requireClientGuard],
-            loadChildren: clientArea,
           },
           { path: '', loadChildren: providerArea },
         ],

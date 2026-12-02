@@ -16,8 +16,3 @@ export interface ProviderSettingsRequest {
   businessName: string;
   clientLabel: string;
 }
-
-/** Query of the provider-settings endpoints: required for an Admin acting for a Provider, omitted otherwise. */
-export interface ProviderTargetQuery {
-  providerId?: string;
-}

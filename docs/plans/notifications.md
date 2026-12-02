@@ -63,7 +63,7 @@ Each step: lint, builds, unit tests, API tests, then a commit and PR after appro
 1. **Series:** a series creates many `BOOKED` events. Proposed: one notification per series ("נקבעה סדרה: יום רביעי 15:00, 12 תורים"), not one per date. Needs the series id on the notification (the recurring rule id is already on the appointment row).
 2. **Changed meeting (edit or move):** the edit writes `CANCELLED` + `BOOKED` in one transaction. Proposed: one notification of kind `CHANGED` ("התור הועבר") with the old and new time. Alternative: two separate notifications (cancelled, booked).
 3. **Retention:** the feed shows the last 30 days. Older rows stay in the table but are not shown. Proposed: keep.
-4. **Admin acting for a Provider:** the Admin's own inbox is not used; the Provider's inbox shows only the Provider's own notifications. Proposed: keep.
+4. **Admin:** the Admin's own inbox is not used; the Provider's inbox shows only the Provider's own notifications. Proposed: keep.
 5. **Empty state:** a short Hebrew message when there are no notifications, no card noise.
 
 ## Testing

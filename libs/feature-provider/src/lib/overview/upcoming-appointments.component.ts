@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService, israelToday } from '@app/shared/schedule';
 import { shortDate, timeRange, weekdayName } from '@app/shared/schedule-components';
 import { addDays } from '@app/shared/types';
@@ -15,7 +14,7 @@ const UPCOMING_LIMIT = 10;
 
 /**
  * "התורים הקרובים": the next booked appointments, from the existing days endpoint for the next two
- * weeks. Loads itself, for the Provider on screen (the Provider, or the one an Admin selected);
+ * weeks. Loads itself, for the logged-in Provider;
  * `refresh` changes when the page wants it loaded again (e.g. after opening a period).
  */
 @Component({
@@ -28,15 +27,14 @@ const UPCOMING_LIMIT = 10;
 })
 export class UpcomingAppointmentsComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
 
   readonly refresh = input(0);
 
   protected readonly days = rxResource({
-    params: () => ({ providerId: this.actingContext.providerIdForRequest(), refresh: this.refresh() }),
-    stream: ({ params }) => {
+    params: () => ({ refresh: this.refresh() }),
+    stream: () => {
       const today = israelToday();
-      return this.scheduleApi.getDays(today, addDays(today, UPCOMING_DAYS - 1), params.providerId);
+      return this.scheduleApi.getDays(today, addDays(today, UPCOMING_DAYS - 1));
     },
   });
 
@@ -49,7 +47,7 @@ export class UpcomingAppointmentsComponent {
   protected readonly today = computed(() => (this.days.hasValue() ? israelToday() : ''));
 
   protected readonly scheduleUrl = computed(
-    () => `${this.actingContext.providerBaseUrl() ?? '/provider'}/schedule`,
+    () => `/provider/schedule`,
   );
 
   protected readonly weekdayName = weekdayName;

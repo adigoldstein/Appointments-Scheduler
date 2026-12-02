@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService, israelToday } from '@app/shared/schedule';
 import type {
   CreateRecurringAppointmentResponse,
@@ -38,7 +37,6 @@ import { RecurringRuleDialogComponent } from './recurring-rule-dialog.component'
 })
 export class RecurringSectionComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly meetingTypes = input.required<readonly MeetingType[]>();
@@ -46,8 +44,7 @@ export class RecurringSectionComponent {
   readonly timeUnitMinutes = input.required<number>();
 
   protected readonly rules = rxResource({
-    params: () => ({ providerId: this.actingContext.providerIdForRequest() }),
-    stream: ({ params }) => this.scheduleApi.listRecurring(params.providerId),
+    stream: () => this.scheduleApi.listRecurring(),
   });
   protected readonly list = computed(() => (this.rules.hasValue() ? this.rules.value() : []));
 
@@ -98,7 +95,7 @@ export class RecurringSectionComponent {
     this.deleteError.set(null);
     this.previewingId.set(rule.id);
     this.scheduleApi
-      .getRecurringRemovalPreview(rule.id, this.actingContext.providerIdForRequest())
+      .getRecurringRemovalPreview(rule.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (preview) => {
@@ -133,7 +130,7 @@ export class RecurringSectionComponent {
     this.deleting.set(true);
     this.deleteError.set(null);
     this.scheduleApi
-      .deleteRecurring(target.rule.id, this.actingContext.providerIdForRequest())
+      .deleteRecurring(target.rule.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {

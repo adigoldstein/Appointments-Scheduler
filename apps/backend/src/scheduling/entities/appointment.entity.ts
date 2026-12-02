@@ -75,7 +75,7 @@ export class AppointmentEntity {
   @Column({ type: 'varchar', length: 16, default: 'BOOKED' })
   status: AppointmentStatus;
 
-  /** Who booked it (the real actor: the Client, the Provider or an Admin, ADR-0004). */
+  /** Who booked it (the real actor: the Client, the Provider or an Admin). */
   @Column({ name: 'created_by', type: 'uuid' })
   createdBy: string;
 

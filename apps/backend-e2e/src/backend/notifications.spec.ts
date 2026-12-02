@@ -171,20 +171,6 @@ describe('Notifications (Epic 7a)', () => {
       expect(await rowsOf(a.provider)).toHaveLength(0);
     });
 
-    it('an Admin acting for the Provider counts as the Provider side: the Client is told, the Provider is not', async () => {
-      await send('post', `/api/schedule/appointments?providerId=${a.provider.id}`, admin, {
-        clientId: a.client.id,
-        meetingTypeId: a.meetingType.id,
-        date: meetingDate,
-        start: '10:00',
-      }).expect(201);
-
-      const rows = await rowsOf(a.client);
-      expect(rows).toHaveLength(1);
-      expect(rows[0].actorId).toBe(admin.id);
-      expect(await rowsOf(a.provider)).toHaveLength(0);
-    });
-
     it('the Provider edits a meeting: the Client gets ONE CHANGED for the new meeting', async () => {
       const booked = await providerBooks(a);
       const edited = (

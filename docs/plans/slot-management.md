@@ -1,7 +1,7 @@
 # Plan: slot management (Epic 4)
 
 Status: **approved 2026-10-12**; steps 1-5 done.
-Builds on ADR-0009 (availability windows, meeting types, bookings as the only appointment rows), ADR-0004/0005 (acting on behalf), ADR-0006 (Hebrew-only), ADR-0007/0008 (libs, stores, contracts).
+Builds on ADR-0009 (availability windows, meeting types, bookings as the only appointment rows), ADR-0006 (Hebrew-only), ADR-0007/0008 (libs, stores, contracts).
 
 ## Goal
 
@@ -68,7 +68,7 @@ Weekly view: a column per day (one day on a phone), hours down the side. Windows
 |---|---|
 | Entities, migrations, free-time calculation, open period, recurring | backend: new `scheduling` module |
 | API shapes | `@app/shared/types` (`MeetingType`, `WeeklyWindow`, `ExtraWindow`, `Appointment`, `…Request`) |
-| Appointment settings page, weekly view, open-period dialog, extra window and recurring forms | new lib `feature-schedule`, mounted inside the Provider area (so Admin acting works with no extra routes) |
+| Appointment settings page, weekly view, open-period dialog, extra window and recurring forms | new lib `feature-schedule`, mounted inside the Provider area |
 | Home page | `feature-provider` overview page. Pieces it shares with `feature-schedule` (e.g. a list of a day's appointments) live in a shared schedule-components lib, since one feature lib can't use another (lint rule; decided 2026-10-12) |
 | HTTP | new `ScheduleApiService` (stateless, like `UsersApiService`), announces changes |
 | Cache | `ScheduleStore` (Signal Store, app-wide) in a new `@app/shared/schedule` lib, used by both `feature-provider` and `feature-schedule` |
@@ -104,7 +104,7 @@ The `ScheduleStore` and the refresh button arrive with the first screen that loa
 
 ## How each step is tested
 
-- Backend steps: API tests as before (seeded test users, cleaned up after), including tenant isolation (a Provider never sees or changes another Provider's schedule) and Admin acting.
+- Backend steps: API tests as before (seeded test users, cleaned up after), including tenant isolation (a Provider never sees or changes another Provider's schedule).
 - The free-time calculation: many cases (several windows, breaks between windows and the grid restarting after them, extra windows, mixed meeting lengths, edges of windows, "open until", past times). See open question 3.
 - Frontend steps: browser tests as before, plus screenshots at desktop, mid and phone widths.
 - Every step: build, lint, regression suites, `/code-review`.
@@ -141,7 +141,7 @@ The `ScheduleStore` and the refresh button arrive with the first screen that loa
 
 - **Backend API tests** live in `apps/backend-e2e`, the existing Jest `e2e` target. They call the endpoints with `supertest`, which is a new dev dependency (approved).
 - They run against a **separate database** (`appointments_test`) on the local PostgreSQL server, never the development database. A script creates it and applies the migrations. Each test file seeds its own users and cleans up after itself.
-- Every endpoint gets: the happy path, validation errors, **tenant isolation** (a Provider never sees or changes another Provider's schedule), and Admin acting with `providerId`.
+- Every endpoint gets: the happy path, validation errors, **tenant isolation** (a Provider never sees or changes another Provider's schedule).
 - Pure logic keeps its Jest unit tests (`free-times.spec.ts` and similar).
 - Frontend: browser checks plus screenshots at desktop, mid and phone widths, as before.
 - **Swagger / OpenAPI** (`@nestjs/swagger`): optional, later. Not part of step 6. The tests themselves document the request and response shapes meanwhile.

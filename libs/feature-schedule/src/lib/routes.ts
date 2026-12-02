@@ -3,7 +3,7 @@ import { ScheduleWeekPageComponent } from './calendar/schedule-week.page';
 import { RecurringRulesPageComponent } from './recurring/recurring-rules.page';
 import { ScheduleSettingsPageComponent } from './settings/schedule-settings.page';
 
-/** "יומן", the weekly view, mounted inside the Provider area (`/provider/…` and `/admin/provider/…`). */
+/** "יומן", the weekly view, mounted inside the Provider area (`/provider/…`). */
 export const featureScheduleWeekRoutes: Route[] = [
   {
     path: '',

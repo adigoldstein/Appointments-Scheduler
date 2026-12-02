@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { MeetingTypesListComponent } from '@app/shared/schedule-components';
 import { ClientMeetingTypeOption } from '@app/shared/types';
@@ -24,7 +23,6 @@ import { CLIENT_MEETING_TYPES_FAILURE_MESSAGES } from './client-meeting-types.co
 })
 export class ClientMeetingTypesSectionComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly clientId = input.required<string>();
@@ -32,7 +30,7 @@ export class ClientMeetingTypesSectionComponent {
   protected readonly options = rxResource({
     params: () => this.clientId(),
     stream: ({ params: clientId }) =>
-      this.scheduleApi.getClientMeetingTypes(clientId, this.actingContext.providerIdForRequest()),
+      this.scheduleApi.getClientMeetingTypes(clientId),
   });
   /** What the page shows: the loaded list, replaced by the server's answer after a save. */
   private readonly saved = signal<ClientMeetingTypeOption[] | null>(null);
@@ -68,7 +66,7 @@ export class ClientMeetingTypesSectionComponent {
     this.successMessage.set(null);
     this.errorMessage.set(null);
     this.scheduleApi
-      .replaceClientMeetingTypes(this.clientId(), { meetingTypeIds }, this.actingContext.providerIdForRequest())
+      .replaceClientMeetingTypes(this.clientId(), { meetingTypeIds })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (list) => {

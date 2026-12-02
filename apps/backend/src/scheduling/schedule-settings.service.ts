@@ -35,10 +35,10 @@ import { requireSettings } from './provider-settings-access';
 
 /**
  * Appointment settings (ADR-0009): time unit, cancellation window, meeting types, weekly windows.
- * Every method takes the already-resolved target Provider (ADR-0004); the controller resolves it.
+ * Every method takes the Provider (the logged-in user, taken by the controller).
  *
  * Writes run in a transaction that first locks the Provider's settings row, so two of them for the
- * same Provider (e.g. an Admin and the Provider in two tabs) run one after the other. That keeps
+ * same Provider (e.g. the Provider in two tabs) run one after the other. That keeps
  * the invariants checked here true: every type is on the time unit's grid, the type limit holds,
  * and a new Client gets exactly the defaults that exist when they're created.
  */

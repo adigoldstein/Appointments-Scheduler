@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
-import { ActingContextStore } from '@app/shared/acting-context';
 import type { ScheduleAppointment } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiModalComponent } from '@app/ui/modal';
@@ -22,7 +21,6 @@ import { shortDate, timeRange, weekdayShortName } from '@app/shared/schedule-com
 })
 export class ShrinkBlockedDialogComponent {
   private readonly router = inject(Router);
-  private readonly actingContext = inject(ActingContextStore);
 
   readonly appointments = input.required<readonly ScheduleAppointment[]>();
   /** True when the caller keeps the user's unsaved edits on screen (the weekly hours form). */
@@ -32,7 +30,7 @@ export class ShrinkBlockedDialogComponent {
   protected readonly weekdayShortName = weekdayShortName;
   protected readonly shortDate = shortDate;
   protected readonly timeRange = timeRange;
-  protected readonly calendarUrl = computed(() => `${this.actingContext.providerBaseUrl() ?? '/provider'}/schedule`);
+  protected readonly calendarUrl = computed(() => `/provider/schedule`);
 
   protected onGoToCalendar(): void {
     this.closed.emit();

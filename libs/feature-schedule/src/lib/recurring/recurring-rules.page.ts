@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { UiButtonComponent } from '@app/ui/button';
 import { RecurringSectionComponent } from './recurring-section.component';
@@ -22,11 +21,9 @@ import { RecurringSectionComponent } from './recurring-section.component';
 })
 export class RecurringRulesPageComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
 
   protected readonly settings = rxResource({
-    params: () => ({ providerId: this.actingContext.providerIdForRequest() }),
-    stream: ({ params }) => this.scheduleApi.getSettings(params.providerId),
+    stream: () => this.scheduleApi.getSettings(),
   });
 
   protected readonly current = computed(() => (this.settings.hasValue() ? this.settings.value() : null));
@@ -39,10 +36,9 @@ export class RecurringRulesPageComponent {
   });
 
   protected readonly businessDetailsUrl = computed(
-    () => `${this.actingContext.providerBaseUrl() ?? '/provider'}/settings`,
+    () => `/provider/settings`,
   );
 
-  protected readonly actingProviderName = this.actingContext.actingProviderName;
 
   protected onRetry(): void {
     this.settings.reload();

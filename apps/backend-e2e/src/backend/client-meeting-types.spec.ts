@@ -156,15 +156,15 @@ describe('Client meeting types (step 5c)', () => {
     expect(await allowedIds(a.client)).toEqual([]);
   });
 
-  it('lets an Admin act with ?providerId=', async () => {
-    const query = `?providerId=${a.provider.id}`;
+  it('refuses an Admin with 403, and a providerId query does not reach another Provider', async () => {
+    await put(admin, a.client, { meetingTypeIds: [a.meetingType.id] }).expect(403);
+    await get(admin, a.client).expect(403);
+    await get(b.provider, a.client, `?providerId=${a.provider.id}`).expect(404);
+    expect(await allowedIds(a.client)).toEqual([]);
 
-    await put(admin, a.client, { meetingTypeIds: [a.meetingType.id] }, query).expect(200);
-    const res = await get(admin, a.client, query).expect(200);
-
+    await put(a.provider, a.client, { meetingTypeIds: [a.meetingType.id] }).expect(200);
+    const res = await get(a.provider, a.client).expect(200);
     expect((res.body as ClientMeetingTypeOption[]).map((o) => o.allowed)).toEqual([true]);
-    // Naming the wrong Provider is the same 404 as for a foreign Client.
-    await get(admin, a.client, `?providerId=${b.provider.id}`).expect(404);
   });
 
   it('a type removed here can no longer be booked by the Client; one added here can', async () => {

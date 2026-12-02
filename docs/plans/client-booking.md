@@ -1,6 +1,6 @@
 # Plan: client booking (Epic 5)
 
-Status: **approved 2026-11-30** (decisions confirmed by the user; amended the same day: clients book one-time only). Step 5a is merged; step 5b is in progress. Builds on ADR-0009 (availability, meeting types, bookings), ADR-0004 (acting on behalf), ADR-0006 (Hebrew only), ADR-0007/0008 (libs, stores, contracts), and the Epic 4 work (free times, booking primitive, series, edit and drag, all merged).
+Status: **approved 2026-11-30** (decisions confirmed by the user; amended the same day: clients book one-time only). Step 5a is merged; step 5b is in progress. Builds on ADR-0009 (availability, meeting types, bookings), ADR-0006 (Hebrew only), ADR-0007/0008 (libs, stores, contracts), and the Epic 4 work (free times, booking primitive, series, edit and drag, all merged).
 
 ## Goal
 

@@ -12,7 +12,6 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import {
   OpeningResponse,
@@ -43,7 +42,6 @@ import { SKIP_REASON_LABELS } from './skip-reason-labels';
 })
 export class OpeningDialogComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly opening = input.required<OpeningResponse>();
@@ -58,7 +56,7 @@ export class OpeningDialogComponent {
   protected readonly weekdayShortName = weekdayShortName;
   protected readonly skipLabels = SKIP_REASON_LABELS;
   protected readonly settingsUrl = computed(
-    () => `${this.actingContext.providerBaseUrl() ?? '/provider'}/schedule-settings`,
+    () => `/provider/schedule-settings`,
   );
 
   /** What's open now, if anything is open from today on. */
@@ -101,7 +99,7 @@ export class OpeningDialogComponent {
   protected readonly preview = rxResource({
     params: () => (this.canOpen() && this.selectedIsValid() ? this.selected() : undefined),
     stream: ({ params: until }) =>
-      this.scheduleApi.previewOpening(until, this.actingContext.providerIdForRequest()),
+      this.scheduleApi.previewOpening(until),
   });
 
   /** The server refused the preview: most likely the opening info here is out of date. */
@@ -128,7 +126,7 @@ export class OpeningDialogComponent {
     this.submitting.set(true);
     this.error.set(null);
     this.scheduleApi
-      .openPeriod(this.selected(), this.actingContext.providerIdForRequest())
+      .openPeriod(this.selected())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (opening) => {

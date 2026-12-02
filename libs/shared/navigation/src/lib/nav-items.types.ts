@@ -1,5 +1,5 @@
 export interface NavItem {
   readonly label: string;
-  /** Relative to the area's base URL (ADR-0005); '' is the area's home. */
+  /** Relative to the role's area URL (`/admin`, `/provider`, `/client`); '' is the area's home. */
   readonly path: string;
 }

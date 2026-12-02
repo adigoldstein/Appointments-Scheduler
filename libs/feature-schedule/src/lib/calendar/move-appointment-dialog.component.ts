@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { shortDate, weekdayName } from '@app/shared/schedule-components';
 import type { BookingSeriesClash, ScheduleAppointment, UpdateAppointmentRequest } from '@app/shared/types';
@@ -25,7 +24,6 @@ import type { AppointmentMove } from './week-grid.types';
 })
 export class MoveAppointmentDialogComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly move = input.required<AppointmentMove>();
@@ -61,7 +59,7 @@ export class MoveAppointmentDialogComponent {
     this.saving.set(true);
     this.error.set(null);
     this.scheduleApi
-      .updateAppointment(appointment.id, request, this.actingContext.providerIdForRequest())
+      .updateAppointment(appointment.id, request)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (saved) => {

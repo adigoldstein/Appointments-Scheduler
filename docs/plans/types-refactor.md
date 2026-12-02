@@ -49,7 +49,6 @@ Every API shape exists once, in `@app/shared/types`; no types sit inside compone
 | `add-user.page.ts` | `AddUserMode`, `NewUserRole` | `add-user.types.ts` |
 | `create-user-error.ts` | `CreateUserFailure` | `create-user-error.types.ts` |
 | `shell-navigation.service.ts` | `NavLink`, `NavSection` | `shell-navigation.types.ts` |
-| `acting-context.store.ts` | `ActingSelection`, state types | `acting-context.types.ts` |
 | `session.store.ts` | `SessionState` | `session.types.ts` |
 | `debounced-search.ts` | `DebouncedSearchOptions`, `DebouncedSearch` | `debounced-search.types.ts` |
 | `validation.messages.ts` | `FieldErrorMessage(s)` | `validation.types.ts` |
@@ -89,7 +88,7 @@ Public exports (`index.ts`) keep exporting the same names, so imports elsewhere 
 
 - Backend type-check and frontend build (the `implements` checks run here).
 - Lint on every touched project.
-- All existing browser and API suites: acting context, add-user, users list, refresh, field errors, login, status filter, backend API checks. No behavior may change, so they must all pass unchanged.
+- All existing browser and API suites: add-user, users list, refresh, field errors, login, status filter, backend API checks. No behavior may change, so they must all pass unchanged.
 - `/code-review` on each step's diff.
 
 ## Decisions (2026-10-07)

@@ -63,7 +63,7 @@ export class RecurringAppointmentEntity {
   @Column({ name: 'end_date', type: 'date', nullable: true })
   endDate: string | null;
 
-  /** Who created the rule (the real actor, ADR-0004); its appointments are booked in this name. */
+  /** Who created the rule (the real actor); its appointments are booked in this name. */
   @Column({ name: 'created_by', type: 'uuid' })
   createdBy: string;
 

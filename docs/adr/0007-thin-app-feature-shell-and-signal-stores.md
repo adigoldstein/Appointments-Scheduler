@@ -7,7 +7,6 @@
 **App-wide state is NgRx Signal Store** (`@ngrx/signals`), in `shared` libs so every feature can inject it:
 
 - `SessionStore` (`@app/shared/auth`) — tokens and the logged-in user, persisted to localStorage (replaces `AuthStorageService`).
-- `ActingContextStore` (`@app/shared/acting-context`) — the selected Provider/Client and everything derived from it, persisted per tab to sessionStorage (replaces `ActingContextService`; behavior per ADR-0005).
 
 We chose Signal Store over plain signal services for one consistent shape (`withState` → `withComputed` → `withMethods` → `withHooks`), state that changes only through `patchState` in store methods, and because it is the current Angular standard worth practicing. Conventions: persistence is a single `effect` in `withHooks`, never inside methods; injected dependencies and internal helpers are private store members (`_`-prefixed, e.g. `_router`), so a store's public API is only its state, computeds and methods.
 
