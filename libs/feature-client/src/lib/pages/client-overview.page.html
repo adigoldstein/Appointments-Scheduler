@@ -21,5 +21,11 @@
     }
   </ui-card>
 
+  @defer (on viewport) {
+    <feature-client-notifications-card />
+  } @placeholder {
+    <div class="overview__placeholder" aria-hidden="true"></div>
+  }
+
   <ui-button size="lg" (click)="onBook()">קביעת תור</ui-button>
 </section>

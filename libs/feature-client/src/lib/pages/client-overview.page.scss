@@ -45,6 +45,12 @@
   height: 3rem;
 }
 
+.overview__placeholder {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-lg);
+  height: 9rem;
+}
+
 .overview__visually-hidden {
   border: 0;
   clip-path: inset(50%);
