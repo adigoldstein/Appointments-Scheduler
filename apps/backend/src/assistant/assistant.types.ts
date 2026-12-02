@@ -1,4 +1,4 @@
-import type { Role } from '@app/shared/types';
+import type { PendingActionPreview, Role } from '@app/shared/types';
 import type { LabelMapper } from './label-mapper';
 
 /** A tool as the model sees it: an English description and a JSON input schema (Anthropic tool-use format). */
@@ -58,11 +58,13 @@ export interface ModelResponse {
   outputTokens: number;
 }
 
-/** What a tool needs to run: the logged-in user (from the token, never from the model) and this request's labels. */
+/** What a tool needs to run: the logged-in user (from the token, never from the model), this request's labels and its proposals. */
 export interface ToolContext {
   userId: string;
   role: Role;
   labels: LabelMapper;
+  /** The proposals this request created (returned to the browser as confirmation cards). */
+  proposals: PendingActionPreview[];
 }
 
 export interface AssistantTool {

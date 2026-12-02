@@ -4,11 +4,7 @@ import { DataSource } from 'typeorm';
 import { Role, addDays, eachDate, weekdayOf } from '@app/shared/types';
 import { User } from '../../../backend/src/auth/entities/user.entity';
 import { ASSISTANT_DAILY_LIMIT } from '../../../backend/src/assistant/assistant-limit.service';
-import type {
-  ModelRequest,
-  ModelResponse,
-  ModelToolResultBlock,
-} from '../../../backend/src/assistant/assistant.types';
+import type { ModelToolResultBlock } from '../../../backend/src/assistant/assistant.types';
 import { MAX_TOOL_CALLS } from '../../../backend/src/assistant/assistant.service';
 import { ModelClient } from '../../../backend/src/assistant/model-client';
 import { fromIsraelTime, israelNow } from '../../../backend/src/scheduling/availability/israel-time';
@@ -17,39 +13,11 @@ import { AppointmentEntity } from '../../../backend/src/scheduling/entities/appo
 import { ClientMeetingTypeEntity } from '../../../backend/src/scheduling/entities/client-meeting-type.entity';
 import { SeedRegistry } from '../support/seed';
 import type { SeededProvider } from '../support/seed.types';
+import { FakeModelClient, text, toolUse } from '../support/fake-model';
 import { createTestApp } from '../support/test-app';
 
 const URL = '/api/assistant/messages';
 const WEEKLY_WINDOWS = [0, 1, 2, 3, 4].map((weekday) => ({ weekday, start: '09:00', end: '13:00' }));
-
-/** A scripted stand-in for the model: no network. `script` sees every request and answers it. */
-class FakeModelClient extends ModelClient {
-  requests: ModelRequest[] = [];
-  script: (request: ModelRequest, call: number) => ModelResponse = () => text('שלום');
-
-  async complete(modelRequest: ModelRequest): Promise<ModelResponse> {
-    this.requests.push(JSON.parse(JSON.stringify(modelRequest)) as ModelRequest);
-    return this.script(modelRequest, this.requests.length);
-  }
-
-  /** Every tool_result the model was shown (the last request carries the whole exchange). */
-  toolResults(): ModelToolResultBlock[] {
-    return (this.requests[this.requests.length - 1]?.messages ?? [])
-      .flatMap((m) => (Array.isArray(m.content) ? m.content : []))
-      .filter((block): block is ModelToolResultBlock => block.type === 'tool_result');
-  }
-}
-
-const text = (value: string): ModelResponse => ({
-  content: [{ type: 'text', text: value }],
-  inputTokens: 10,
-  outputTokens: 5,
-});
-const toolUse = (name: string, input: unknown, id = `toolu_${name}`): ModelResponse => ({
-  content: [{ type: 'tool_use', id, name, input }],
-  inputTokens: 10,
-  outputTokens: 5,
-});
 
 describe('Assistant, Client read tools (step A1)', () => {
   const today = israelNow().today;
@@ -159,13 +127,15 @@ describe('Assistant, Client read tools (step A1)', () => {
         ],
       }).expect(200);
 
-      expect(response.body).toEqual({ reply: 'יש לך תור אחד ויש זמנים פנויים.' });
+      expect(response.body).toEqual({ reply: 'יש לך תור אחד ויש זמנים פנויים.', pendingActions: [] });
       expect(fake.requests).toHaveLength(4);
       expect(fake.requests[0].system).toContain(today);
       expect(fake.requests[0].tools.map((tool) => tool.name)).toEqual([
         'get_free_times',
         'list_meeting_types',
         'list_my_appointments',
+        'propose_booking',
+        'propose_cancel',
       ]);
 
       const [types, free, appointments] = fake.toolResults();
@@ -218,7 +188,7 @@ describe('Assistant, Client read tools (step A1)', () => {
 
       const response = await ask(a.client).expect(200);
 
-      expect(response.body).toEqual({ reply: 'סיימתי' });
+      expect(response.body).toEqual({ reply: 'סיימתי', pendingActions: [] });
       expect(spy).toHaveBeenCalledTimes(MAX_TOOL_CALLS);
       expect(fake.requests).toHaveLength(MAX_TOOL_CALLS + 1);
       expect(fake.requests[MAX_TOOL_CALLS].toolChoice).toBe('none');

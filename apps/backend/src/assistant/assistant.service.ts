@@ -48,7 +48,7 @@ export class AssistantService {
 
     const history = prepareHistory(turns);
     const tools = this.clientTools.tools();
-    const context: ToolContext = { userId, role, labels: new LabelMapper() };
+    const context: ToolContext = { userId, role, labels: new LabelMapper(), proposals: [] };
     const system = clientSystemPrompt(israelNow().today);
     const messages: ModelMessage[] = history.map((turn) => ({ role: turn.role, content: turn.text }));
     let toolCalls = 0;
@@ -73,7 +73,7 @@ export class AssistantService {
         }
 
         this.logger.log(`assistant reply: ${toolCalls} tool calls, ${inputTokens} input and ${outputTokens} output tokens`);
-        return { reply };
+        return { reply, pendingActions: context.proposals };
       }
 
       const results: ModelToolResultBlock[] = [];
