@@ -75,11 +75,11 @@
           [class.grid__appointment--dragging]="movingId() === appointment.id"
           [style.top]="top(appointment.start)"
           [style.height]="height(appointment.start, appointment.end)"
-          [attr.aria-label]="'פרטי התור של ' + appointment.client.name + ', ' + weekdayName(day.date) + ' ' + shortDate(day.date) + ' ' + isolatedTimeRange(appointment.start, appointment.end)"
+          [attr.aria-label]="appointment.client.name + (showMeetingType(appointment.start, appointment.end) ? ' ' + appointment.meetingType.name : '') + ', פרטי התור, ' + weekdayName(day.date) + ' ' + shortDate(day.date) + ' ' + isolatedTimeRange(appointment.start, appointment.end)"
           (click)="onAppointmentClick(appointment)"
           (pointerdown)="onAppointmentPointerDown(appointment, $event)"
         >
-          <span class="grid__appointment-name">{{ appointment.client.name }}</span>
+          <span class="grid__appointment-name">{{ appointment.client.name }}</span>&ngsp;
           @if (showMeetingType(appointment.start, appointment.end)) {
             <span class="grid__appointment-meta">{{ appointment.meetingType.name }}</span>
           }

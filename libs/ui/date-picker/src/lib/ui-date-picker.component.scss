@@ -24,8 +24,8 @@
 
 .ui-date-picker__control:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 var(--focus-ring-spread) var(--color-focus-ring);
-  outline: none;
+  outline: var(--outline-width-focus-visible) solid var(--color-focus-ring);
+  outline-offset: var(--outline-offset-focus);
 }
 
 .ui-date-picker__control:disabled {
