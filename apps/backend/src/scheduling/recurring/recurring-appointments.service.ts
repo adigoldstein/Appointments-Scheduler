@@ -16,12 +16,14 @@ import { ProviderSettings } from '../../provider-settings/entities/provider-sett
 import { hhmm, toLocalBooking, toScheduleAppointment } from '../availability/availability-data';
 import { israelNow } from '../availability/israel-time';
 import { cancelAppointment } from '../booking/cancel-appointment';
+import { notifyClientOfSeries } from '../notifications/notify';
 import { CreateRecurringAppointmentDto } from '../dto/create-recurring-appointment.dto';
 import { AppointmentEntity } from '../entities/appointment.entity';
 import { MeetingTypeEntity } from '../entities/meeting-type.entity';
 import { RecurringAppointmentEntity } from '../entities/recurring-appointment.entity';
 import { WeeklyWindowEntity } from '../entities/weekly-window.entity';
 import { requireSettings } from '../provider-settings-access';
+import type { NotificationSeriesCopy } from '../notifications/notifications.types';
 import { placeRuleDates, ruleDates, toRuleToPlace } from './recurring-placement';
 import type { RuleToPlace } from './recurring.types';
 
@@ -77,11 +79,17 @@ export class RecurringAppointmentsService {
       );
       const rule = toRuleToPlace(saved);
       const dates = ruleDates(rule, rule.startDate, horizon(settings, rule));
+      const results = await placeRuleDates(manager, settings, rule, meetingType.lengthMinutes, dates, true);
+      // ONE notification for the whole series; the per-date bookings above write none.
+      await notifyClientOfSeries(manager, {
+        clientId: client.id,
+        recurringAppointmentId: saved.id,
+        kind: 'BOOKED',
+        actorId,
+        series: toSeriesCopy({ ...saved, client, meetingType }),
+      });
 
-      return {
-        rule: toRecurringAppointment({ ...saved, client, meetingType }),
-        dates: await placeRuleDates(manager, settings, rule, meetingType.lengthMinutes, dates, true),
-      };
+      return { rule: toRecurringAppointment({ ...saved, client, meetingType }), dates: results };
     });
   }
 
@@ -108,6 +116,14 @@ export class RecurringAppointmentsService {
         await cancelAppointment(manager, appointment, actorId);
       }
 
+      // ONE notification for the whole series, with a copy of it: the rule is deleted just below.
+      await notifyClientOfSeries(manager, {
+        clientId: rule.clientId,
+        recurringAppointmentId: rule.id,
+        kind: 'CANCELLED',
+        actorId,
+        series: toSeriesCopy(rule),
+      });
       await manager.remove(rule);
       return { cancelled: future.length };
     });
@@ -120,7 +136,10 @@ async function requireRule(
   providerId: string,
   ruleId: string,
 ): Promise<RecurringAppointmentEntity> {
-  const rule = await manager.findOne(RecurringAppointmentEntity, { where: { id: ruleId, providerId } });
+  const rule = await manager.findOne(RecurringAppointmentEntity, {
+    where: { id: ruleId, providerId },
+    relations: { client: true, meetingType: true },
+  });
 
   if (!rule) {
     throw new NotFoundException('Recurring appointment not found');
@@ -222,6 +241,17 @@ function toNewRule(providerId: string, dto: CreateRecurringAppointmentDto, creat
     startDate: dto.startDate,
     endDate: dto.endDate ?? null,
     createdBy,
+  };
+}
+
+function toSeriesCopy(
+  row: Pick<RecurringAppointmentEntity, 'client' | 'meetingType' | 'weekday' | 'startTime'>,
+): NotificationSeriesCopy {
+  return {
+    weekday: row.weekday,
+    startTime: hhmm(row.startTime),
+    clientName: `${row.client.firstName} ${row.client.lastName}`,
+    meetingTypeName: row.meetingType.name,
   };
 }
 

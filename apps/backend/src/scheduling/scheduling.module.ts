@@ -12,10 +12,13 @@ import { ClientScheduleService } from './client/client-schedule.service';
 import { AppointmentEntity } from './entities/appointment.entity';
 import { AppointmentEventEntity } from './entities/appointment-event.entity';
 import { ClientMeetingTypeEntity } from './entities/client-meeting-type.entity';
+import { NotificationEntity } from './entities/notification.entity';
 import { ExtraWindowEntity } from './entities/extra-window.entity';
 import { MeetingTypeEntity } from './entities/meeting-type.entity';
 import { RecurringAppointmentEntity } from './entities/recurring-appointment.entity';
 import { WeeklyWindowEntity } from './entities/weekly-window.entity';
+import { NotificationsController } from './notifications/notifications.controller';
+import { NotificationsService } from './notifications/notifications.service';
 import { RecurringAppointmentsController } from './recurring/recurring-appointments.controller';
 import { RecurringAppointmentsService } from './recurring/recurring-appointments.service';
 import { ScheduleSettingsController } from './schedule-settings.controller';
@@ -34,6 +37,7 @@ import { ScheduleSettingsService } from './schedule-settings.service';
       AppointmentEntity,
       AppointmentEventEntity,
       RecurringAppointmentEntity,
+      NotificationEntity,
     ]),
     ProviderSettingsModule,
   ],
@@ -44,8 +48,9 @@ import { ScheduleSettingsService } from './schedule-settings.service';
     AppointmentsController,
     ClientScheduleController,
     ClientMeetingTypesController,
+    NotificationsController,
   ],
-  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService, AppointmentsService, ClientScheduleService, ClientMeetingTypesService],
+  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService, AppointmentsService, ClientScheduleService, ClientMeetingTypesService, NotificationsService],
   exports: [ScheduleSettingsService],
 })
 export class SchedulingModule {}

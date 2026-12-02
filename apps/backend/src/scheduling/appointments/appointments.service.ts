@@ -16,6 +16,7 @@ import { israelNow, toIsraelTime } from '../availability/israel-time';
 import { cancelAppointment } from '../booking/cancel-appointment';
 import { assertFreeStart, saveCheckedBooking } from '../booking/checked-booking';
 import { findSeriesClashes } from '../booking/series-clashes';
+import { notifyClient } from '../notifications/notify';
 import { CreateAppointmentDto } from '../dto/create-appointment.dto';
 import { UpdateAppointmentDto } from '../dto/update-appointment.dto';
 import { AppointmentEntity } from '../entities/appointment.entity';
@@ -54,7 +55,10 @@ export class AppointmentsService {
       const settings = await requireSettings(manager, providerId, true);
       const checked = await this.checkBooking(manager, settings, dto);
 
-      return saveCheckedBooking(manager, providerId, actorId, checked);
+      const saved = await saveCheckedBooking(manager, providerId, actorId, checked);
+      await notifyClient(manager, { clientId: checked.client.id, appointmentId: saved.id, kind: 'BOOKED', actorId });
+
+      return saved;
     });
   }
 
@@ -116,13 +120,24 @@ export class AppointmentsService {
       // Free the old time first, so the exclusion constraint sees only the new row.
       await cancelAppointment(manager, old, actorId);
 
-      return saveCheckedBooking(
+      const saved = await saveCheckedBooking(
         manager,
         providerId,
         actorId,
         checked,
         checked.client.id === old.clientId ? (old.recurringAppointmentId ?? undefined) : undefined,
       );
+
+      // The cancel and the booking above are ONE change for the Client: one `CHANGED` for the new
+      // row. Only when the meeting moves to another Client does each of them hear what happened.
+      if (checked.client.id === old.clientId) {
+        await notifyClient(manager, { clientId: old.clientId, appointmentId: saved.id, kind: 'CHANGED', actorId });
+      } else {
+        await notifyClient(manager, { clientId: old.clientId, appointmentId: old.id, kind: 'CANCELLED', actorId });
+        await notifyClient(manager, { clientId: checked.client.id, appointmentId: saved.id, kind: 'BOOKED', actorId });
+      }
+
+      return saved;
     });
   }
 
@@ -145,6 +160,12 @@ export class AppointmentsService {
       }
 
       await cancelAppointment(manager, appointment, actorId);
+      await notifyClient(manager, {
+        clientId: appointment.clientId,
+        appointmentId: appointment.id,
+        kind: 'CANCELLED',
+        actorId,
+      });
     });
   }
 
