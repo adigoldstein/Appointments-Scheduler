@@ -5,6 +5,7 @@ import { ScheduleApiService } from '@app/shared/schedule';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
 import { ClientAppointmentListComponent } from '../components/client-appointment-list.component';
+import { NotificationsCardComponent } from '../overview/notifications-card.component';
 
 /** How many upcoming meetings the home page shows. */
 const NEXT_COUNT = 3;
@@ -13,7 +14,7 @@ const NEXT_COUNT = 3;
 @Component({
   selector: 'feature-client-overview-page',
   standalone: true,
-  imports: [ClientAppointmentListComponent, UiButtonComponent, UiCardComponent],
+  imports: [ClientAppointmentListComponent, NotificationsCardComponent, UiButtonComponent, UiCardComponent],
   templateUrl: './client-overview.page.html',
   styleUrl: './client-overview.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
