@@ -10,6 +10,26 @@
     <p class="overview__status" role="status">{{ statusMessage() }}</p>
   }
 
+  @if (showNotifications()) {
+    @defer (on viewport) {
+      <feature-provider-notifications-card [refresh]="refresh()" />
+    } @placeholder {
+      <div class="overview__placeholder" aria-hidden="true"></div>
+    }
+  }
+
+  @defer (on viewport) {
+    <feature-provider-upcoming-appointments [refresh]="refresh()" />
+  } @placeholder {
+    <div class="overview__placeholder overview__placeholder--tall" aria-hidden="true"></div>
+  }
+
+  @defer (on viewport) {
+    <feature-provider-recurring-summary [refresh]="refresh()" />
+  } @placeholder {
+    <div class="overview__placeholder" aria-hidden="true"></div>
+  }
+
   <ui-card title="פתוח להזמנות עד">
     @if (openUntilLabel(); as label) {
       <div class="overview__open">
@@ -28,18 +48,6 @@
       <p class="overview__visually-hidden" role="status">טוען…</p>
     }
   </ui-card>
-
-  @defer (on viewport) {
-    <feature-provider-upcoming-appointments [refresh]="refresh()" />
-  } @placeholder {
-    <div class="overview__placeholder overview__placeholder--tall" aria-hidden="true"></div>
-  }
-
-  @defer (on viewport) {
-    <feature-provider-recurring-summary [refresh]="refresh()" />
-  } @placeholder {
-    <div class="overview__placeholder" aria-hidden="true"></div>
-  }
 </section>
 
 <!-- The dialog's code downloads the first time it opens (CLAUDE.md, deferrable views). -->

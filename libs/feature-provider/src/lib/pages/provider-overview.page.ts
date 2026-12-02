@@ -12,9 +12,10 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleStore, israelToday } from '@app/shared/schedule';
 import { OpeningDialogComponent, shortDate, weekdayShortName } from '@app/shared/schedule-components';
-import type { OpeningResponse } from '@app/shared/types';
+import { Role, type OpeningResponse } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
+import { NotificationsCardComponent } from '../overview/notifications-card.component';
 import { RecurringSummaryComponent } from '../overview/recurring-summary.component';
 import { UpcomingAppointmentsComponent } from '../overview/upcoming-appointments.component';
 
@@ -28,6 +29,7 @@ import { UpcomingAppointmentsComponent } from '../overview/upcoming-appointments
   selector: 'feature-provider-overview-page',
   standalone: true,
   imports: [
+    NotificationsCardComponent,
     OpeningDialogComponent,
     RecurringSummaryComponent,
     UiButtonComponent,
@@ -43,6 +45,8 @@ export class ProviderOverviewPageComponent {
   private readonly actingContext = inject(ActingContextStore);
 
   protected readonly actingProviderName = this.actingContext.actingProviderName;
+  /** Only the Provider has an inbox; an Admin acting for a Provider does not see this card. */
+  protected readonly showNotifications = computed(() => this.actingContext.actor()?.role === Role.PROVIDER);
   protected readonly today = signal(israelToday());
 
   protected readonly opening = rxResource({

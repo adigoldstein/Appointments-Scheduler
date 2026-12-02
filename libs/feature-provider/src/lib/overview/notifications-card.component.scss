@@ -1,0 +1,103 @@
+:host {
+  display: block;
+}
+
+.notifications__toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  margin-block-end: var(--space-3);
+}
+
+.notifications__badge {
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  padding: var(--space-half) var(--space-3);
+}
+
+.notifications__list {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notifications__item {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-3);
+}
+
+.notifications__item--unread {
+  background: var(--color-accent-soft);
+  border-inline-start: 3px solid var(--color-accent);
+  font-weight: var(--font-weight-medium);
+}
+
+.notifications__text {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notifications__more {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-4);
+}
+
+.notifications__empty {
+  color: var(--color-appointment-blocked-text);
+  margin: 0;
+}
+
+.notifications__error {
+  color: var(--color-danger);
+  margin: var(--space-3) 0 0;
+}
+
+.notifications__message {
+  align-items: center;
+  border: var(--border-width-thin) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-6);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.notifications__skeleton {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.notifications__bar {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  height: 3rem;
+}
+
+.notifications__visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
