@@ -1,6 +1,6 @@
-<label class="ui-input" [attr.for]="id() ?? fallbackId">
+<div class="ui-input">
   @if (label()) {
-    <span class="ui-input__label">{{ label() }}</span>
+    <label class="ui-input__label" [attr.for]="id() ?? fallbackId">{{ label() }}</label>
   }
 
   <div class="ui-input__field">
@@ -9,7 +9,7 @@
       [class.ui-input__control--invalid]="error()"
       [class.ui-input__control--with-toggle]="isPasswordField()"
       [attr.aria-invalid]="error() ? 'true' : null"
-      [attr.aria-describedby]="error() ? (id() ?? fallbackId) + '-error' : null"
+      [attr.aria-describedby]="error() ? (id() ?? fallbackId) + '-error' : hint() ? (id() ?? fallbackId) + '-hint' : null"
       [attr.autocomplete]="autocomplete()"
       [attr.id]="id() ?? fallbackId"
       [attr.name]="name()"
@@ -70,6 +70,6 @@
       {{ error() }}
     </span>
   } @else if (hint()) {
-    <span class="ui-input__hint">{{ hint() }}</span>
+    <span class="ui-input__hint" [id]="(id() ?? fallbackId) + '-hint'">{{ hint() }}</span>
   }
-</label>
+</div>

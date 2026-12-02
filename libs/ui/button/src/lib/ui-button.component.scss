@@ -20,8 +20,7 @@
 }
 
 .ui-button:focus-visible {
-  box-shadow: 0 0 0 var(--focus-ring-spread) var(--color-focus-ring);
-  outline: var(--outline-width-focus) solid transparent;
+  outline: var(--outline-width-focus-visible) solid var(--color-focus-ring);
   outline-offset: var(--outline-offset-focus);
 }
 

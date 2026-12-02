@@ -4,6 +4,8 @@
       class="ui-header__menu-toggle"
       type="button"
       [attr.aria-label]="menuToggleLabel()"
+      [attr.aria-expanded]="menuExpanded()"
+      [attr.aria-controls]="menuControlsId()"
       (click)="menuToggle.emit()"
     >
       <span class="ui-header__menu-bar"></span>

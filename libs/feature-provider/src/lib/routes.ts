@@ -6,6 +6,7 @@ import { ProviderSettingsPageComponent } from './pages/provider-settings.page';
 export const featureProviderRoutes: Route[] = [
   {
     path: 'settings',
+    title: 'הגדרות | Schedula',
     component: ProviderSettingsPageComponent,
   },
   {
@@ -14,6 +15,7 @@ export const featureProviderRoutes: Route[] = [
     children: [
       {
         path: '',
+        title: 'סקירה כללית | Schedula',
         component: ProviderOverviewPageComponent,
       },
     ],

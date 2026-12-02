@@ -29,6 +29,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'auth',
+    title: 'התחברות | Schedula',
     loadChildren: () =>
       import('@app/feature-auth').then((m) => m.featureAuthRoutes),
   },
@@ -43,16 +44,19 @@ export const appRoutes: Route[] = [
         children: [
           {
             path: 'providers/new',
+            title: 'הוספת ספק | Schedula',
             data: { mode: 'provider' },
             loadChildren: userFormPage,
           },
           {
             path: 'providers/:userId/edit',
+            title: 'עריכת ספק | Schedula',
             data: { mode: 'edit-provider' },
             loadChildren: userFormPage,
           },
           {
             path: 'providers',
+            title: 'ספקים | Schedula',
             data: { mode: 'providers' },
             loadChildren: usersListPage,
           },
@@ -67,27 +71,32 @@ export const appRoutes: Route[] = [
         children: [
           {
             path: 'clients/new',
+            title: 'הוספת לקוח | Schedula',
             data: { mode: 'client' },
             loadChildren: userFormPage,
           },
           {
             path: 'clients/:userId/edit',
+            title: 'עריכת לקוח | Schedula',
             data: { mode: 'edit-client' },
             loadChildren: userFormPage,
           },
-          { path: 'clients', data: { mode: 'clients' }, loadChildren: usersListPage },
+          { path: 'clients', title: 'לקוחות | Schedula', data: { mode: 'clients' }, loadChildren: usersListPage },
           {
             path: 'schedule',
+            title: 'יומן | Schedula',
             canActivate: [onboardingGuard],
             loadChildren: scheduleWeekPage,
           },
           {
             path: 'recurring',
+            title: 'תורים חוזרים | Schedula',
             canActivate: [onboardingGuard],
             loadChildren: scheduleRecurringPage,
           },
           {
             path: 'schedule-settings',
+            title: 'הגדרות תורים | Schedula',
             canActivate: [onboardingGuard],
             loadChildren: scheduleSettingsPage,
           },

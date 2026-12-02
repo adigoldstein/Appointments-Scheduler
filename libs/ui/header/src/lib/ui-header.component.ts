@@ -11,6 +11,8 @@ export class UiHeaderComponent {
   readonly brand = input.required<string>();
   readonly showMenuToggle = input(false, { transform: booleanAttribute });
   readonly menuToggleLabel = input.required<string>();
+  readonly menuExpanded = input(false, { transform: booleanAttribute });
+  readonly menuControlsId = input<string | null>(null);
 
   readonly menuToggle = output<void>();
 }

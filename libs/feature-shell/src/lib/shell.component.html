@@ -1,5 +1,6 @@
 <mat-sidenav-container class="shell">
   <mat-sidenav
+    id="shell-nav"
     class="shell__nav"
     [mode]="isDesktop() ? 'side' : 'over'"
     [opened]="isDesktop() || sidenavOpen()"
@@ -32,6 +33,8 @@
       brand="Schedula"
       [showMenuToggle]="!isDesktop()"
       menuToggleLabel="פתיחת תפריט ניווט"
+      [menuExpanded]="sidenavOpen()"
+      menuControlsId="shell-nav"
       (menuToggle)="toggleNav()"
     >
       <ui-button variant="ghost" size="sm" (click)="onLogout()">התנתקות</ui-button>
