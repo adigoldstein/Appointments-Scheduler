@@ -192,19 +192,19 @@ describe('Provider books a single appointment (step 8)', () => {
     await book(a.provider, bodyFor(a, openDay, '10:00')).expect(400);
   });
 
-  it('is for Providers and Admins only', async () => {
+  it('is for Providers only: a Client and an Admin get 403', async () => {
     await book(a.client, bodyFor(a, openDay, '10:00')).expect(403);
+    await book(admin, bodyFor(a, openDay, '10:00')).expect(403);
   });
 
-  it('lets an Admin book for a selected Provider, logged as the Admin', async () => {
-    await book(admin, bodyFor(a, openDay, '11:00')).expect(400);
-    const res = await book(admin, bodyFor(a, openDay, '11:00'), `?providerId=${a.provider.id}`).expect(201);
+  it('logs a booking under the Provider', async () => {
+    const res = await book(a.provider, bodyFor(a, openDay, '11:00')).expect(201);
     const id = (res.body as ScheduleAppointment).id;
     const row = await dataSource.manager.findOneByOrFail(AppointmentEntity, { id });
     const events = await dataSource.manager.find(AppointmentEventEntity, { where: { appointmentId: id } });
 
-    expect(row).toMatchObject({ providerId: a.provider.id, createdBy: admin.id });
+    expect(row).toMatchObject({ providerId: a.provider.id, createdBy: a.provider.id });
     expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject({ kind: 'BOOKED', actorId: admin.id });
+    expect(events[0]).toMatchObject({ kind: 'BOOKED', actorId: a.provider.id });
   });
 });

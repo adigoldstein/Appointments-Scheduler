@@ -3,16 +3,13 @@ import {
   Component,
   DestroyRef,
   computed,
-  effect,
   inject,
   linkedSignal,
   signal,
-  untracked,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService, ScheduleStore, israelToday } from '@app/shared/schedule';
 import {
   ExtraWindow,
@@ -79,7 +76,6 @@ export class ScheduleWeekPageComponent {
   private readonly store = inject(ScheduleStore);
   private readonly scheduleApi = inject(ScheduleApiService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly actingContext = inject(ActingContextStore);
 
   /**
    * Israel's date, whatever the browser's time zone. Read again on refresh, when a dialog opens
@@ -90,24 +86,19 @@ export class ScheduleWeekPageComponent {
   protected readonly weekEnd = computed(() => addDays(this.weekStart(), 6));
   protected readonly weekLabel = computed(() => weekRangeLabel(this.weekStart(), this.weekEnd()));
   protected readonly isCurrentWeek = computed(() => this.weekStart() === weekStartOf(this.today()));
-  protected readonly actingProviderName = this.actingContext.actingProviderName;
 
-  // The Provider is part of the params (not only the store's scope), so switching Provider
-  // reloads even if the page itself is kept.
   protected readonly week = rxResource({
-    params: () => ({ weekStart: this.weekStart(), providerId: this.actingContext.providerIdForRequest() }),
+    params: () => ({ weekStart: this.weekStart() }),
     stream: ({ params }) => this.store.week(params.weekStart),
   });
 
   protected readonly opening = rxResource({
-    params: () => ({ providerId: this.actingContext.providerIdForRequest() }),
     stream: () => this.store.opening(),
   });
 
   /** The time unit and meeting types: the grid's slots and the new-appointment form need them. */
   protected readonly settings = rxResource({
-    params: () => ({ providerId: this.actingContext.providerIdForRequest() }),
-    stream: ({ params }) => this.scheduleApi.getSettings(params.providerId),
+    stream: () => this.scheduleApi.getSettings(),
   });
   protected readonly scheduleSettings = linkedSignal<ScheduleSettingsResponse | null, ScheduleSettingsResponse | null>({
     source: () => (this.settings.hasValue() ? this.settings.value() : null),
@@ -135,7 +126,7 @@ export class ScheduleWeekPageComponent {
     computation: (next, previous) => next ?? previous?.value ?? null,
   });
 
-  /** 404: no business details yet (an Admin may have skipped onboarding for this Provider). */
+  /** 404: no business details yet. */
   protected readonly notOnboarded = computed(() => {
     const error = this.week.error();
     const cause = error instanceof HttpErrorResponse ? error : (error as { cause?: unknown } | undefined)?.cause;
@@ -143,7 +134,7 @@ export class ScheduleWeekPageComponent {
   });
 
   protected readonly businessDetailsUrl = computed(
-    () => `${this.actingContext.providerBaseUrl() ?? '/provider'}/settings`,
+    () => `/provider/settings`,
   );
 
   protected readonly days = computed(() => (this.week.hasValue() ? this.week.value().value : []));
@@ -202,25 +193,6 @@ export class ScheduleWeekPageComponent {
   protected readonly weekdayShortName = weekdayShortName;
   protected readonly shortDate = shortDate;
   protected readonly timeRange = timeRange;
-
-  constructor() {
-    // Another Provider on screen: nothing open belongs to them.
-    effect(() => {
-      this.actingContext.providerIdForRequest();
-      untracked(() => {
-        this.openingDialogOpen.set(false);
-        this.extraWindowDialogOpen.set(false);
-        this.removeTarget.set(null);
-        this.selectedAppointment.set(null);
-        this.blockedBy.set(null);
-        this.newAppointmentPrefill.set(null);
-        this.editingAppointment.set(null);
-        this.pendingMove.set(null);
-        this.slotHint.set(null);
-        this.statusMessage.set(null);
-      });
-    });
-  }
 
   protected onPreviousWeek(): void {
     this.statusMessage.set(null);
@@ -294,7 +266,7 @@ export class ScheduleWeekPageComponent {
 
     this.removing.set(true);
     this.scheduleApi
-      .deleteExtraWindow(target.id, this.actingContext.providerIdForRequest())
+      .deleteExtraWindow(target.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.removed(`החלון הנוסף ב-${shortDate(target.date)} הוסר.`),

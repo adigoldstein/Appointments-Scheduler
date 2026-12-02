@@ -31,7 +31,7 @@ import type { RuleToPlace } from './recurring.types';
  * Recurring rules (ADR-0009, step 6a): list, preview and create. Creating saves the rule and
  * books every date that is already open; later dates are booked when the period opens
  * (`bookRulesIntoOpenedDates`, called by `AvailabilityService.openPeriod`). Every method takes
- * the already-resolved target Provider (ADR-0004).
+ * the Provider id.
  */
 @Injectable()
 export class RecurringAppointmentsService {

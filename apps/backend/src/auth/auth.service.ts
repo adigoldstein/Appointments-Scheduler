@@ -99,10 +99,7 @@ export class AuthService {
       this.configService.getOrThrow<number>(ENV_KEYS.BCRYPT_SALT_ROUNDS),
     );
 
-    const providerId = await this.resolveProviderIdForCreateUser(
-      createUserDto,
-      actor,
-    );
+    const providerId = this.resolveProviderIdForCreateUser(createUserDto, actor);
 
     // One transaction: a Client never exists without their default meeting types (ADR-0009).
     const user = await this.usersRepository.manager.transaction(async (manager) => {
@@ -208,7 +205,7 @@ export class AuthService {
     return await this.toAuthUser(user);
   }
 
-  /** Same visibility as editing: Admin anyone, Provider themselves or their Clients, Client themselves. */
+  /** Same visibility as editing: Admin themselves or any Provider, Provider themselves or their Clients, Client themselves. */
   async getUser(
     userId: string,
     actor: AuthenticatedUserPayload,
@@ -230,7 +227,7 @@ export class AuthService {
   ): Promise<PaginatedUsersResponse> {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
-    const { role, providerId } = await this.resolveListUsersScope(query, actor);
+    const { role, providerId } = this.resolveListUsersScope(actor);
 
     const usersQuery = this.usersRepository
       .createQueryBuilder('user')
@@ -346,54 +343,14 @@ export class AuthService {
     return await this.toAuthUser(savedUser);
   }
 
-  /** Providers always list their own Clients; only an Admin may choose the role or Provider. */
-  private async resolveListUsersScope(
-    query: ListUsersQueryDto,
-    actor: AuthenticatedUserPayload,
-  ): Promise<{ role: Role; providerId: string | null }> {
-    if (actor.role === Role.PROVIDER) {
-      if (query.role !== undefined || query.providerId !== undefined) {
-        throw new ForbiddenException(
-          'Only an admin can filter users by role or provider',
-        );
-      }
-
-      return { role: Role.CLIENT, providerId: actor.userId };
-    }
-
-    const role = query.role ?? Role.CLIENT;
-
-    if (query.providerId === undefined) {
-      return { role, providerId: null };
-    }
-
-    if (role !== Role.CLIENT) {
-      throw new BadRequestException(
-        'providerId can only be used when listing clients',
-      );
-    }
-
-    await this.findProviderOrThrow(query.providerId);
-
-    return { role, providerId: query.providerId };
-  }
-
-  private async findProviderOrThrow(providerId: string): Promise<User> {
-    const providerUser = await this.usersRepository.findOne({
-      where: { id: providerId },
-    });
-
-    if (!providerUser) {
-      throw new BadRequestException('providerId does not refer to an existing user');
-    }
-
-    if (providerUser.role !== Role.PROVIDER) {
-      throw new BadRequestException(
-        'providerId must refer to a user with role PROVIDER',
-      );
-    }
-
-    return providerUser;
+  /** A Provider lists their own Clients; an Admin lists the Providers. Nobody chooses another scope. */
+  private resolveListUsersScope(actor: AuthenticatedUserPayload): {
+    role: Role;
+    providerId: string | null;
+  } {
+    return actor.role === Role.PROVIDER
+      ? { role: Role.CLIENT, providerId: actor.userId }
+      : { role: Role.PROVIDER, providerId: null };
   }
 
   private assertCanToggleDeactivation(
@@ -422,7 +379,7 @@ export class AuthService {
     }
 
     if (actor.role === Role.ADMIN) {
-      return true;
+      return targetUser.role === Role.PROVIDER;
     }
 
     return (
@@ -436,7 +393,11 @@ export class AuthService {
     actor: AuthenticatedUserPayload,
     targetUser: User,
   ): void {
+    // An Admin sees their own account and the Providers; never a Client.
     if (actor.role === Role.ADMIN) {
+      if (actor.userId !== targetUser.id && targetUser.role !== Role.PROVIDER) {
+        throw new ForbiddenException('You can only edit your own profile or providers');
+      }
       return;
     }
 
@@ -469,57 +430,17 @@ export class AuthService {
   }
 
 
-  private async resolveProviderIdForCreateUser(
+  /** A Provider's new Client always belongs to that Provider; nobody else has a Provider to attach. */
+  private resolveProviderIdForCreateUser(
     dto: CreateUserDto,
     actor: AuthenticatedUserPayload,
-  ): Promise<string | null> {
-
-    // if creating an admin or provider, we don't need to pass a providerId
-    if (dto.role === Role.ADMIN || dto.role === Role.PROVIDER) {
-      if (dto.providerId !== undefined && dto.providerId !== null) {
-        throw new BadRequestException(
-          'providerId must not be set for admin or provider accounts',
-        );
-      }
-      return null;
-    }
-
-    if (dto.role !== Role.CLIENT) {
-      return null;
-    }
-
-    // if creating a client as a provider, we need to pass a providerId, otherwise it will be set from the provider's account
-    if (actor.role === Role.PROVIDER) {
-      if (dto.providerId !== undefined && dto.providerId !== null) {
-        throw new BadRequestException(
-          'Do not send providerId when creating a client as a provider; it is set from your account',
-        );
-      }
-      return actor.userId;
-    }
-
-    // if creating a client as an admin, we must pass a providerId, otherwise it will be set from the admin's account
-    if (actor.role === Role.ADMIN) {
-      if (
-        dto.providerId === undefined ||
-        dto.providerId === null ||
-        dto.providerId.trim() === ''
-      ) {
-        throw new BadRequestException(
-          'providerId is required when an admin creates a client',
-        );
-      }
-
-      await this.findProviderOrThrow(dto.providerId);
-
-      return dto.providerId;
-    }
-
-    return null;
+  ): string | null {
+    return dto.role === Role.CLIENT && actor.role === Role.PROVIDER ? actor.userId : null;
   }
 
   private assertCanCreateRole(actorRole: Role, targetRole: Role): void {
-    if (actorRole === Role.ADMIN) {
+    // An Admin manages Providers only; a Provider manages their own Clients only.
+    if (actorRole === Role.ADMIN && targetRole === Role.PROVIDER) {
       return;
     }
 

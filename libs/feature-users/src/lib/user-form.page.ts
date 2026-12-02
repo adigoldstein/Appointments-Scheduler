@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AbstractControl,
@@ -20,7 +20,6 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { LocalitiesApiService } from '@app/shared/api';
 import {
   AuthUser,
@@ -45,10 +44,10 @@ import {
   toCreateUserFailure,
 } from './create-user-error';
 import type { CreateUserFailure } from './create-user-error.types';
-import type { NewUserRole, UserFormLoadState, UserFormMode } from './user-form.types';
+import type { UserFormLoadState, UserFormMode } from './user-form.types';
 import type { UsersListNavigationState } from './users-list.types';
 
-const MODES: readonly UserFormMode[] = ['client', 'admin', 'edit-client', 'edit-provider'];
+const MODES: readonly UserFormMode[] = ['client', 'provider', 'edit-client', 'edit-provider'];
 
 /** Optional; same rule as the backend: `05XXXXXXXX`, spaces and dashes allowed between digits. */
 function israeliMobileValidator(control: AbstractControl<string>): ValidationErrors | null {
@@ -65,15 +64,14 @@ function httpStatus(error: unknown): number | null {
 }
 
 /**
- * Adds or edits a Provider or a Client (ADR-0004/0005, docs/plans/edit-user.md).
+ * Adds or edits a Provider (Admin) or a Client (the Provider's own), docs/plans/edit-user.md.
  *
- * Create: `/provider/clients/new`, `/admin/provider/clients/new` (both `client` mode) and
- * `/admin/users/new` (`admin` mode). A new Client always belongs to the Provider the screen works
- * on: the Provider themselves, or the one selected in the context bar.
+ * Create: `/provider/clients/new` (`client` mode; the new Client always belongs to the logged-in
+ * Provider, the backend sets it) and `/admin/providers/new` (`provider` mode).
  *
- * Edit: `/provider/clients/:userId/edit`, `/admin/provider/clients/:userId/edit` (`edit-client`)
- * and `/admin/providers/:userId/edit` (`edit-provider`). No password and no role here; saving
- * sends only the changed fields and returns to the list.
+ * Edit: `/provider/clients/:userId/edit` (`edit-client`) and `/admin/providers/:userId/edit`
+ * (`edit-provider`). No password and no role here; saving sends only the changed fields and
+ * returns to the list.
  */
 @Component({
   selector: 'feature-user-form-page',
@@ -98,9 +96,7 @@ export class UserFormPageComponent {
   private readonly router = inject(Router);
   private readonly usersApi = inject(UsersApiService);
   private readonly localitiesApi = inject(LocalitiesApiService);
-  private readonly actingContext = inject(ActingContextStore);
 
-  protected readonly Role = Role;
   protected readonly mode: UserFormMode = MODES.includes(this.route.snapshot.data['mode'])
     ? this.route.snapshot.data['mode']
     : 'client';
@@ -117,13 +113,8 @@ export class UserFormPageComponent {
   protected readonly backLabel =
     this.mode === 'edit-provider' ? 'חזרה לנותני שירות' : 'חזרה ללקוחות';
 
-  protected readonly roleControl = new FormControl<NewUserRole>(
-    this.mode === 'admin' ? Role.PROVIDER : Role.CLIENT,
-    { nonNullable: true },
-  );
-  private readonly role = toSignal(this.roleControl.valueChanges, {
-    initialValue: this.roleControl.value,
-  });
+  /** The role a create form adds: an Admin adds Providers, a Provider adds Clients. */
+  private readonly newUserRole = this.mode === 'provider' ? Role.PROVIDER : Role.CLIENT;
 
   readonly form = new FormGroup({
     firstName: new FormControl('', {
@@ -193,26 +184,10 @@ export class UserFormPageComponent {
     return this.belongsHere(user) ? 'ready' : 'not-found';
   });
 
-  /** The selected Provider's name when an Admin works on one; null for a Provider's own screen. */
-  private readonly selectedProviderName = computed(() =>
-    this.actingContext.actor()?.role === Role.ADMIN
-      ? (this.actingContext.selectedProvider()?.name ?? null)
-      : null,
-  );
-
-  /** An Admin adding a Client must first pick that Client's Provider in the context bar. */
-  protected readonly missingProvider = computed(
-    () =>
-      !this.isEdit &&
-      this.role() === Role.CLIENT &&
-      this.actingContext.actor()?.role === Role.ADMIN &&
-      !this.actingContext.providerIdForRequest(),
-  );
-
   protected readonly title = computed(() => {
     switch (this.mode) {
-      case 'admin':
-        return 'הוספת משתמש';
+      case 'provider':
+        return 'הוספת נותן שירות';
       case 'edit-client':
         return 'עריכת לקוח';
       case 'edit-provider':
@@ -227,18 +202,8 @@ export class UserFormPageComponent {
       return null;
     }
 
-    if (this.role() === Role.PROVIDER) {
-      return 'נותן השירות יוכל להתחבר מיד ולהשלים את הגדרות העסק שלו.';
-    }
-
-    const providerName = this.selectedProviderName();
-
-    if (providerName) {
-      return `הלקוח יצורף ללקוחות של ${providerName}.`;
-    }
-
-    return this.actingContext.actor()?.role === Role.ADMIN
-      ? 'הלקוח יצורף לנותן השירות שתבחרו בסרגל העליון.'
+    return this.newUserRole === Role.PROVIDER
+      ? 'נותן השירות יוכל להתחבר מיד ולהשלים את הגדרות העסק שלו.'
       : 'הלקוח יצורף ללקוחות שלכם.';
   });
 
@@ -282,7 +247,7 @@ export class UserFormPageComponent {
     this.successMessage.set(null);
     this.failure.set(null);
 
-    if (this.form.invalid || this.missingProvider() || this.submitting()) {
+    if (this.form.invalid || this.submitting()) {
       return;
     }
 
@@ -333,15 +298,12 @@ export class UserFormPageComponent {
 
   private createUser(): void {
     const { firstName, lastName, email, password, phone, city } = this.form.getRawValue();
-    const role = this.roleControl.value;
-    const providerId = role === Role.CLIENT ? this.actingContext.providerIdForRequest() : null;
     const payload: CreateUserRequest = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.trim(),
       password,
-      role,
-      ...(providerId ? { providerId } : {}),
+      role: this.newUserRole,
       ...(phone.trim() ? { phone: phone.trim() } : {}),
       ...(city ? { cityId: Number(city.id) } : {}),
     };
@@ -423,15 +385,9 @@ export class UserFormPageComponent {
     return changes;
   }
 
-  /** The URL is for this list's kind of user only: a Client of the Provider on screen, or a Provider. */
+  /** The URL is for this list's kind of user only: a Client (the backend allows only the Provider's own), or a Provider. */
   private belongsHere(user: AuthUser): boolean {
-    if (this.mode === 'edit-provider') {
-      return user.role === Role.PROVIDER;
-    }
-
-    const providerId =
-      this.actingContext.providerIdForRequest() ?? this.actingContext.actor()?.id ?? null;
-    return user.role === Role.CLIENT && user.providerId === providerId;
+    return user.role === (this.mode === 'edit-provider' ? Role.PROVIDER : Role.CLIENT);
   }
 
   private fillForm(user: AuthUser): void {
@@ -453,7 +409,7 @@ export class UserFormPageComponent {
     void this.router.navigateByUrl(this.listUrl, { state });
   }
 
-  /** Ready for the next user; the chosen role stays. */
+  /** Ready for the next user. */
   private resetForm(): void {
     this.form.reset();
     this.submitted.set(false);

@@ -9,7 +9,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService, hasStarted } from '@app/shared/schedule';
 import type { ScheduleAppointment } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
@@ -33,7 +32,6 @@ import { shortDate, timeRange, weekdayName } from '@app/shared/schedule-componen
 })
 export class AppointmentDialogComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly appointment = input.required<ScheduleAppointment>();
@@ -76,7 +74,7 @@ export class AppointmentDialogComponent {
     this.submitting.set(true);
     this.error.set(null);
     this.scheduleApi
-      .cancelAppointment(appointment.id, this.actingContext.providerIdForRequest())
+      .cancelAppointment(appointment.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

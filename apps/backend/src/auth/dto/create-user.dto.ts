@@ -6,7 +6,6 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUUID,
   Matches,
   MaxLength,
   MinLength,
@@ -48,11 +47,6 @@ export class CreateUserDto implements CreateUserRequest {
 
   @IsEnum(Role)
   role: Role;
-
-  /** Required when an admin creates a CLIENT; ignored when a provider creates a CLIENT (server uses the logged-in provider). */
-  @IsOptional()
-  @IsUUID('4', { message: 'providerId must be a valid UUID' })
-  providerId?: string;
 
   @IsOptional()
   @IsString()

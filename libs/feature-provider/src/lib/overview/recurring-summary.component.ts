@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
@@ -20,13 +19,12 @@ import { UiCardComponent } from '@app/ui/card';
 })
 export class RecurringSummaryComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
 
   readonly refresh = input(0);
 
   protected readonly rules = rxResource({
-    params: () => ({ providerId: this.actingContext.providerIdForRequest(), refresh: this.refresh() }),
-    stream: ({ params }) => this.scheduleApi.listRecurring(params.providerId),
+    params: () => ({ refresh: this.refresh() }),
+    stream: () => this.scheduleApi.listRecurring(),
   });
 
   protected readonly countLabel = computed(() => {
@@ -40,6 +38,6 @@ export class RecurringSummaryComponent {
   });
 
   protected readonly recurringUrl = computed(
-    () => `${this.actingContext.providerBaseUrl() ?? '/provider'}/recurring`,
+    () => `/provider/recurring`,
   );
 }

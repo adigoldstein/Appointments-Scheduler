@@ -43,11 +43,11 @@ npx nx graph               # visualize the project dependency graph
 - `libs/feature-shell` — the app layout (`ShellComponent`, context bar, `ShellNavigationService`); app-specific, not a generic component.
 - `apps/backend` — NestJS 11 REST API. Webpack build via `nx:run-commands` (not the Nx webpack executor directly).
 - `apps/backend-e2e` — e2e scaffold, currently empty.
-- `libs/feature-*` (`feature-auth`, `feature-admin`, `feature-provider`, `feature-client`, `feature-users`) — vertical-slice Angular route/page libraries consumed by `apps/frontend`.
+- `libs/feature-*` (`feature-auth`, `feature-provider`, `feature-client`, `feature-users`, `feature-schedule`, `feature-shell`) — vertical-slice Angular route/page libraries consumed by `apps/frontend`.
 - `libs/ui/*` (`button`, `card`, `input`, `modal`, `date-picker`) — standalone, presentational Angular components with Storybook stories. Each component's template/styles live in separate `.html`/`.scss` files alongside the `.component.ts` (not inline).
 - `libs/design-system` — global SCSS: `settings/` (tokens: breakpoints, sizes, opacity, motion, layers), `tools/` (mixins), `base/` (reset). Imported into `apps/frontend/src/styles.scss`.
 - `libs/shared/types`, `libs/shared/utils`, `libs/shared/api` — cross-cutting code shared between frontend and backend contexts (e.g. `Role`/`UserRole` enum, `israel-locality` types, API base URL token).
-- App-wide frontend state is NgRx Signal Store (ADR-0007): `SessionStore` (`@app/shared/auth`) and `ActingContextStore` (`@app/shared/acting-context`, ADR-0005). Stateless HTTP services (`@app/shared/users` etc.) stay plain `@Injectable`s.
+- App-wide frontend state is NgRx Signal Store (ADR-0007): `SessionStore` (`@app/shared/auth`), and the schedule cache `ScheduleStore` (`@app/shared/schedule`). Stateless HTTP services (`@app/shared/users` etc.) stay plain `@Injectable`s.
 - All libs are imported via TS path aliases in `tsconfig.base.json` under the `@app/...` prefix (e.g. `@app/feature-auth`, `@app/ui/button`, `@app/shared/types`) — always check `tsconfig.base.json` when adding a new lib so its path alias is registered.
 
 ### Backend: auth & RBAC (the most involved subsystem)

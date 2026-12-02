@@ -3,7 +3,7 @@ import { UserFormPageComponent } from './user-form.page';
 import { UsersListPageComponent } from './users-list.page';
 
 /**
- * Mounted by the app with route data `{ mode }` (see UserFormMode): `client` / `admin` to add,
+ * Mounted by the app with route data `{ mode }` (see UserFormMode): `client` / `provider` to add,
  * `edit-client` / `edit-provider` under a `:userId/edit` path to edit.
  */
 export const featureUserFormRoutes: Route[] = [

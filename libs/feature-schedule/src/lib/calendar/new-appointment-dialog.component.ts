@@ -12,7 +12,6 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { map } from 'rxjs';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { shortDate, weekdayName } from '@app/shared/schedule-components';
 import type {
@@ -55,7 +54,6 @@ function toClientOption(user: UserListItem): UiAutocompleteOption {
 export class NewAppointmentDialogComponent implements OnInit {
   private readonly scheduleApi = inject(ScheduleApiService);
   private readonly usersApi = inject(UsersApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly prefill = input.required<NewAppointmentPrefill>();
@@ -88,13 +86,11 @@ export class NewAppointmentDialogComponent implements OnInit {
     (search) =>
       this.usersApi
         .list({
-          providerId: this.actingContext.providerIdForRequest() ?? undefined,
           status: 'active',
           search,
           limit: CLIENT_OPTION_LIMIT,
         })
         .pipe(map((response) => response.items.map(toClientOption))),
-    { dependsOn: () => this.actingContext.providerIdForRequest() },
   );
 
   protected readonly submitted = signal(false);
@@ -185,10 +181,9 @@ export class NewAppointmentDialogComponent implements OnInit {
     this.request = { clientId: request.clientId, meetingTypeId: request.meetingTypeId, date: request.date, start: request.start };
     this.saving.set(true);
     const editing = this.editing();
-    const providerId = this.actingContext.providerIdForRequest();
     (editing
-      ? this.scheduleApi.updateAppointment(editing.id, request, providerId)
-      : this.scheduleApi.createAppointment(request, providerId)
+      ? this.scheduleApi.updateAppointment(editing.id, request)
+      : this.scheduleApi.createAppointment(request)
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

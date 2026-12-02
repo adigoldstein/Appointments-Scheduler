@@ -261,21 +261,21 @@ describe('Provider edits an appointment (step 9)', () => {
     expect(res.body).toMatchObject({ date: openDay, start: '10:00', client: { id: other.id } });
   });
 
-  it('is for Providers and Admins only', async () => {
+  it('is for Providers only: a Client and an Admin get 403', async () => {
     const old = await insertAppointment(a, openDay, 600, 660);
     await patch(a.client, old.id, { start: '11:00' }).expect(403);
+    await patch(admin, old.id, { start: '11:00' }).expect(403);
   });
 
-  it('lets an Admin edit for a selected Provider, logged as the Admin', async () => {
+  it('logs an edit under the Provider', async () => {
     const old = await insertAppointment(a, openDay, 600, 660);
 
-    await patch(admin, old.id, { start: '11:00' }).expect(400);
-    const res = await patch(admin, old.id, { start: '11:00' }, `?providerId=${a.provider.id}`).expect(200);
+    const res = await patch(a.provider, old.id, { start: '11:00' }).expect(200);
     const id = (res.body as ScheduleAppointment).id;
     const row = await dataSource.manager.findOneByOrFail(AppointmentEntity, { id });
 
-    expect(row).toMatchObject({ providerId: a.provider.id, createdBy: admin.id, status: 'BOOKED' });
-    expect(await eventsOf(id)).toEqual([expect.objectContaining({ kind: 'BOOKED', actorId: admin.id })]);
-    expect(await eventsOf(old.id)).toEqual([expect.objectContaining({ kind: 'CANCELLED', actorId: admin.id })]);
+    expect(row).toMatchObject({ providerId: a.provider.id, createdBy: a.provider.id, status: 'BOOKED' });
+    expect(await eventsOf(id)).toEqual([expect.objectContaining({ kind: 'BOOKED', actorId: a.provider.id })]);
+    expect(await eventsOf(old.id)).toEqual([expect.objectContaining({ kind: 'CANCELLED', actorId: a.provider.id })]);
   });
 });

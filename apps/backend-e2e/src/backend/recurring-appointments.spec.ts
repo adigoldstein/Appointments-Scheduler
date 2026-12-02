@@ -175,14 +175,13 @@ describe('Recurring appointments (step 6a)', () => {
       expect(await countRules()).toBe(1);
     });
 
-    it('lets an Admin act for a Provider, and requires providerId', async () => {
-      const result = (await post(RULES, admin, body(a), `?providerId=${a.provider.id}`).expect(201))
-        .body as CreateRecurringAppointmentResponse;
-      expect(result.rule.client.id).toBe(a.client.id);
-      expect((await appointmentsOf(a)).every((row) => row.createdBy === admin.id)).toBe(true);
+    it('logs the booked dates under the Provider, and an Admin gets 403', async () => {
+      await post(RULES, admin, body(a)).expect(403);
+      expect(await countRules()).toBe(0);
 
-      await post(RULES, admin, body(a)).expect(400);
-      await get(RULES, admin, `?providerId=${a.provider.id}`).expect(200);
+      const result = (await post(RULES, a.provider, body(a)).expect(201)).body as CreateRecurringAppointmentResponse;
+      expect(result.rule.client.id).toBe(a.client.id);
+      expect((await appointmentsOf(a)).every((row) => row.createdBy === a.provider.id)).toBe(true);
     });
   });
 
@@ -231,7 +230,8 @@ describe('Recurring appointments (step 6a)', () => {
       expect(own[0]).toMatchObject({ weekday, startTime: TIME, startDate, endDate: null });
 
       expect((await get(RULES, b.provider).expect(200)).body).toEqual([]);
-      await get(RULES, b.provider, `?providerId=${a.provider.id}`).expect(403);
+      // A providerId in the query changes nothing: the Provider is always the logged-in one.
+      expect((await get(RULES, b.provider, `?providerId=${a.provider.id}`).expect(200)).body).toEqual([]);
     });
   });
 
@@ -288,10 +288,12 @@ describe('Recurring appointments (step 6a)', () => {
       await expectRejected(body(a, { weekday: SATURDAY }), /no weekly hours/);
     });
 
-    it('needs a logged-in Provider or Admin', async () => {
+    it('needs a logged-in Provider (a Client and an Admin get 403)', async () => {
       await request(app.getHttpServer()).post(RULES).send(body(a)).expect(401);
       await post(RULES, a.client, body(a)).expect(403);
       await get(RULES, a.client).expect(403);
+      await post(RULES, admin, body(a)).expect(403);
+      await get(RULES, admin).expect(403);
     });
   });
 

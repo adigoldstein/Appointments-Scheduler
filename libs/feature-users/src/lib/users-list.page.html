@@ -3,9 +3,6 @@
     <div>
       <h1 class="users-list__title">
         {{ texts.title }}
-        @if (providerName) {
-          <span class="users-list__title-owner">של {{ providerName }}</span>
-        }
       </h1>
       @if (view() === 'list' || view() === 'no-results') {
         <p class="users-list__count" aria-live="polite">{{ countLabel() }}</p>

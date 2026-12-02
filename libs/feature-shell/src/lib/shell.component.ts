@@ -4,16 +4,14 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { AuthApiService } from '@app/shared/auth';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiHeaderComponent } from '@app/ui/header';
-import { ContextBarComponent } from './context-bar/context-bar.component';
 import { ShellNavigationService } from './shell-navigation.service';
 
 const DESKTOP_BREAKPOINT = '(min-width: 900px)';
 
-/** App layout: side nav, header, context bar and the routed page. Layout state only; logic lives in services. */
+/** App layout: side nav, header and the routed page. Layout state only; logic lives in services. */
 @Component({
   selector: 'app-shell',
   standalone: true,
@@ -22,7 +20,6 @@ const DESKTOP_BREAKPOINT = '(min-width: 900px)';
     RouterLinkActive,
     RouterOutlet,
     MatSidenavModule,
-    ContextBarComponent,
     UiButtonComponent,
     UiHeaderComponent,
   ],
@@ -37,9 +34,6 @@ export class ShellComponent {
   private readonly router = inject(Router);
 
   protected readonly navigation = inject(ShellNavigationService);
-
-  /** Re-creates the routed page when the target it depends on changes (ADR-0005). */
-  protected readonly pageKey = inject(ActingContextStore).pageKey;
 
   protected readonly sidenavOpen = signal(false);
 

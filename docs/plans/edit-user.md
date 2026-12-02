@@ -1,7 +1,7 @@
 # Plan: edit a user (from the Clients and Providers lists)
 
 Status: **done 2026-10-12** (steps 1-3).
-Follows the user lists (docs/plans/client-list.md), ADR-0004/0005 (acting on behalf), ADR-0006 (Hebrew-only), ADR-0008 (types and contracts).
+Follows the user lists (docs/plans/client-list.md), ADR-0006 (Hebrew-only), ADR-0008 (types and contracts).
 
 ## Goal
 
@@ -38,7 +38,7 @@ From a row in the Clients list or the Providers list, open that user's details i
 /admin/providers/<id>/edit             Admin edits a Provider
 ```
 
-The user id is in the URL here on purpose: it identifies the record being edited (a resource), not the acting target, which stays state (ADR-0005).
+The user id is in the URL here on purpose: it identifies the record being edited (a resource).
 
 Edit mode of the form:
 

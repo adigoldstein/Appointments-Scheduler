@@ -1,7 +1,6 @@
 import { IsraelLocality } from './israel-locality';
-import { Role } from './user-role';
 
-/** Row shape for the user-listing endpoint (a Provider's Clients, or Admin's Provider/Client lists). */
+/** Row shape for the user-listing endpoint (a Provider's Clients for a Provider, the Providers for an Admin). */
 export interface UserListItem {
   id: string;
   email: string;
@@ -29,10 +28,6 @@ export interface PaginatedUsersResponse {
 export interface ListUsersQuery {
   page?: number;
   limit?: number;
-  /** Admin only; the backend defaults to CLIENT. */
-  role?: Role.PROVIDER | Role.CLIENT;
-  /** Admin only; restricts a CLIENT listing to one Provider. */
-  providerId?: string;
   /** Omitted = all users. */
   status?: UserStatusFilter;
   /** Case-insensitive match on first name, last name, full name, or email. */

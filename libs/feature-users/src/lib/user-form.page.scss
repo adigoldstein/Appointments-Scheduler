@@ -26,36 +26,6 @@
   }
 }
 
-.user-form-role {
-  border: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  margin: 0;
-  padding: 0;
-}
-
-.user-form-role__legend {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  margin-bottom: var(--space-2);
-  padding: 0;
-  width: 100%;
-}
-
-.user-form-role__option {
-  align-items: center;
-  cursor: pointer;
-  display: inline-flex;
-  font-size: var(--font-size-md);
-  gap: var(--space-2);
-}
-
-.user-form-role__option input {
-  accent-color: var(--color-accent);
-}
-
-.user-form__notice,
 .user-form__alert,
 .user-form__success,
 .user-form__reactivate {
@@ -63,11 +33,6 @@
   font-size: var(--font-size-sm);
   margin: 0;
   padding: var(--space-3);
-}
-
-.user-form__notice {
-  background: var(--color-pastel-yellow-bg);
-  color: var(--color-pastel-yellow-text);
 }
 
 .user-form__alert {

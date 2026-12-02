@@ -8,7 +8,7 @@ export interface BookAppointmentInput {
   /** Start, in minutes since that date's Israel midnight. */
   startMinutes: number;
   lengthMinutes: number;
-  /** The real actor (ADR-0004): the Client, the Provider, an Admin, or the rule's creator. */
+  /** The real actor: the Client, the Provider, or the rule's creator. */
   createdBy: string;
   /** Set when a recurring rule books it. */
   recurringAppointmentId?: string;

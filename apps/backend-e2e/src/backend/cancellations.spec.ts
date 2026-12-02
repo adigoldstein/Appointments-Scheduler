@@ -183,21 +183,22 @@ describe('Cancellations and the shrink block (step 6b)', () => {
       expect(foreign.body.message).toBe('Appointment not found');
       expect((await reload(own.id)).status).toBe('BOOKED');
       expect(await eventsOf(own.id)).toHaveLength(0);
-      // An Admin may not reach it through another Provider's id either.
-      await cancel(own.id, admin, `?providerId=${b.provider.id}`).expect(404);
+      // An Admin has no schedule access at all.
+      await cancel(own.id, admin).expect(403);
     });
 
-    it('lets an Admin cancel for a Provider, logged under the Admin', async () => {
+    it('logs the cancellation under the Provider, and an Admin gets 403', async () => {
       const appointment = await insertAppointment(a, workDay, 600, 660);
 
-      await cancel(appointment.id, admin).expect(400);
-      await cancel(appointment.id, admin, `?providerId=${a.provider.id}`).expect(204);
+      await cancel(appointment.id, admin).expect(403);
+      expect((await reload(appointment.id)).status).toBe('BOOKED');
+      await cancel(appointment.id, a.provider).expect(204);
 
       expect((await reload(appointment.id)).status).toBe('CANCELLED');
-      expect((await eventsOf(appointment.id))[0]).toMatchObject({ kind: 'CANCELLED', actorId: admin.id });
+      expect((await eventsOf(appointment.id))[0]).toMatchObject({ kind: 'CANCELLED', actorId: a.provider.id });
     });
 
-    it('needs a valid id and a Provider or Admin', async () => {
+    it('needs a valid id and a Provider', async () => {
       await cancel('not-a-uuid', a.provider).expect(400);
       await cancel(a.client.id, a.client).expect(403);
     });
@@ -272,16 +273,17 @@ describe('Cancellations and the shrink block (step 6b)', () => {
       ).toBe(0);
     });
 
-    it('lets an Admin remove it for a Provider, logged under the Admin', async () => {
+    it('logs the removal under the Provider, and an Admin gets 403', async () => {
       const { rule } = await createRule(a);
       const future = await dataSource.manager.find(AppointmentEntity, { where: { recurringAppointmentId: rule.id } });
 
-      await send('delete', `${RULES}/${rule.id}`, admin).expect(400);
-      const result = (await send('delete', `${RULES}/${rule.id}`, admin, `?providerId=${a.provider.id}`).expect(200))
+      await send('delete', `${RULES}/${rule.id}`, admin).expect(403);
+      expect(await rulesIn()).toBe(1);
+      const result = (await send('delete', `${RULES}/${rule.id}`, a.provider).expect(200))
         .body as RemoveRecurringResponse;
 
       expect(result.cancelled).toBe(future.length);
-      expect((await eventsOf(future[0].id)).find((event) => event.kind === 'CANCELLED')?.actorId).toBe(admin.id);
+      expect((await eventsOf(future[0].id)).find((event) => event.kind === 'CANCELLED')?.actorId).toBe(a.provider.id);
       expect(await rulesIn()).toBe(0);
     });
   });
@@ -378,7 +380,7 @@ describe('Cancellations and the shrink block (step 6b)', () => {
       await put(a.provider, { windows }).expect(200);
     });
 
-    it('is not blocked by another Provider\'s bookings, and an Admin gets the same refusal', async () => {
+    it('is not blocked by another Provider\'s bookings', async () => {
       await insertAppointment(b, workDay, 600, 660);
       await put(a.provider, weekWith([{ start: '12:00', end: '13:00' }])).expect(200);
       expect(await weeklyOf(b)).toHaveLength(WEEKLY_WINDOWS.length);
@@ -387,7 +389,7 @@ describe('Cancellations and the shrink block (step 6b)', () => {
       const blocked = await insertAppointment(a, addDays(workDay, 7), 750, 780);
 
       await expectBlocked(
-        await put(admin, weekWith([{ start: '09:00', end: '12:00' }]), `?providerId=${a.provider.id}`),
+        await put(a.provider, weekWith([{ start: '09:00', end: '12:00' }])),
         [blocked.id, own.id],
       );
     });
@@ -445,7 +447,7 @@ describe('Cancellations and the shrink block (step 6b)', () => {
       await remove(row.id, a.provider).expect(204);
     });
 
-    it('is isolated per Provider, and an Admin gets the same refusal', async () => {
+    it('is isolated per Provider', async () => {
       const window = await extraWindow(a, friday);
       const booking = await insertAppointment(a, friday, 600, 660);
       await insertAppointment(b, friday, 600, 660);
@@ -453,7 +455,7 @@ describe('Cancellations and the shrink block (step 6b)', () => {
       await remove(window.id, b.provider).expect(404);
       expect(await extraExists(window.id)).toBe(true);
 
-      const response = await remove(window.id, admin, `?providerId=${a.provider.id}`).expect(409);
+      const response = await remove(window.id, a.provider).expect(409);
       expect((response.body as ShrinkBlockedResponse).appointments.map((item) => item.id)).toEqual([booking.id]);
 
       // Another Provider's booking on that date does not block an empty extra window.

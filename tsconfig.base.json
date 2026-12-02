@@ -16,16 +16,12 @@
     "skipDefaultLibCheck": true,
     "paths": {
       "@app/design-system": ["libs/design-system/src/index.ts"],
-      "@app/feature-admin": ["libs/feature-admin/src/index.ts"],
       "@app/feature-auth": ["libs/feature-auth/src/index.ts"],
       "@app/feature-client": ["libs/feature-client/src/index.ts"],
       "@app/feature-provider": ["libs/feature-provider/src/index.ts"],
       "@app/feature-schedule": ["libs/feature-schedule/src/index.ts"],
       "@app/feature-shell": ["libs/feature-shell/src/index.ts"],
       "@app/feature-users": ["libs/feature-users/src/index.ts"],
-      "@app/shared/acting-context": [
-        "libs/shared/acting-context/src/index.ts"
-      ],
       "@app/shared/api": ["libs/shared/api/src/index.ts"],
       "@app/shared/auth": ["libs/shared/auth/src/index.ts"],
       "@app/shared/navigation": ["libs/shared/navigation/src/index.ts"],

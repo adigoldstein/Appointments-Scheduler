@@ -12,7 +12,6 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { map } from 'rxjs';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import {
   CreateRecurringAppointmentRequest,
@@ -55,7 +54,6 @@ function toClientOption(user: UserListItem): UiAutocompleteOption {
 export class RecurringRuleDialogComponent implements OnInit {
   private readonly scheduleApi = inject(ScheduleApiService);
   private readonly usersApi = inject(UsersApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly meetingTypes = input.required<readonly MeetingType[]>();
@@ -94,13 +92,11 @@ export class RecurringRuleDialogComponent implements OnInit {
     (search) =>
       this.usersApi
         .list({
-          providerId: this.actingContext.providerIdForRequest() ?? undefined,
           status: 'active',
           search,
           limit: CLIENT_OPTION_LIMIT,
         })
         .pipe(map((response) => response.items.map(toClientOption))),
-    { dependsOn: () => this.actingContext.providerIdForRequest() },
   );
 
   protected readonly submitted = signal(false);
@@ -185,7 +181,7 @@ export class RecurringRuleDialogComponent implements OnInit {
 
     this.loadingPreview.set(true);
     this.scheduleApi
-      .previewRecurring(request, this.actingContext.providerIdForRequest())
+      .previewRecurring(request)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (preview) => {
@@ -215,7 +211,7 @@ export class RecurringRuleDialogComponent implements OnInit {
     this.saving.set(true);
     this.error.set(null);
     this.scheduleApi
-      .createRecurring(this.request, this.actingContext.providerIdForRequest())
+      .createRecurring(this.request)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {

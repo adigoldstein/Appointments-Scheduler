@@ -1,7 +1,7 @@
 # Plan: user lists (Clients for a Provider, Providers for the Admin)
 
 Status: **steps 1-6 and 8 done (2026-10-08); step 7 parked** (see below).
-Closes Epic 3's frontend (see ROADMAP.md). Follows ADR-0004/0005 (acting on behalf), ADR-0006 (Hebrew-only), ADR-0007 (libs, stores).
+Closes Epic 3's frontend (see ROADMAP.md). Follows ADR-0006 (Hebrew-only), ADR-0007 (libs, stores).
 
 ## Goal
 

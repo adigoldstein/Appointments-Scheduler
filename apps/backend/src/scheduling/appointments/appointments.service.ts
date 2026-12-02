@@ -26,8 +26,7 @@ import type { CheckedBooking } from './appointments.types';
 
 /**
  * Booking, editing and cancelling one appointment as the Provider (ADR-0009, steps 6b, 8 and 9):
- * no cancellation window (that is the Client's own cancel, Epic 6). Takes the already-resolved
- * target Provider (ADR-0004).
+ * no cancellation window (that is the Client's own cancel, Epic 6). Always the logged-in Provider.
  */
 @Injectable()
 export class AppointmentsService {

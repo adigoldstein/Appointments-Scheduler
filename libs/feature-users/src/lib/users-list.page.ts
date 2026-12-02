@@ -12,8 +12,7 @@ import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-int
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged, map, of, tap } from 'rxjs';
-import { ActingContextStore } from '@app/shared/acting-context';
-import { PaginatedUsersResponse, Role, UserListItem } from '@app/shared/types';
+import { PaginatedUsersResponse, UserListItem } from '@app/shared/types';
 import { UsersApiService } from '@app/shared/users';
 import { SEARCH_DEBOUNCE_MS } from '@app/shared/utils';
 import { UiBadgeComponent } from '@app/ui/badge';
@@ -80,9 +79,9 @@ function formatPhone(phone: string | null): string | null {
 /**
  * A list of users with search, status filter, paging and deactivate / reactivate per row
  * (docs/plans/client-list.md). One page, two modes from the route data:
- * - `clients`: the Clients of the Provider on screen (the Provider, or the one selected in the
- *   context bar); mounted at /provider/clients and /admin/provider/clients.
+ * - `clients`: the logged-in Provider's own Clients, at /provider/clients.
  * - `providers`: the Admin's list of Providers, at /admin/providers.
+ * The backend picks the scope from the logged-in user, so the page sends no role or Provider.
  * Deactivating asks for confirmation; reactivating doesn't.
  *
  * Each (search, status, page) response is cached until users change in this tab, so going back
@@ -106,7 +105,6 @@ function formatPhone(phone: string | null): string | null {
 })
 export class UsersListPageComponent {
   private readonly usersApi = inject(UsersApiService);
-  private readonly actingContext = inject(ActingContextStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -118,15 +116,6 @@ export class UsersListPageComponent {
   protected readonly statusOptions = STATUS_FILTER_OPTIONS;
   protected readonly skeletonRows = SKELETON_ROWS;
   protected readonly formatPhone = formatPhone;
-
-  /** Read once: the shell re-creates this page when the selected Provider changes (ADR-0005). */
-  private readonly providerId = this.actingContext.providerIdForRequest();
-
-  /** Set when an Admin works on a selected Provider, so the title says whose Clients these are. */
-  protected readonly providerName =
-    this.mode === 'clients' && this.actingContext.actor()?.role === Role.ADMIN
-      ? (this.actingContext.selectedProvider()?.name ?? null)
-      : null;
 
   protected readonly searchControl = new FormControl('', { nonNullable: true });
   private readonly searchText = toSignal(
@@ -162,9 +151,6 @@ export class UsersListPageComponent {
           limit: PAGE_SIZE,
           search: params.search || undefined,
           status: params.status === 'all' ? undefined : params.status,
-          ...(this.mode === 'providers'
-            ? { role: Role.PROVIDER }
-            : { providerId: this.providerId ?? undefined }),
         })
         .pipe(tap((response) => this.cache.set(key, response)));
     },
@@ -209,9 +195,7 @@ export class UsersListPageComponent {
 
   protected onAdd(): void {
     this.router.navigateByUrl(
-      this.mode === 'providers'
-        ? '/admin/users/new'
-        : `${this.actingContext.providerBaseUrl() ?? '/provider'}/clients/new`,
+      this.mode === 'providers' ? '/admin/providers/new' : '/provider/clients/new',
     );
   }
 

@@ -1,21 +1,16 @@
 <section class="overview">
   <header class="overview__header">
     <h1 class="overview__title">סקירה כללית</h1>
-    @if (actingProviderName()) {
-      <p class="overview__subtitle">עבור {{ actingProviderName() }}.</p>
-    }
   </header>
 
   @if (statusMessage()) {
     <p class="overview__status" role="status">{{ statusMessage() }}</p>
   }
 
-  @if (showNotifications()) {
-    @defer (on viewport) {
-      <feature-provider-notifications-card [refresh]="refresh()" />
-    } @placeholder {
-      <div class="overview__placeholder" aria-hidden="true"></div>
-    }
+  @defer (on viewport) {
+    <feature-provider-notifications-card [refresh]="refresh()" />
+  } @placeholder {
+    <div class="overview__placeholder" aria-hidden="true"></div>
   }
 
   @defer (on viewport) {

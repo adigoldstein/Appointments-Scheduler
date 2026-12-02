@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } fr
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { ActingContextStore } from '@app/shared/acting-context';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { MeetingType, ScheduleSettingsResponse } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
@@ -31,11 +30,9 @@ import { WeeklyHoursSectionComponent } from './weekly-hours-section.component';
 })
 export class ScheduleSettingsPageComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
-  private readonly actingContext = inject(ActingContextStore);
 
   protected readonly settings = rxResource({
-    params: () => ({ providerId: this.actingContext.providerIdForRequest() }),
-    stream: ({ params }) => this.scheduleApi.getSettings(params.providerId),
+    stream: () => this.scheduleApi.getSettings(),
   });
 
   /** The loaded settings, kept up to date by what the sections save. */
@@ -51,10 +48,9 @@ export class ScheduleSettingsPageComponent {
   });
 
   protected readonly businessDetailsUrl = computed(
-    () => `${this.actingContext.providerBaseUrl() ?? '/provider'}/settings`,
+    () => `/provider/settings`,
   );
 
-  protected readonly actingProviderName = this.actingContext.actingProviderName;
 
   protected onSettingsSaved(settings: ScheduleSettingsResponse): void {
     this.current.set(settings);

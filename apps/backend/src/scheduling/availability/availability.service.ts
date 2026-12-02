@@ -56,7 +56,7 @@ import { assertBookingsStillFit } from './shrink-guard';
  * Availability (ADR-0009, step 4b): one-off extra windows, opening a period, free times and the
  * Provider's days. The calculation itself is pure (free-times.ts); this service loads the data,
  * supplies "today" / "now" in Israel time, and locks the Provider's settings row for every write.
- * Every method takes the already-resolved target Provider (ADR-0004).
+ * Every method takes the Provider id.
  */
 @Injectable()
 export class AvailabilityService {
