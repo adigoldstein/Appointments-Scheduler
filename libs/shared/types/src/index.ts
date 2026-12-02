@@ -2,6 +2,7 @@ export * from './lib/auth-session';
 export * from './lib/calendar-dates';
 export * from './lib/create-user';
 export * from './lib/israel-locality';
+export * from './lib/notifications';
 export * from './lib/password-rules';
 export * from './lib/provider-settings';
 export * from './lib/provider-settings-rules';

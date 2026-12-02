@@ -25,6 +25,7 @@ import { isOpenForBooking } from '../availability/free-times';
 import { earliestClientBooking, israelNow, toIsraelTime } from '../availability/israel-time';
 import { cancelAppointment } from '../booking/cancel-appointment';
 import { assertFreeStart, saveCheckedBooking } from '../booking/checked-booking';
+import { notifyProvider } from '../notifications/notify';
 import { ClientCreateAppointmentDto } from '../dto/client-create-appointment.dto';
 import { ClientFreeTimesQueryDto } from '../dto/client-free-times-query.dto';
 import { AppointmentEntity } from '../entities/appointment.entity';
@@ -189,13 +190,16 @@ export class ClientScheduleService {
 
       await assertFreeStart(manager, settings, meetingType, dto.date, startMinutes);
 
-      return saveCheckedBooking(manager, providerId, clientId, {
+      const saved = await saveCheckedBooking(manager, providerId, clientId, {
         client,
         meetingType,
         date: dto.date,
         startMinutes,
         range: { start: startMinutes, end: startMinutes + meetingType.lengthMinutes },
       });
+      await notifyProvider(manager, { providerId, appointmentId: saved.id, kind: 'BOOKED', actorId: clientId });
+
+      return saved;
     });
   }
 
@@ -239,6 +243,7 @@ export class ClientScheduleService {
       }
 
       await cancelAppointment(manager, appointment, clientId);
+      await notifyProvider(manager, { providerId, appointmentId: appointment.id, kind: 'CANCELLED', actorId: clientId });
     });
   }
 
