@@ -74,6 +74,11 @@
   width: 100%;
 }
 
+// Room under the content, so the floating assistant button never covers the last actions.
+.shell__main--assistant {
+  padding-block-end: var(--space-16);
+}
+
 @media (min-width: 900px) {
   .shell__main {
     padding: var(--space-8);

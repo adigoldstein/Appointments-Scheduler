@@ -175,7 +175,8 @@ describe('Provider edits an appointment (step 9)', () => {
           startDate: addDays(today, 1),
         })
         .expect(201);
-      const old = await insertAppointment(a, openDay, 600, 660);
+      // 11:00, not 10:00: the series above also takes 10:00 on this weekday, so a 10:00 row here would collide.
+      const old = await insertAppointment(a, openDay, 660, 720);
       const before = (await rows(a.provider.id, 'BOOKED')).map((row) => row.id);
       const res = await patch(a.provider, old.id, { date: farDay, start: '10:00' }).expect(409);
       const clash = res.body as BookingClashesResponse;

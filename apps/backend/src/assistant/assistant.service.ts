@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { AssistantReply, AssistantTurn, Role } from '@app/shared/types';
 import { israelNow } from '../scheduling/availability/israel-time';
-import { clientSystemPrompt } from './assistant-prompt';
+import { clientSystemPrompt, systemUpdatesBlock } from './assistant-prompt';
 import {
   AssistantTool,
   ModelMessage,
@@ -17,6 +17,7 @@ import {
   ToolContext,
   ToolInputError,
 } from './assistant.types';
+import { ConfirmedOutcomeStore } from './confirmed-outcome.store';
 import { LabelMapper } from './label-mapper';
 import { ModelClient } from './model-client';
 import { ClientAssistantTools } from './tools/client-tools';
@@ -38,6 +39,7 @@ export class AssistantService {
   constructor(
     private readonly model: ModelClient,
     private readonly clientTools: ClientAssistantTools,
+    private readonly outcomes: ConfirmedOutcomeStore,
   ) {}
 
   async reply(userId: string, role: Role, turns: AssistantTurn[]): Promise<AssistantReply> {
@@ -49,7 +51,7 @@ export class AssistantService {
     const history = prepareHistory(turns);
     const tools = this.clientTools.tools();
     const context: ToolContext = { userId, role, labels: new LabelMapper(), proposals: [] };
-    const system = clientSystemPrompt(israelNow().today);
+    const system = clientSystemPrompt(israelNow().today) + systemUpdatesBlock(this.outcomes.recent(userId));
     const messages: ModelMessage[] = history.map((turn) => ({ role: turn.role, content: turn.text }));
     let toolCalls = 0;
     let inputTokens = 0;

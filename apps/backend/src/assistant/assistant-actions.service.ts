@@ -1,8 +1,9 @@
 import { GoneException, HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { AssistantActionErrorBody, AssistantConfirmResult, AssistantDiscardResult } from '@app/shared/types';
 import { ClientScheduleService } from '../scheduling/client/client-schedule.service';
+import { ConfirmedOutcomeResult, ConfirmedOutcomeStore } from './confirmed-outcome.store';
 import { PendingActionStore } from './pending-action.store';
-import { PendingActionLookup } from './pending-action.types';
+import { PendingAction, PendingActionLookup } from './pending-action.types';
 
 /**
  * Executes or drops a pending action after the user's click (decision 3). The write goes through
@@ -14,6 +15,7 @@ export class AssistantActionsService {
   constructor(
     private readonly store: PendingActionStore,
     private readonly schedule: ClientScheduleService,
+    private readonly outcomes: ConfirmedOutcomeStore,
   ) {}
 
   async confirm(userId: string, actionId: string): Promise<AssistantConfirmResult> {
@@ -31,10 +33,12 @@ export class AssistantActionsService {
       }
 
       this.store.markUsed(action);
+      this.record(userId, action, result.status);
       return result;
     } catch (error) {
       // The real rules refused (or something failed): the action was not used, the user may retry or discard.
       this.store.release(action);
+      this.record(userId, action, 'failed');
 
       if (error instanceof HttpException) {
         throw new HttpException(refusalBody(error), error.getStatus());
@@ -45,8 +49,14 @@ export class AssistantActionsService {
   }
 
   discard(userId: string, actionId: string): AssistantDiscardResult {
-    this.readyOrThrow(this.store.discard(actionId, userId));
+    this.record(userId, this.readyOrThrow(this.store.discard(actionId, userId)), 'discarded');
     return { status: 'discarded' };
+  }
+
+  /** Tells the next model call what the click really did (the server knows; the browser is not asked). */
+  private record(userId: string, action: PendingAction, result: ConfirmedOutcomeResult): void {
+    const { kind, date, start, meetingType } = action.preview;
+    this.outcomes.record(userId, { result, kind, date, start, meetingType });
   }
 
   /** Unknown and someone else's are the same 404; expired, used or discarded are 410. */

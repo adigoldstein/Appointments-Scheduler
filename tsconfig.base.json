@@ -25,6 +25,9 @@
       "@app/shared/api": ["libs/shared/api/src/index.ts"],
       "@app/shared/auth": ["libs/shared/auth/src/index.ts"],
       "@app/shared/navigation": ["libs/shared/navigation/src/index.ts"],
+      "@app/shared/assistant-components": [
+        "libs/shared/assistant-components/src/index.ts"
+      ],
       "@app/shared/schedule": ["libs/shared/schedule/src/index.ts"],
       "@app/shared/schedule-components": [
         "libs/shared/schedule-components/src/index.ts"
@@ -36,7 +39,9 @@
       "@app/ui/badge": ["libs/ui/badge/src/index.ts"],
       "@app/ui/button": ["libs/ui/button/src/index.ts"],
       "@app/ui/card": ["libs/ui/card/src/index.ts"],
+      "@app/ui/chat-panel": ["libs/ui/chat-panel/src/index.ts"],
       "@app/ui/date-picker": ["libs/ui/date-picker/src/index.ts"],
+      "@app/ui/floating-button": ["libs/ui/floating-button/src/index.ts"],
       "@app/ui/header": ["libs/ui/header/src/index.ts"],
       "@app/ui/icons": ["libs/ui/icons/src/index.ts"],
       "@app/ui/input": ["libs/ui/input/src/index.ts"],

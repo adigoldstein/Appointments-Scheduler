@@ -9,7 +9,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScheduleApiService, israelToday } from '@app/shared/schedule';
 import { shortDate, weekdayName } from '@app/shared/schedule-components';
@@ -45,6 +45,11 @@ export class ClientBookingPageComponent {
   protected readonly weekdayName = weekdayName;
   protected readonly shortDate = shortDate;
   protected readonly maxDays = SCHEDULE_RANGE_MAX_DAYS;
+
+  constructor() {
+    // A change made elsewhere (the assistant booked a time): the free times are out of date.
+    this.api.scheduleChanged$.pipe(takeUntilDestroyed()).subscribe(() => this.freeTimes.reload());
+  }
 
   protected readonly types = rxResource({ stream: () => this.api.getOwnMeetingTypes() });
   private readonly chosenTypeId = signal<string | null>(null);

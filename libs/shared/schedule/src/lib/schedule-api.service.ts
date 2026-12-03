@@ -46,6 +46,14 @@ export class ScheduleApiService {
    */
   readonly scheduleChanged$ = this.scheduleChanged.asObservable();
 
+  /**
+   * For changes made outside this service (the assistant confirms a booking or a cancel on its own
+   * endpoint): drops the cached schedule data and lets open pages reload, like any other change.
+   */
+  notifyChange(): void {
+    this.scheduleChanged.next();
+  }
+
   getSettings(): Observable<ScheduleSettingsResponse> {
     return this.http.get<ScheduleSettingsResponse>(this.url('settings'));
   }

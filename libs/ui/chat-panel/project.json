@@ -1,0 +1,12 @@
+{
+  "name": "ui-chat-panel",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ui/chat-panel/src",
+  "tags": ["scope:frontend", "type:ui"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}
