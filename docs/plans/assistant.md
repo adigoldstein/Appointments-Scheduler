@@ -94,6 +94,7 @@ Still open: the provider side (phase B) keeps the proposal: writes allowed with 
 - **B1:** provider read tools and tests.
 - **B2:** provider write tools with confirmation, tests.
 - **B3:** provider panel, browser walk-through, evaluation run.
+- **Last, after B:** return to **A4** (moving a meeting) and make the decision above. Until then, the client's overlapping move is refused by the server; the prompt does not yet explain that.
 
 Each step: lint, builds, unit tests, API tests, then commit and PR after approval.
 
