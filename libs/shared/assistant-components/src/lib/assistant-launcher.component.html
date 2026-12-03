@@ -1,0 +1,23 @@
+<ui-floating-button
+  #launcher
+  [label]="text.launcherLabel"
+  icon="edit"
+  haspopup="dialog"
+  [expanded]="opened()"
+  (pressed)="opened.set(true)"
+/>
+
+@defer (when opened()) {
+  @if (opened()) {
+    <ui-chat-panel
+      [messages]="messages()"
+      [texts]="text"
+      [sending]="store.sending()"
+      [inputDisabled]="store.limitReached()"
+      (send)="store.send($event)"
+      (confirm)="store.confirm($event)"
+      (discard)="store.discard($event)"
+      (closed)="onClosed()"
+    />
+  }
+}

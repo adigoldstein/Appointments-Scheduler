@@ -1,0 +1,12 @@
+<button
+  #button
+  class="ui-floating-button"
+  type="button"
+  [attr.aria-haspopup]="haspopup()"
+  [attr.aria-expanded]="expanded()"
+  [disabled]="disabled()"
+  (click)="pressed.emit()"
+>
+  <ui-icon [name]="icon()" size="1.25rem" />
+  <span>{{ label() }}</span>
+</button>

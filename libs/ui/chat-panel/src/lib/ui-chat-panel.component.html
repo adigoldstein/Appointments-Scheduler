@@ -1,0 +1,105 @@
+<div class="ui-chat-backdrop" (click)="onBackdropClick($event)">
+  <!-- Auto-capture: focus moves into the dialog on open and returns to the opener on close. -->
+  <section
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    class="ui-chat"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="texts().title"
+    tabindex="-1"
+    (keydown.escape)="closed.emit()"
+  >
+    <header class="ui-chat__header">
+      <h2 class="ui-chat__title">{{ texts().title }}</h2>
+      <button class="ui-chat__close" type="button" [attr.aria-label]="texts().close" (click)="closed.emit()">
+        ×
+      </button>
+    </header>
+
+    <div #log class="ui-chat__log" role="log" aria-live="polite" [attr.aria-label]="texts().logLabel">
+      @if (messages().length === 0) {
+        <div class="ui-chat__intro">
+          <p class="ui-chat__intro-title">{{ texts().introTitle }}</p>
+          <p class="ui-chat__intro-text">{{ texts().introText }}</p>
+          <ul class="ui-chat__intro-list">
+            @for (item of texts().introItems; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @for (message of messages(); track message.id) {
+        <div class="ui-chat__turn" [class.ui-chat__turn--user]="message.role === 'user'">
+          <p
+            class="ui-chat__bubble"
+            [class.ui-chat__bubble--user]="message.role === 'user'"
+            [class.ui-chat__bubble--status]="message.tone === 'status'"
+            [class.ui-chat__bubble--error]="message.tone === 'error'"
+          >
+            <span class="ui-chat__sr">{{ message.role === 'user' ? texts().userSays : texts().assistantSays }}</span>
+            {{ message.text }}
+          </p>
+
+          @for (card of message.cards; track card.id) {
+            <div class="ui-chat__card">
+              <p class="ui-chat__card-details">{{ card.details }}</p>
+
+              @if (card.note) {
+                <p class="ui-chat__card-note">{{ card.note }}</p>
+              }
+
+              @switch (card.state) {
+                @case ('done') {
+                  <p class="ui-chat__card-state">{{ texts().cardDone }}</p>
+                }
+                @case ('discarded') {
+                  <p class="ui-chat__card-state">{{ texts().cardDiscarded }}</p>
+                }
+                @case ('closed') {}
+                @default {
+                  <div class="ui-chat__card-buttons">
+                    <ui-button size="sm" [disabled]="card.state === 'busy'" (click)="confirm.emit(card.id)">
+                      {{ texts().confirm }}
+                    </ui-button>
+                    <ui-button
+                      variant="ghost"
+                      size="sm"
+                      [disabled]="card.state === 'busy'"
+                      (click)="discard.emit(card.id)"
+                    >
+                      {{ texts().discard }}
+                    </ui-button>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (sending()) {
+        <p class="ui-chat__thinking">{{ texts().thinking }}</p>
+      }
+    </div>
+
+    <form class="ui-chat__form" (submit)="onSubmit($event)">
+      <input
+        cdkFocusInitial
+        class="ui-chat__input"
+        type="text"
+        autocomplete="off"
+        [attr.aria-label]="texts().inputLabel"
+        [attr.maxlength]="maxLength()"
+        [placeholder]="texts().inputPlaceholder"
+        [disabled]="inputDisabled()"
+        [value]="draft()"
+        (input)="onInput($event)"
+      />
+      <ui-button type="submit" [disabled]="sending() || inputDisabled() || draft().trim() === ''">
+        {{ texts().send }}
+      </ui-button>
+    </form>
+  </section>
+</div>

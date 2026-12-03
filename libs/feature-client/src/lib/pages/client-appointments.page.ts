@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ScheduleApiService } from '@app/shared/schedule';
 import { shortDate, weekdayName } from '@app/shared/schedule-components';
 import type { ClientAppointmentsScope, ScheduleAppointment } from '@app/shared/types';
@@ -61,6 +61,9 @@ export class ClientAppointmentsPageComponent {
   protected readonly errorMessage = signal<string | null>(null);
 
   constructor() {
+    // A change made elsewhere (the assistant confirms a booking or a cancel): load the list again.
+    this.api.scheduleChanged$.pipe(takeUntilDestroyed()).subscribe(() => this.appointments.reload());
+
     // Set by the booking page after a successful booking (router state, read once on arrival).
     const message: unknown = history.state?.message;
     if (typeof message === 'string' && message.trim() !== '') {

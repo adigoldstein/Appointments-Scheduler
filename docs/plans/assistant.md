@@ -90,6 +90,7 @@ Still open: the provider side (phase B) keeps the proposal: writes allowed with 
 - **A1:** backend module, tool framework, read tools for the client, fake-model tests.
 - **A2:** pending actions and the two client write tools, with confirmation endpoints and tests.
 - **A3:** floating button and chat panel for the client, browser walk-through on `appointments_test`.
+- **A4 (next, open decision): moving a meeting.** Found in the A3 browser walk-through. Asking the assistant to move a meeting earlier by less than its length (for example 15:30 to 15:00 for a 60-minute meeting) is refused, because the old meeting still exists when the new one is checked: free times and the database both reject the overlap. Today's prompt rule only asks for a new booking plus a cancel, which does not work for overlapping moves. Options: (a) `propose_booking` gets an optional `replaces` label; when set, the check ignores the old meeting and confirm cancels and books in one transaction; (b) a separate `propose_change` tool with the same atomic confirm. Option (a) is less code. Decide before implementing; check the Client's cancellation window for the old meeting either way.
 - **B1:** provider read tools and tests.
 - **B2:** provider write tools with confirmation, tests.
 - **B3:** provider panel, browser walk-through, evaluation run.

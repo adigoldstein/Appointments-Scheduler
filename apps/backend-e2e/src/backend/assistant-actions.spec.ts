@@ -5,6 +5,7 @@ import { Role, addDays } from '@app/shared/types';
 import { User } from '../../../backend/src/auth/entities/user.entity';
 import { ASSISTANT_DAILY_LIMIT } from '../../../backend/src/assistant/assistant-limit.service';
 import { ModelClient } from '../../../backend/src/assistant/model-client';
+import { TOOL_FIRST_RULE, clientSystemPrompt } from '../../../backend/src/assistant/assistant-prompt';
 import { PENDING_ACTION_TTL } from '../../../backend/src/assistant/pending-action.store';
 import { fromIsraelTime, israelNow } from '../../../backend/src/scheduling/availability/israel-time';
 import { AppointmentEntity } from '../../../backend/src/scheduling/entities/appointment.entity';
@@ -365,6 +366,93 @@ describeActions('Assistant pending actions (step A2)', undefined, (ctx) => {
       expect((await h.confirm(actionId, ctx.a.client).expect(410)).body).toMatchObject({ reason: 'discarded' });
       await h.discard(actionId, ctx.a.client).expect(410);
       expect(await h.count(ctx.a.provider)).toBe(0);
+    });
+  });
+
+  describe('confirmed outcomes reach the next model call', () => {
+    const NEXT = 'יכול לבטל אותו?';
+    const second = (user: User) =>
+      h.auth(
+        request(ctx.app.getHttpServer())
+          .post(MESSAGES)
+          .send({
+            messages: [
+              { role: 'user', text: 'בקשה' },
+              { role: 'assistant', text: SCRIPTED_REPLY },
+              { role: 'user', text: NEXT },
+            ],
+          }),
+        user,
+      );
+    /** The model lists the appointments, then answers from the list result only. */
+    const scriptListThenAnswer = () => {
+      ctx.fake.script = (_request, call) =>
+        call === 1
+          ? toolUse('list_my_appointments', { scope: 'upcoming' })
+          : text(`יש לך ${(h.toolContent(0).appointments as unknown[]).length} תורים`);
+    };
+
+    it('after a confirmed booking the next call carries the outcome block, and the model lists the appointment before it answers', async () => {
+      h.scriptBookingProposal();
+      const { actionId } = (await h.chat(ctx.a.client)).body.pendingActions[0];
+      await h.confirm(actionId, ctx.a.client).expect(201);
+      ctx.fake.requests = [];
+      scriptListThenAnswer();
+
+      const res = await second(ctx.a.client).expect(200);
+
+      const block = `[עדכון מערכת: התור ${ctx.a.meetingType.name} בתאריך ${ctx.day} בשעה 10:00 נקבע בהצלחה`;
+      expect(ctx.fake.requests[0].system).toContain(block);
+      expect(ctx.fake.requests[0].system).toContain('עדכוני מערכת (עובדות');
+      // The tool ran before the reply, and the reply comes from its result (one appointment), not from memory.
+      expect(ctx.fake.requests).toHaveLength(2);
+      expect(ctx.fake.toolResults()).toHaveLength(1);
+      expect(h.toolContent(0).appointments).toHaveLength(1);
+      expect(res.body.reply).toBe('יש לך 1 תורים');
+      expect(res.body.reply).not.toContain('לא נקבע');
+      expect(res.body.reply).not.toContain('אין');
+    });
+
+    it('after a confirmed cancel the next call says it was cancelled, and the outcome is not shown to another user', async () => {
+      await h.insertAt(ctx.a.client, fromIsraelTime(ctx.day, 10 * 60));
+      h.scriptCancelProposal();
+      const { actionId } = (await h.chat(ctx.a.client)).body.pendingActions[0];
+      await h.confirm(actionId, ctx.a.client).expect(200);
+      ctx.fake.requests = [];
+      scriptListThenAnswer();
+
+      await second(ctx.a.client).expect(200);
+      expect(ctx.fake.requests[0].system).toContain(`התור ${ctx.a.meetingType.name} בתאריך ${ctx.day} בשעה 10:00 בוטל בהצלחה`);
+      expect(h.toolContent(0).appointments).toHaveLength(0);
+
+      ctx.fake.requests = [];
+      await second(ctx.otherClient).expect(200);
+      expect(ctx.fake.requests[0].system).not.toContain('[עדכון מערכת:');
+    });
+
+    it('reports a discarded proposal as a discard, and nothing when no click happened', async () => {
+      h.scriptBookingProposal();
+      const { actionId } = (await h.chat(ctx.a.client)).body.pendingActions[0];
+      expect(ctx.fake.requests[0].system).not.toContain('[עדכון מערכת:');
+      await h.discard(actionId, ctx.a.client).expect(200);
+      ctx.fake.requests = [];
+      ctx.fake.script = () => text('בסדר');
+
+      await second(ctx.a.client).expect(200);
+
+      expect(ctx.fake.requests[0].system).toContain('הלקוח דחה את ההצעה לקביעת התור');
+      expect(ctx.fake.requests[0].system).toContain('לא בוצע שינוי');
+    });
+
+    it('puts the tool-first rule in the system prompt', async () => {
+      ctx.fake.script = () => text('שלום');
+
+      await h.chat(ctx.a.client).expect(200);
+
+      expect(TOOL_FIRST_RULE).toContain('חובה לקרוא קודם לכלי המתאים');
+      expect(ctx.fake.requests[0].system).toContain('חובה לקרוא קודם לכלי המתאים באותה תשובה');
+      expect(ctx.fake.requests[0].system).toContain('list_my_appointments לתורים קיימים');
+      expect(clientSystemPrompt('2026-12-02')).toContain(TOOL_FIRST_RULE);
     });
   });
 

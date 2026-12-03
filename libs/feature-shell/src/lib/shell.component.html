@@ -40,8 +40,11 @@
       <ui-button variant="ghost" size="sm" (click)="onLogout()">התנתקות</ui-button>
     </ui-header>
 
-    <main class="shell__main">
+    <main class="shell__main" [class.shell__main--assistant]="isClient()">
       <router-outlet />
     </main>
+    @if (isClient()) {
+      <assistant-launcher />
+    }
   </mat-sidenav-content>
 </mat-sidenav-container>

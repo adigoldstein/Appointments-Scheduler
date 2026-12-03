@@ -1,0 +1,12 @@
+{
+  "name": "shared-assistant-components",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/assistant-components/src",
+  "tags": ["scope:frontend", "type:shared-ui"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}
