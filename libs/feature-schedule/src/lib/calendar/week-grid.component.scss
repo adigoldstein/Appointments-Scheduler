@@ -181,6 +181,23 @@
 .grid__appointment--dragging {
   opacity: 0.4;
 }
+
+// A booking that belongs to a recurring series: its own tint and a repeat icon, so it reads apart from a one-off.
+.grid__appointment--series {
+  background: var(--color-appointment-series);
+  box-shadow: none;
+  color: var(--color-appointment-series-text);
+}
+
+.grid__appointment--series .grid__appointment-meta {
+  color: inherit;
+}
+
+.grid__appointment-series {
+  display: inline-block;
+  margin-inline-end: var(--space-half);
+  vertical-align: -0.125em;
+}
 
 // What a drag would create, or where the moved block would land; above the blocks.
 .grid__drag {

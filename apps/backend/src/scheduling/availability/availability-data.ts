@@ -71,6 +71,7 @@ export function toScheduleAppointment({ appointment, date, range }: LocalBooking
     end: toTimeOfDay(range.end),
     client: { id: appointment.clientId, name: `${appointment.client.firstName} ${appointment.client.lastName}` },
     meetingType: { id: appointment.meetingTypeId, name: appointment.meetingType.name },
+    recurringRuleId: appointment.recurringAppointmentId,
   };
 }
 

@@ -42,11 +42,17 @@
             <button
               type="button"
               class="agenda__appointment"
-              [attr.aria-label]="'פרטי התור של ' + appointment.client.name + ', ' + isolatedTimeRange(appointment.start, appointment.end)"
+              [class.agenda__appointment--series]="!!appointment.recurringRuleId"
+              [attr.aria-label]="'פרטי התור של ' + appointment.client.name + (appointment.recurringRuleId ? ', תור סדרה' : '') + ', ' + isolatedTimeRange(appointment.start, appointment.end)"
               (click)="selectAppointment.emit(appointment)"
             >
               <span class="agenda__time" dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
-              <span class="agenda__name">{{ appointment.client.name }}</span>
+              <span class="agenda__name">
+                @if (appointment.recurringRuleId) {
+                  <ui-icon class="agenda__series" name="repeat" size="0.9em" />
+                }
+                {{ appointment.client.name }}
+              </span>
               <span class="agenda__type">{{ appointment.meetingType.name }}</span>
             </button>
           </li>

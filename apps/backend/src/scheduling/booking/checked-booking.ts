@@ -75,6 +75,7 @@ export async function saveCheckedBooking(
       end: toTimeOfDay(range.end),
       client: { id: client.id, name: `${client.firstName} ${client.lastName}` },
       meetingType: { id: meetingType.id, name: meetingType.name },
+      recurringRuleId: recurringAppointmentId ?? null,
     };
   } catch (error) {
     // A race the check could not see: Postgres' exclusion constraint is the backstop.

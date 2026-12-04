@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { shortDate, timeRange, weekdayShortName } from '@app/shared/schedule-components';
 import type { ScheduleAppointment } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
+import { UiIconComponent } from '@app/ui/icons';
 
 /** The Client's own meetings as rows: date, time and meeting type. Presentational; asks to cancel via an event. */
 @Component({
   selector: 'feature-client-appointment-list',
   standalone: true,
-  imports: [UiButtonComponent],
+  imports: [UiButtonComponent, UiIconComponent],
   templateUrl: './client-appointment-list.component.html',
   styleUrl: './client-appointment-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
