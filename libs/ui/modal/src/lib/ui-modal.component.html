@@ -1,8 +1,8 @@
 @if (open()) {
   <div
     class="ui-modal-backdrop"
-    animate.enter="ui-modal-backdrop--enter"
-    [class.ui-modal-backdrop--leave]="leaving()"
+    animate.enter="motion-backdrop-in"
+    [class.motion-backdrop-out]="leaving()"
     (click)="handleBackdropClick($event)"
   >
     <!-- Auto-capture: focus moves into the dialog on open (so Escape and screen readers work)
@@ -11,8 +11,8 @@
       cdkTrapFocus
       [cdkTrapFocusAutoCapture]="true"
       class="ui-modal"
-      animate.enter="ui-modal--enter"
-      [class.ui-modal--leave]="leaving()"
+      animate.enter="motion-dialog-in"
+      [class.motion-dialog-out]="leaving()"
       role="dialog"
       aria-modal="true"
       [attr.aria-label]="title()"

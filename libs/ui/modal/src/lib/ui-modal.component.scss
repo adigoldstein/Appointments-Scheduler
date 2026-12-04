@@ -8,42 +8,6 @@
   z-index: var(--z-index-modal);
 }
 
-@keyframes ui-modal-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes ui-modal-backdrop-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes ui-modal-in {
-  from { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes ui-modal-out {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
-}
-
-.ui-modal-backdrop--enter {
-  animation: ui-modal-backdrop-in var(--duration-enter) var(--easing-enter);
-}
-
-.ui-modal-backdrop--leave {
-  animation: ui-modal-backdrop-out var(--duration-exit) var(--easing-exit) forwards;
-}
-
-.ui-modal--enter {
-  animation: ui-modal-in var(--duration-enter) var(--easing-enter);
-}
-
-.ui-modal--leave {
-  animation: ui-modal-out var(--duration-exit) var(--easing-exit) forwards;
-}
-
 .ui-modal {
   background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border);
