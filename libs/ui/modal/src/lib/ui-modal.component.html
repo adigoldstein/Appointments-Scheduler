@@ -1,20 +1,27 @@
 @if (open()) {
-  <div class="ui-modal-backdrop" (click)="handleBackdropClick($event)">
+  <div
+    class="ui-modal-backdrop"
+    animate.enter="ui-modal-backdrop--enter"
+    [class.ui-modal-backdrop--leave]="leaving()"
+    (click)="handleBackdropClick($event)"
+  >
     <!-- Auto-capture: focus moves into the dialog on open (so Escape and screen readers work)
          and returns to the element that opened it on close. -->
     <section
       cdkTrapFocus
       [cdkTrapFocusAutoCapture]="true"
       class="ui-modal"
+      animate.enter="ui-modal--enter"
+      [class.ui-modal--leave]="leaving()"
       role="dialog"
       aria-modal="true"
       [attr.aria-label]="title()"
       tabindex="-1"
-      (keydown.escape)="close.emit()"
+      (keydown.escape)="requestClose()"
     >
       <header class="ui-modal-header">
         <h2 class="ui-modal-title">{{ title() }}</h2>
-        <button class="ui-modal-close" type="button" aria-label="סגירת חלון" (click)="close.emit()">
+        <button class="ui-modal-close" type="button" aria-label="סגירת חלון" (click)="requestClose()">
           <ui-icon name="close" />
         </button>
       </header>
