@@ -1,6 +1,11 @@
+// Sticky lives on the host: a sticky child can only move within its parent box, and the host
+// is the box that spans the scroll area, so the header stays at the top while the page scrolls.
 :host {
   display: block;
+  position: sticky;
+  top: 0;
   width: 100%;
+  z-index: var(--z-index-sticky);
 }
 
 .ui-header {
@@ -10,9 +15,6 @@
   display: flex;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-6);
-  position: sticky;
-  top: 0;
-  z-index: var(--z-index-sticky);
 }
 
 .ui-header__brand {

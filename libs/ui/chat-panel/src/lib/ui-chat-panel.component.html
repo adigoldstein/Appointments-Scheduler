@@ -10,12 +10,12 @@
     tabindex="-1"
     (keydown.escape)="closed.emit()"
   >
-    <header class="ui-chat__header">
+    <div class="ui-chat__header">
       <h2 class="ui-chat__title">{{ texts().title }}</h2>
       <button class="ui-chat__close" type="button" [attr.aria-label]="texts().close" (click)="closed.emit()">
-        ×
+        <ui-icon name="close" />
       </button>
-    </header>
+    </div>
 
     <div #log class="ui-chat__log" role="log" aria-live="polite" [attr.aria-label]="texts().logLabel">
       @if (messages().length === 0) {

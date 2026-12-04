@@ -7,10 +7,17 @@
   height: 100%;
 }
 
+// The content layer must not trap dialogs under the side menu: the modal backdrop
+// (--z-index-modal) has to sit above the menu, and the menu above the sticky header.
+mat-sidenav-content {
+  z-index: auto;
+}
+
 .shell__nav {
   background: var(--color-surface-muted);
   border-inline-end: var(--border-width-thin) solid var(--color-border);
   width: 15rem;
+  z-index: var(--z-index-nav);
 }
 
 .shell__nav-user {

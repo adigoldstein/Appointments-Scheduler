@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { UiIconComponent } from '@app/ui/icons';
 import type { UiAutocompleteOption } from './ui-autocomplete.types';
 
 let nextAutocompleteId = 0;
@@ -25,6 +26,7 @@ let nextAutocompleteId = 0;
 @Component({
   selector: 'ui-autocomplete',
   standalone: true,
+  imports: [UiIconComponent],
   templateUrl: './ui-autocomplete.component.html',
   styleUrl: './ui-autocomplete.component.scss',
   providers: [
