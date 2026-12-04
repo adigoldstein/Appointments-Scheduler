@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { UiButtonComponent } from '@app/ui/button';
+import { UiIconComponent } from '@app/ui/icons';
 import type { UiChatMessage, UiChatTexts } from './ui-chat-panel.types';
 
 /**
@@ -26,7 +27,7 @@ import type { UiChatMessage, UiChatTexts } from './ui-chat-panel.types';
 @Component({
   selector: 'ui-chat-panel',
   standalone: true,
-  imports: [CdkTrapFocus, UiButtonComponent],
+  imports: [CdkTrapFocus, UiButtonComponent, UiIconComponent],
   templateUrl: './ui-chat-panel.component.html',
   styleUrl: './ui-chat-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

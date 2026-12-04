@@ -1,10 +1,10 @@
-<div class="login-layout">
+<main class="login-layout">
   <div class="login-brand">
     <span class="login-brand__mark">Schedula</span>
     <p class="login-brand__tagline">ניהול תורים פשוט ונעים, בלי כאב ראש.</p>
   </div>
 
-  <ui-card class="login-card" title="התחברות" subtitle="הזינו את הפרטים שלכם כדי להמשיך">
+  <ui-card class="login-card" title="התחברות" titleLevel="h1" subtitle="הזינו את הפרטים שלכם כדי להמשיך">
     <form class="login-page__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <ui-input
         formControlName="email"
@@ -28,4 +28,4 @@
       <ui-button type="submit" [loading]="submitting()">כניסה</ui-button>
     </form>
   </ui-card>
-</div>
+</main>

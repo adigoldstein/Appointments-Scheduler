@@ -17,6 +17,12 @@ a {
   outline-offset: var(--outline-offset-focus);
 }
 
+// Placeholders use the subtle text token so they meet WCAG AA on the surface.
+::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+
 // Hebrew UI, RTL (ADR-0006) — but inherently Latin values (emails, passwords, phone numbers,
 // URLs) read left to right. Kept right-aligned so they line up with the RTL fields around them.
 input[type='email'],
@@ -25,4 +31,9 @@ input[type='tel'],
 input[type='url'] {
   direction: ltr;
   text-align: right;
+}
+
+// Avoid single-word last lines in body copy.
+p {
+  text-wrap: pretty;
 }

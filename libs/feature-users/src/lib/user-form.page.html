@@ -6,7 +6,7 @@
     </a>
   }
 
-  <ui-card [title]="title()" [subtitle]="subtitle()">
+  <ui-card [title]="title()" [subtitle]="subtitle()" titleLevel="h1">
     @switch (loadState()) {
       @case ('loading') {
         <div class="user-form" aria-hidden="true">

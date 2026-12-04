@@ -44,10 +44,10 @@
 }
 
 .segmented {
-  border: var(--border-width-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 0;
+  border-radius: 0;
   display: inline-flex;
-  padding: var(--space-half);
+  padding: 0;
 }
 
 .segmented__option {
