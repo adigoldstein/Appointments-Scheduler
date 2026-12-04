@@ -1,0 +1,71 @@
+// The animation library. Components do not define keyframes; they only apply a class from here,
+// for example `animate.enter="motion-dialog-in"`. Timings and easing come from settings/_motion.scss.
+
+// Keyframes ------------------------------------------------------------------
+
+@keyframes motion-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes motion-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes motion-dialog-rise {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-dialog-sink {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
+}
+
+// Classes --------------------------------------------------------------------
+
+// Enter: plays once when the element is inserted.
+.motion-backdrop-in {
+  animation: motion-fade-in var(--duration-enter) var(--easing-enter);
+}
+
+.motion-dialog-in {
+  animation: motion-dialog-rise var(--duration-enter) var(--easing-enter);
+}
+
+// Exit: applied while an element is closing; `forwards` keeps the end state until it is removed.
+.motion-backdrop-out {
+  animation: motion-fade-out var(--duration-exit) var(--easing-exit) forwards;
+}
+
+.motion-dialog-out {
+  animation: motion-dialog-sink var(--duration-exit) var(--easing-exit) forwards;
+}
+
+// Route changes ----------------------------------------------------------------
+
+// The View Transitions API animates route changes on pseudo-elements, which the rule below must match.
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--duration-route);
+  animation-timing-function: var(--easing-standard);
+}
+
+// Reduced motion for users who ask for less motion (Accessibility feature) ---------------------------------------------------------------
+
+// Users who ask for less motion get no animation: durations collapse to near zero, so exit
+// animations still finish and the element is removed as usual.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
