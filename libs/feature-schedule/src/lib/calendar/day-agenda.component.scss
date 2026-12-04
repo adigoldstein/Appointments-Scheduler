@@ -118,3 +118,19 @@
   color: var(--color-appointment-blocked-text);
   font-size: var(--font-size-sm);
 }
+
+// A recurring-series booking: the same tint and repeat icon as on the week grid.
+.agenda__appointment--series {
+  background: var(--color-appointment-series);
+  color: var(--color-appointment-series-text);
+}
+
+.agenda__appointment--series .agenda__type {
+  color: inherit;
+}
+
+.agenda__series {
+  display: inline-block;
+  margin-inline-end: var(--space-half);
+  vertical-align: -0.125em;
+}

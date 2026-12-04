@@ -73,13 +73,19 @@
           class="grid__appointment"
           [class.grid__appointment--movable]="canMove(appointment, day.date)"
           [class.grid__appointment--dragging]="movingId() === appointment.id"
+          [class.grid__appointment--series]="!!appointment.recurringRuleId"
           [style.top]="top(appointment.start)"
           [style.height]="height(appointment.start, appointment.end)"
-          [attr.aria-label]="appointment.client.name + (showMeetingType(appointment.start, appointment.end) ? ' ' + appointment.meetingType.name : '') + ', פרטי התור, ' + weekdayName(day.date) + ' ' + shortDate(day.date) + ' ' + isolatedTimeRange(appointment.start, appointment.end)"
+          [attr.aria-label]="appointment.client.name + (showMeetingType(appointment.start, appointment.end) ? ' ' + appointment.meetingType.name : '') + (appointment.recurringRuleId ? ', תור סדרה' : '') + ', פרטי התור, ' + weekdayName(day.date) + ' ' + shortDate(day.date) + ' ' + isolatedTimeRange(appointment.start, appointment.end)"
           (click)="onAppointmentClick(appointment)"
           (pointerdown)="onAppointmentPointerDown(appointment, $event)"
         >
-          <span class="grid__appointment-name">{{ appointment.client.name }}</span>&ngsp;
+          <span class="grid__appointment-name">
+            @if (appointment.recurringRuleId) {
+              <ui-icon class="grid__appointment-series" name="repeat" size="0.9em" />
+            }
+            {{ appointment.client.name }}
+          </span>&ngsp;
           @if (showMeetingType(appointment.start, appointment.end)) {
             <span class="grid__appointment-meta">{{ appointment.meetingType.name }}</span>
           }

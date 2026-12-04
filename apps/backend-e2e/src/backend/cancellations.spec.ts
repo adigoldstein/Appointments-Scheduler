@@ -224,6 +224,7 @@ describe('Cancellations and the shrink block (step 6b)', () => {
         end: '11:00',
         client: { id: a.client.id },
         meetingType: { id: a.meetingType.id, name: 'פגישה רגילה' },
+        recurringRuleId: rule.id,
       });
       expect(await rulesIn()).toBe(1);
     });
@@ -317,6 +318,7 @@ describe('Cancellations and the shrink block (step 6b)', () => {
         end: '11:00',
         client: { id: a.client.id, name: `${a.client.firstName} ${a.client.lastName}` },
         meetingType: { id: a.meetingType.id, name: 'פגישה רגילה' },
+        recurringRuleId: null,
       });
       const windows = await weeklyOf(a);
       expect(windows).toHaveLength(WEEKLY_WINDOWS.length);
@@ -418,6 +420,7 @@ describe('Cancellations and the shrink block (step 6b)', () => {
           end: '11:00',
           client: { id: a.client.id, name: `${a.client.firstName} ${a.client.lastName}` },
           meetingType: { id: a.meetingType.id, name: 'פגישה רגילה' },
+          recurringRuleId: null,
         },
       ]);
       expect(await extraExists(window.id)).toBe(true);

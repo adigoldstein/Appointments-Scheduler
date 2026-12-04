@@ -87,6 +87,8 @@ export interface ScheduleAppointment {
   end: string;
   client: { id: string; name: string };
   meetingType: { id: string; name: string };
+  /** The recurring rule this appointment belongs to (a series), or null for a one-off appointment. */
+  recurringRuleId: string | null;
 }
 
 /** A stretch of working time on a date; `extra` for a one-off extra window. */

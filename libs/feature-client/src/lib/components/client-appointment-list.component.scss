@@ -36,7 +36,21 @@
   grid-column: 1 / -1;
   overflow-wrap: anywhere;
 }
-
+
+// A booking that belongs to a recurring series: a labelled chip with the repeat icon.
+.appointments__series {
+  align-items: center;
+  background: var(--color-appointment-series);
+  border-radius: var(--radius-sm);
+  color: var(--color-appointment-series-text);
+  display: inline-flex;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  gap: var(--space-1);
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0 var(--space-2);
+}
 .appointments__cancel {
   grid-column: 1 / -1;
   justify-self: start;

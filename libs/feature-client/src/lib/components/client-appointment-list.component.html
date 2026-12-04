@@ -7,6 +7,12 @@
         <span class="appointments__date">{{ weekdayShortName(appointment.date) }}, {{ shortDate(appointment.date) }}</span>
         <span class="appointments__time" dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
         <span class="appointments__type">{{ appointment.meetingType.name }}</span>
+        @if (appointment.recurringRuleId) {
+          <span class="appointments__series">
+            <ui-icon name="repeat" size="0.9em" />
+            סדרה
+          </span>
+        }
         @if (cancellable()) {
           <ui-button
             class="appointments__cancel"
