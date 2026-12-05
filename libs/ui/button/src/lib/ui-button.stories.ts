@@ -24,6 +24,18 @@ export const Primary: Story = {
   }),
 };
 
+/** A primary button in the danger colour: for cancel and delete confirmations. */
+export const Danger: Story = {
+  args: {
+    variant: 'primary',
+    tone: 'danger',
+  },
+  render: (args) => ({
+    props: args,
+    template: `<ui-button [variant]="variant" [tone]="tone" [size]="size" [disabled]="disabled" [loading]="loading">Cancel appointment</ui-button>`,
+  }),
+};
+
 export const Secondary: Story = {
   args: {
     variant: 'secondary',
