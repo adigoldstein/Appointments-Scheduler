@@ -86,7 +86,7 @@
 
       <div class="opening__actions">
         <ui-button [loading]="submitting()" [disabled]="!selectedIsValid() || previewFailed()" (click)="onOpen()">פתיחה</ui-button>
-        <ui-button variant="ghost" (click)="closed.emit()">ביטול</ui-button>
+        <ui-button variant="secondary" (click)="closed.emit()">ביטול</ui-button>
       </div>
     } @else {
       <p class="opening__notice">
@@ -94,7 +94,7 @@
         את המגבלה אפשר לשנות ב<a [routerLink]="settingsUrl()" (click)="closed.emit()">הגדרות תורים</a>.
       </p>
       <div class="opening__actions">
-        <ui-button variant="ghost" (click)="closed.emit()">סגירה</ui-button>
+        <ui-button variant="secondary" (click)="closed.emit()">סגירה</ui-button>
       </div>
     }
   </div>

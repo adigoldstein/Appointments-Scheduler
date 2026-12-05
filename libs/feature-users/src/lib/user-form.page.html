@@ -104,7 +104,7 @@
                 <ui-button type="button" [loading]="reactivating()" (click)="onReactivate()"
                   >הפעלה מחדש</ui-button
                 >
-                <ui-button type="button" variant="ghost" (click)="onDismissReactivate()"
+                <ui-button type="button" variant="secondary" (click)="onDismissReactivate()"
                   >ביטול</ui-button
                 >
               </div>
@@ -124,7 +124,7 @@
               isEdit ? 'שמירה' : 'הוספה'
             }}</ui-button>
             @if (isEdit) {
-              <ui-button type="button" variant="ghost" (click)="onCancel()">ביטול</ui-button>
+              <ui-button type="button" variant="secondary" (click)="onCancel()">ביטול</ui-button>
             }
           </div>
         </form>

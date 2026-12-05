@@ -31,17 +31,3 @@ export const Secondary: Story = {
   render: Primary.render,
 };
 
-/** A light tint of the accent: for quieter actions inside a list (e.g. marking a notification as read). */
-export const Soft: Story = {
-  args: {
-    variant: 'soft',
-  },
-  render: Primary.render,
-};
-
-export const Ghost: Story = {
-  args: {
-    variant: 'ghost',
-  },
-  render: Primary.render,
-};

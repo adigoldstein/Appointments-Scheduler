@@ -31,7 +31,7 @@
               <span class="recurring__range">{{ ruleRange(rule) }}</span>
             </div>
             <ui-button
-              variant="ghost"
+              variant="secondary"
               size="sm"
               [loading]="previewingId() === rule.id"
               [disabled]="previewingId() !== null"
@@ -87,7 +87,7 @@
       }
       <div class="actions">
         <ui-button [loading]="deleting()" (click)="onConfirmDelete()">מחיקה</ui-button>
-        <ui-button variant="ghost" [disabled]="deleting()" (click)="onCancelDelete()">חזרה</ui-button>
+        <ui-button variant="secondary" [disabled]="deleting()" (click)="onCancelDelete()">חזרה</ui-button>
       </div>
 
       <section class="end" aria-labelledby="end-series-title">

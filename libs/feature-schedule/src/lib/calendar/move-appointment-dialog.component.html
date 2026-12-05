@@ -45,7 +45,7 @@
       } @else {
         <ui-button [loading]="saving()" (click)="onConfirm()">אישור הזזה</ui-button>
       }
-      <ui-button variant="ghost" [disabled]="saving()" (click)="closed.emit()">ביטול</ui-button>
+      <ui-button variant="secondary" [disabled]="saving()" (click)="closed.emit()">ביטול</ui-button>
     </div>
   </div>
 </ui-modal>

@@ -20,7 +20,7 @@
 
       <div class="new-appointment__actions">
         <ui-button [loading]="saving()" (click)="onConfirmClashes()">המשך ושמירה</ui-button>
-        <ui-button variant="ghost" [disabled]="saving()" (click)="onBackToForm()">חזרה לעריכה</ui-button>
+        <ui-button variant="secondary" [disabled]="saving()" (click)="onBackToForm()">חזרה לעריכה</ui-button>
       </div>
     </div>
   } @else {
@@ -71,7 +71,7 @@
 
       <div class="new-appointment__actions">
         <ui-button type="submit" [loading]="saving()">שמירה</ui-button>
-        <ui-button variant="ghost" [disabled]="saving()" (click)="closed.emit()">ביטול</ui-button>
+        <ui-button variant="secondary" [disabled]="saving()" (click)="closed.emit()">ביטול</ui-button>
       </div>
     </form>
   }

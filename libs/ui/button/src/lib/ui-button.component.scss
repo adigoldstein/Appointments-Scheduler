@@ -43,31 +43,12 @@
 }
 
 .ui-button--secondary {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-}
-
-.ui-button--secondary:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-}
-
-.ui-button--soft {
   background: var(--color-accent-soft);
   color: var(--color-accent);
 }
 
-.ui-button--soft:hover:not(:disabled) {
+.ui-button--secondary:hover:not(:disabled) {
   background: var(--color-accent-soft-strong);
-}
-
-.ui-button--ghost {
-  background: transparent;
-  border-color: var(--color-border-strong);
-  color: var(--color-text);
-}
-
-.ui-button--ghost:hover:not(:disabled) {
-  background: var(--color-surface-muted);
 }
 
 .ui-button--sm {
