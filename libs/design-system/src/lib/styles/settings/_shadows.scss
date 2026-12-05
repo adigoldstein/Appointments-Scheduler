@@ -7,4 +7,9 @@
   --radius-lg: 14px;
   --radius-xl: 18px;
   --radius-pill: 999px;
+
+  // Roles: change a role here, not in each component.
+  --radius-card: var(--radius-xl);
+  --radius-control: var(--radius-md);
+  --shadow-card: none;
 }
