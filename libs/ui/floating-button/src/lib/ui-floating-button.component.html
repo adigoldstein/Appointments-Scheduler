@@ -1,6 +1,7 @@
 <button
   #button
   class="ui-floating-button"
+  [class.ui-floating-button--glow]="variant() === 'glow'"
   type="button"
   [attr.aria-haspopup]="haspopup()"
   [attr.aria-expanded]="expanded()"

@@ -1,8 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ScheduleApiService } from '@app/shared/schedule';
+import { ScheduleApiService, israelToday } from '@app/shared/schedule';
+import {
+  groupNotificationsByDay,
+  israelTimeOf,
+  notificationDayLabel,
+  notificationIcon,
+} from '@app/shared/schedule-components';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
+import { UiIconComponent } from '@app/ui/icons';
 import { notificationText } from './notification-text';
 import type { Observable } from 'rxjs';
 import type { NotificationsView } from './notifications-card.types';
@@ -14,7 +21,7 @@ import type { NotificationsView } from './notifications-card.types';
 @Component({
   selector: 'feature-client-notifications-card',
   standalone: true,
-  imports: [UiButtonComponent, UiCardComponent],
+  imports: [UiButtonComponent, UiCardComponent, UiIconComponent],
   templateUrl: './notifications-card.component.html',
   styleUrl: './notifications-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +48,18 @@ export class NotificationsCardComponent {
   protected readonly unreadCount = computed(() => this.view()?.unreadCount ?? 0);
   protected readonly unreadLabel = computed(() => `${this.unreadCount()} חדשות`);
   protected readonly text = notificationText;
+  protected readonly icon = notificationIcon;
+
+  /** The list, one group per Israel date the notifications were written on. */
+  protected readonly groups = computed(() => groupNotificationsByDay(this.view()?.items ?? []));
+
+  protected dayLabel(date: string): string {
+    return notificationDayLabel(date, israelToday());
+  }
+
+  protected time(item: { createdAt: string }): string {
+    return israelTimeOf(item.createdAt);
+  }
 
   protected onMarkRead(id: string): void {
     this.run(this.scheduleApi.markNotificationRead(id), () =>

@@ -80,7 +80,10 @@
       }
 
       @if (sending()) {
-        <p class="ui-chat__thinking">{{ texts().thinking }}</p>
+        <p class="ui-chat__thinking" role="status">
+          <span class="ui-chat__visually-hidden">{{ texts().thinking }}</span>
+          <span class="ui-chat__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </p>
       }
     </div>
 

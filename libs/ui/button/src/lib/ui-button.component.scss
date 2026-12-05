@@ -51,6 +51,15 @@
   background: var(--color-accent-hover);
 }
 
+.ui-button--soft {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.ui-button--soft:hover:not(:disabled) {
+  background: var(--color-accent-soft-strong);
+}
+
 .ui-button--ghost {
   background: transparent;
   border-color: var(--color-border-strong);

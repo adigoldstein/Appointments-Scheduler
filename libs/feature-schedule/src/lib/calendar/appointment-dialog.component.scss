@@ -16,7 +16,7 @@
 
   dt {
     // AA-safe secondary grey (see the redesign audit on --color-text-muted).
-    color: var(--color-appointment-blocked-text);
+    color: var(--color-text-secondary);
     flex: 0 0 6rem;
   }
 
@@ -50,7 +50,7 @@
 
 .appointment__note {
   background: var(--color-surface-muted);
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
 }
 
 .appointment__actions {

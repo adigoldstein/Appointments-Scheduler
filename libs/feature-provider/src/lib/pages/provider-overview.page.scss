@@ -7,7 +7,7 @@
   display: grid;
   gap: var(--space-6);
   margin: 0 auto;
-  max-width: 48rem;
+  max-width: 72rem;
   min-width: 0;
 }
 
@@ -86,4 +86,25 @@
   position: absolute;
   white-space: nowrap;
   width: 1px;
+}
+
+// Desktop: the day's list on the start side, the secondary cards beside it. One column on a phone.
+.overview__columns {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.overview__main,
+.overview__side {
+  align-content: start;
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .overview__columns {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }

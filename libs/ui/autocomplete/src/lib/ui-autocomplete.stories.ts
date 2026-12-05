@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
-import { UiAutocompleteComponent, UiAutocompleteOption } from './ui-autocomplete.component';
+import { UiAutocompleteComponent } from './ui-autocomplete.component';
+import type { UiAutocompleteOption } from './ui-autocomplete.types';
 
 const CITIES: UiAutocompleteOption[] = [
   { id: '5000', label: 'תל אביב - יפו' },

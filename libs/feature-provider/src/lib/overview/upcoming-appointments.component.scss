@@ -34,13 +34,29 @@
 
 .upcoming__item {
   align-items: baseline;
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-appointment-available);
-  border-radius: var(--radius-sm);
+  background: var(--color-appointment-regular);
+  border-radius: var(--radius-lg);
+  color: var(--color-appointment-regular-text);
   display: grid;
   gap: var(--space-half) var(--space-3);
   grid-template-columns: auto 1fr;
   padding: var(--space-3);
+}
+
+// A booking that belongs to a recurring series: the calendar's series colours and ring.
+.upcoming__item--series {
+  background: var(--color-appointment-series);
+  box-shadow: 0 0 0 3px var(--color-appointment-series-ring);
+  color: var(--color-appointment-series-text);
+}
+
+.upcoming__series {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-pill);
+  color: var(--color-appointment-series-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  padding: 0 var(--space-2);
 }
 
 .upcoming__time {
@@ -55,13 +71,13 @@
 }
 
 .upcoming__type {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
 .upcoming__empty,
 .upcoming__more {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   margin: 0;
 }
 

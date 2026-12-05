@@ -30,7 +30,7 @@
 .agenda__badge {
   background: var(--color-surface-muted);
   border-radius: var(--radius-pill);
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   padding: 0 var(--space-2);
 }
@@ -41,7 +41,7 @@
 }
 
 .agenda__empty {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   margin: 0;
 }
 
@@ -63,7 +63,7 @@
   background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border);
   border-radius: var(--radius-pill);
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   padding: var(--space-1) var(--space-3);
 }
@@ -95,9 +95,10 @@
   text-align: start;
   width: 100%;
   align-items: baseline;
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-appointment-available);
-  border-radius: var(--radius-sm);
+  background: var(--color-appointment-regular);
+  box-shadow: none;
+  color: var(--color-appointment-regular-text);
+  border-radius: var(--radius-lg);
   display: grid;
   gap: var(--space-half) var(--space-3);
   grid-template-columns: auto 1fr;
@@ -115,13 +116,14 @@
 }
 
 .agenda__type {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
 // A recurring-series booking: the same tint and repeat icon as on the week grid.
 .agenda__appointment--series {
   background: var(--color-appointment-series);
+  box-shadow: 0 0 0 3px var(--color-appointment-series-ring);
   color: var(--color-appointment-series-text);
 }
 

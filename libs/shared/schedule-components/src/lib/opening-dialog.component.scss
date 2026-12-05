@@ -14,7 +14,7 @@
 .opening__current,
 .opening__hint {
   // AA-safe secondary grey (see the redesign audit on --color-text-muted).
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
 }
 
 .opening__shortcuts {
@@ -121,7 +121,7 @@
 }
 
 .opening__skipped-empty {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   margin: 0;
 }
 

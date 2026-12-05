@@ -1,6 +1,6 @@
 /** Every Hebrew text of the assistant (ADR-0006). The backend's English messages are never shown. */
 export const ASSISTANT_TEXT = {
-  launcherLabel: 'עוזר',
+  launcherLabel: 'עוזר אישי',
   title: 'העוזר',
   close: 'סגירה',
   introTitle: 'במה אפשר לעזור?',

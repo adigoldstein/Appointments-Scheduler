@@ -20,7 +20,7 @@
 }
 
 .mine__note {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   margin: var(--space-2) 0 0;
 }
 
@@ -113,7 +113,7 @@
   margin: 0 0 var(--space-5);
 
   dt {
-    color: var(--color-appointment-blocked-text);
+    color: var(--color-text-secondary);
   }
 
   dd {
