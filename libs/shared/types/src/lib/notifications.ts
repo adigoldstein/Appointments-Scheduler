@@ -28,6 +28,8 @@ export interface NotificationSeries {
   startTime: string;
   clientName: string;
   meetingTypeName: string;
+  /** Set when the series ended from this date on (YYYY-MM-DD); absent for a whole-series cancel. */
+  endsFrom?: string;
 }
 
 export interface NotificationItem {
