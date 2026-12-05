@@ -41,13 +41,13 @@
 // Glow: the pill's gradient in the info colour breathes, and grows when the pointer is over it.
 .ui-floating-button--glow {
   animation: ui-floating-glow-breathe 3.2s ease-in-out infinite;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-info) 70%, white), var(--color-info));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-info) 90%, white), var(--color-info));
   transition: transform var(--duration-enter) var(--easing-enter);
 }
 
 .ui-floating-button.ui-floating-button--glow:hover:not(:disabled) {
   animation: none;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-info) 70%, white), var(--color-info));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-info) 90%, white), var(--color-info));
   transform: scale(1.14);
 }
 

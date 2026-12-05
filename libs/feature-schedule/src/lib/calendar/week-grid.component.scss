@@ -237,7 +237,7 @@
 }
 
 .grid__column--past {
-  opacity: 0.55;
+  background: var(--color-surface-muted);
 }
 
 // Hours exist but clients can't book yet: the working hours are hatched.
