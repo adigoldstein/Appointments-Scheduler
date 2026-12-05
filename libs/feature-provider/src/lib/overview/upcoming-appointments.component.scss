@@ -51,7 +51,11 @@
 }
 
 .upcoming__series {
+  align-items: center;
   background: var(--color-surface-raised);
+  display: inline-flex;
+  gap: var(--space-1);
+  white-space: nowrap;
   border-radius: var(--radius-pill);
   color: var(--color-appointment-series-text);
   font-size: var(--font-size-xs);

@@ -90,6 +90,19 @@
   white-space: nowrap;
 }
 
+// Phone: the time and the action go under the text, so the text keeps the row.
+@media (max-width: 40rem) {
+  .notifications__item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .notifications__time,
+  .notifications__item ui-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 .notifications__more {
   display: flex;
   justify-content: center;
