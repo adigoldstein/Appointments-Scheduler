@@ -1,8 +1,8 @@
 .ui-card {
   background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
@@ -14,7 +14,7 @@
 .ui-card-title {
   color: var(--color-text);
   font-family: var(--font-family-display);
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-card-title);
   font-weight: var(--font-weight-regular);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);

@@ -11,7 +11,7 @@
 .ui-modal {
   background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-lg);
   margin: 0 auto;
   max-width: var(--modal-max-width);
@@ -28,7 +28,7 @@
 
 .ui-modal-title {
   font-family: var(--font-family-display);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-card-title);
   font-weight: var(--font-weight-regular);
   letter-spacing: var(--letter-spacing-tight);
 }

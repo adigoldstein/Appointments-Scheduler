@@ -111,7 +111,7 @@
             </span>
             <span class="users-list__actions">
               <ui-button
-                variant="ghost"
+                variant="secondary"
                 size="sm"
                 [disabled]="pendingUserId() !== null"
                 (click)="onEdit(user)"
@@ -132,7 +132,7 @@
                 </ui-button>
               } @else {
                 <ui-button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   [loading]="pendingUserId() === user.id"
                   [disabled]="pendingUserId() !== null"
@@ -169,11 +169,11 @@
       }
     </p>
     <div class="users-list__confirm-actions">
-      <ui-button [loading]="pendingUserId() !== null" (click)="onConfirmDeactivate()">
+      <ui-button [loading]="pendingUserId() !== null" tone="danger" (click)="onConfirmDeactivate()">
         <ui-icon name="prohibit" />
         השבתה
       </ui-button>
-      <ui-button variant="ghost" [disabled]="pendingUserId() !== null" (click)="onCancelDeactivate()">ביטול</ui-button>
+      <ui-button variant="secondary" [disabled]="pendingUserId() !== null" (click)="onCancelDeactivate()">ביטול</ui-button>
     </div>
   </ui-modal>
 </section>

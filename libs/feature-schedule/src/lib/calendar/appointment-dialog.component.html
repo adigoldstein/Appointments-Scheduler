@@ -28,8 +28,8 @@
         לבטל את התור של {{ appointment().client.name }}? התור יסומן כמבוטל והשעה תתפנה. הלקוח יקבל על כך התראה באפליקציה.
       </p>
       <div class="appointment__actions">
-        <ui-button [loading]="submitting()" (click)="onConfirm()">ביטול התור</ui-button>
-        <ui-button variant="ghost" [disabled]="submitting()" (click)="onBack()">חזרה</ui-button>
+        <ui-button [loading]="submitting()" tone="danger" (click)="onConfirm()">ביטול התור</ui-button>
+        <ui-button variant="secondary" [disabled]="submitting()" (click)="onBack()">חזרה</ui-button>
       </div>
     } @else {
       @if (!canCancel()) {
@@ -40,7 +40,7 @@
           <ui-button variant="secondary" (click)="edit.emit(appointment())">עריכה</ui-button>
           <ui-button variant="secondary" (click)="onAskCancel()">ביטול תור</ui-button>
         }
-        <ui-button variant="ghost" (click)="closed.emit()">סגירה</ui-button>
+        <ui-button variant="secondary" (click)="closed.emit()">סגירה</ui-button>
       </div>
     }
   </div>

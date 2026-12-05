@@ -20,6 +20,8 @@ export class UiFloatingButtonComponent {
   /** Set to "dialog" when the button opens one. */
   readonly haspopup = input<'dialog' | null>(null);
   readonly expanded = input<boolean | null>(null);
+  /** "pill" is the plain button; "glow" is the same pill with a gradient that breathes and grows on hover. */
+  readonly variant = input<'pill' | 'glow'>('pill');
   readonly pressed = output<void>();
 
   private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button');

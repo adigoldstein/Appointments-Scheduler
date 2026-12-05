@@ -24,18 +24,42 @@
           }
         </div>
 
-        <ul class="notifications__list">
-          @for (item of current.items; track item.id) {
-            <li class="notifications__item" [class.notifications__item--unread]="!item.read">
-              <span class="notifications__text">{{ text(item) }}</span>
-              @if (!item.read) {
-                <ui-button variant="secondary" size="sm" [disabled]="busy()" (click)="onMarkRead(item.id)">
-                  סמן כנקרא
-                </ui-button>
-              }
+        <ul class="notifications__groups">
+          @for (group of groups(); track group.date) {
+            <li>
+              <h3 class="notifications__day">{{ dayLabel(group.date) }}</h3>
+              <ul class="notifications__list">
+                @for (item of group.items; track item.id) {
+                  <li class="notifications__item" [class.notifications__item--unread]="!item.read">
+                    <span
+                      class="notifications__tile"
+                      [class.notifications__tile--cancelled]="item.kind === 'CANCELLED'"
+                      [class.notifications__tile--series]="!!item.series && item.kind !== 'CANCELLED'"
+                      aria-hidden="true"
+                    >
+                      <ui-icon [name]="icon(item)" size="1rem" />
+                    </span>
+                    <span class="notifications__text">{{ text(item) }}</span>
+                    <span class="notifications__time">{{ time(item) }}</span>
+                    @if (!item.read) {
+                      <ui-button variant="secondary" size="sm" [disabled]="busy()" (click)="onMarkRead(item.id)">
+                        סמן כנקרא
+                      </ui-button>
+                    }
+                  </li>
+                }
+              </ul>
             </li>
           }
         </ul>
+
+        @if (canCollapse()) {
+          <div class="notifications__more">
+            <ui-button variant="secondary" size="sm" (click)="toggleExpanded()">
+              {{ expanded() ? 'הצג פחות' : 'הצג את כל ההתראות' }}
+            </ui-button>
+          </div>
+        }
 
         @if (current.nextCursor) {
           <div class="notifications__more">

@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.stats {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+// The calendar's colours: the regular appointment and the series.
+.stat {
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+}
+
+.stat--regular {
+  background: var(--color-appointment-regular);
+  color: var(--color-appointment-regular-text);
+}
+
+.stat--series {
+  background: var(--color-appointment-series);
+  color: var(--color-appointment-series-text);
+}
+
+.stat__value {
+  font-size: var(--font-size-3xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+}
+
+.stat__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.stats__message {
+  color: var(--color-danger);
+  margin: 0;
+}
+
+.stats__visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

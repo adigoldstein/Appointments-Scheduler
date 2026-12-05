@@ -33,7 +33,7 @@
 }
 
 .grid__date {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
 
@@ -45,7 +45,7 @@
 .grid__badge {
   background: var(--color-surface-muted);
   border-radius: var(--radius-pill);
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   padding: 0 var(--space-2);
 }
@@ -63,7 +63,7 @@
 }
 
 .grid__time {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   inset-inline: 0;
   padding-inline: var(--space-2);
@@ -116,7 +116,7 @@
   background: var(--color-surface-raised);
   border: none;
   border-radius: var(--radius-sm);
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   cursor: pointer;
   display: inline-flex;
   inset-inline-end: var(--space-1);
@@ -161,9 +161,10 @@
   cursor: pointer;
   font: inherit;
   text-align: start;
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-appointment-available);
-  border-radius: var(--radius-sm);
+  background: var(--color-appointment-regular);
+  box-shadow: none;
+  color: var(--color-appointment-regular-text);
+  border-radius: var(--radius-lg);
   display: grid;
   align-content: start;
   gap: var(--space-half);
@@ -181,23 +182,23 @@
 .grid__appointment--dragging {
   opacity: 0.4;
 }
-
-// A booking that belongs to a recurring series: its own tint and a repeat icon, so it reads apart from a one-off.
-.grid__appointment--series {
-  background: var(--color-appointment-series);
-  box-shadow: none;
-  color: var(--color-appointment-series-text);
-}
-
-.grid__appointment--series .grid__appointment-meta {
-  color: inherit;
-}
-
-.grid__appointment-series {
-  display: inline-block;
-  margin-inline-end: var(--space-half);
-  vertical-align: -0.125em;
-}
+
+// A booking that belongs to a recurring series: its own tint and a repeat icon, so it reads apart from a one-off.
+.grid__appointment--series {
+  background: var(--color-appointment-series);
+  box-shadow: 0 0 0 3px var(--color-appointment-series-ring);
+  color: var(--color-appointment-series-text);
+}
+
+.grid__appointment--series .grid__appointment-meta {
+  color: inherit;
+}
+
+.grid__appointment-series {
+  display: inline-block;
+  margin-inline-end: var(--space-half);
+  vertical-align: -0.125em;
+}
 
 // What a drag would create, or where the moved block would land; above the blocks.
 .grid__drag {
@@ -228,7 +229,7 @@
 }
 
 .grid__appointment-meta {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -236,7 +237,7 @@
 }
 
 .grid__column--past {
-  opacity: 0.55;
+  background: var(--color-surface-muted);
 }
 
 // Hours exist but clients can't book yet: the working hours are hatched.

@@ -28,26 +28,79 @@
   padding: 0;
 }
 
+.notifications__groups {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notifications__day {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  margin: 0 0 var(--space-2);
+}
+
 .notifications__item {
   align-items: center;
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-wrap: wrap;
+  border-bottom: var(--border-width-thin) solid var(--color-border);
+  display: grid;
   gap: var(--space-2) var(--space-3);
-  justify-content: space-between;
-  padding: var(--space-3);
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  padding: var(--space-2) 0;
 }
 
 .notifications__item--unread {
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
   font-weight: var(--font-weight-medium);
 }
 
+// The icon tile: a tint per kind. Accent for a booking, warning for a cancel, the series colours for a series.
+.notifications__tile {
+  align-items: center;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-md);
+  color: var(--color-accent);
+  display: inline-grid;
+  height: 2rem;
+  justify-items: center;
+  width: 2rem;
+}
+
+.notifications__tile--cancelled {
+  background: var(--color-surface-muted);
+  color: var(--color-warning);
+}
+
+.notifications__tile--series {
+  background: var(--color-appointment-series);
+  color: var(--color-appointment-series-text);
+}
+
 .notifications__text {
-  flex: 1 1 14rem;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.notifications__time {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Phone: the time and the action go under the text, so the text keeps the row.
+@media (max-width: 40rem) {
+  .notifications__item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .notifications__time,
+  .notifications__item ui-button {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 .notifications__more {
@@ -57,7 +110,7 @@
 }
 
 .notifications__empty {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   margin: 0;
 }
 

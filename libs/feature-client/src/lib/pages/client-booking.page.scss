@@ -77,7 +77,7 @@
 }
 
 .booking__type-length {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   white-space: nowrap;
 }
@@ -118,7 +118,7 @@
 }
 
 .booking__empty {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   margin: 0 0 var(--space-4);
 }
 
@@ -155,7 +155,7 @@
   margin: 0 0 var(--space-5);
 
   dt {
-    color: var(--color-appointment-blocked-text);
+    color: var(--color-text-secondary);
   }
 
   dd {

@@ -45,7 +45,7 @@
 
       <div class="rule__actions">
         <ui-button [loading]="saving()" (click)="onSave()">שמירה</ui-button>
-        <ui-button variant="ghost" [disabled]="saving()" (click)="onBackToForm()">חזרה לעריכה</ui-button>
+        <ui-button variant="secondary" [disabled]="saving()" (click)="onBackToForm()">חזרה לעריכה</ui-button>
       </div>
     </div>
   } @else {
@@ -119,8 +119,8 @@
       }
 
       <div class="rule__actions">
-        <ui-button type="submit" [loading]="loadingPreview()">בדיקה</ui-button>
-        <ui-button variant="ghost" (click)="closed.emit()">סגירה</ui-button>
+        <ui-button variant="secondary" type="submit" [loading]="loadingPreview()">בדיקה</ui-button>
+        <ui-button variant="secondary" (click)="closed.emit()">סגירה</ui-button>
       </div>
     </form>
   }

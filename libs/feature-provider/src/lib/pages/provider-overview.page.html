@@ -7,42 +7,51 @@
     <p class="overview__status" role="status">{{ statusMessage() }}</p>
   }
 
-  @defer (on viewport) {
-    <feature-provider-notifications-card [refresh]="refresh()" />
-  } @placeholder {
-    <div class="overview__placeholder" aria-hidden="true"></div>
-  }
+  <feature-provider-overview-stats [refresh]="refresh()" />
 
-  @defer (on viewport) {
-    <feature-provider-upcoming-appointments [refresh]="refresh()" />
-  } @placeholder {
-    <div class="overview__placeholder overview__placeholder--tall" aria-hidden="true"></div>
-  }
-
-  @defer (on viewport) {
-    <feature-provider-recurring-summary [refresh]="refresh()" />
-  } @placeholder {
-    <div class="overview__placeholder" aria-hidden="true"></div>
-  }
-
-  <ui-card title="פתוח להזמנות עד">
-    @if (openUntilLabel(); as label) {
-      <div class="overview__open">
-        <p class="overview__open-date">{{ label }}</p>
-        <ui-button (click)="onOpenDialog()">פתיחת תורים</ui-button>
-      </div>
-    } @else if (opening.error()) {
-      <div class="overview__message" role="alert">
-        <p>לא הצלחנו לטעון את פרטי הפתיחה.</p>
-        <ui-button variant="secondary" size="sm" (click)="opening.reload()">נסו שוב</ui-button>
-      </div>
-    } @else {
-      <div class="overview__skeleton" aria-hidden="true">
-        <span class="overview__bar"></span>
-      </div>
-      <p class="overview__visually-hidden" role="status">טוען…</p>
+  <div class="overview__columns">
+    <div class="overview__main">
+    @defer (on viewport) {
+      <feature-provider-upcoming-appointments [refresh]="refresh()" />
+    } @placeholder {
+      <div class="overview__placeholder overview__placeholder--tall" aria-hidden="true"></div>
     }
-  </ui-card>
+
+    </div>
+    <div class="overview__side">
+    @defer (on viewport) {
+      <feature-provider-notifications-card [refresh]="refresh()" />
+    } @placeholder {
+      <div class="overview__placeholder" aria-hidden="true"></div>
+    }
+
+    <ui-card title="פתוח להזמנות עד">
+      @if (openUntilLabel(); as label) {
+        <div class="overview__open">
+          <p class="overview__open-date">{{ label }}</p>
+          <ui-button (click)="onOpenDialog()">פתיחת תורים</ui-button>
+        </div>
+      } @else if (opening.error()) {
+        <div class="overview__message" role="alert">
+          <p>לא הצלחנו לטעון את פרטי הפתיחה.</p>
+          <ui-button variant="secondary" size="sm" (click)="opening.reload()">נסו שוב</ui-button>
+        </div>
+      } @else {
+        <div class="overview__skeleton" aria-hidden="true">
+          <span class="overview__bar"></span>
+        </div>
+        <p class="overview__visually-hidden" role="status">טוען…</p>
+      }
+    </ui-card>
+
+    @defer (on viewport) {
+      <feature-provider-recurring-summary [refresh]="refresh()" />
+    } @placeholder {
+      <div class="overview__placeholder" aria-hidden="true"></div>
+    }
+
+    </div>
+  </div>
 </section>
 
 <!-- The dialog's code downloads the first time it opens (CLAUDE.md, deferrable views). -->

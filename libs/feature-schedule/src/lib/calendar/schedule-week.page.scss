@@ -30,7 +30,7 @@
 .week__subtitle,
 .week__updated {
   // AA-safe secondary grey (see the redesign audit on --color-text-muted).
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
 }
 
 .week__subtitle {
@@ -85,7 +85,7 @@
 }
 
 .week__slot-hint {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 

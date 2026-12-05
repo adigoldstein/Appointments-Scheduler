@@ -38,13 +38,13 @@
 }
 
 .meeting-types__length {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   white-space: nowrap;
 }
 
 .meeting-types__empty {
-  color: var(--color-appointment-blocked-text);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   margin: 0;
 }

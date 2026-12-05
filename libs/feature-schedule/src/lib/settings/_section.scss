@@ -3,7 +3,7 @@
 :host {
   display: block;
   // Secondary text: --color-text-muted is below WCAG AA (see the redesign audit), so the AA-safe grey.
-  --section-secondary: var(--color-appointment-blocked-text);
+  --section-secondary: var(--color-text-secondary);
 }
 
 .hint {

@@ -5,7 +5,7 @@
 
   // Secondary text. --color-text-muted is below WCAG AA on these surfaces (4.04-4.32:1), so this
   // uses the existing AA-safe grey (#57534e, 6.88:1) until a neutral-named token is signed off.
-  --users-list-secondary: var(--color-appointment-blocked-text);
+  --users-list-secondary: var(--color-text-secondary);
 }
 
 .users-list {

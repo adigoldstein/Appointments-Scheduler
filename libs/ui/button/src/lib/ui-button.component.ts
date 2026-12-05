@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
-import type { UiButtonVariant, UiButtonSize } from './ui-button.types';
+import type { UiButtonVariant, UiButtonSize, UiButtonTone } from './ui-button.types';
 
 @Component({
   selector: 'ui-button',
@@ -14,4 +14,5 @@ export class UiButtonComponent {
   readonly size = input<UiButtonSize>('md');
   readonly type = input<'button' | 'reset' | 'submit'>('button');
   readonly variant = input<UiButtonVariant>('primary');
+  readonly tone = input<UiButtonTone>('default');
 }

@@ -1,0 +1,16 @@
+<section class="stats" aria-label="סיכום">
+  @if (stats(); as value) {
+    <div class="stat stat--regular">
+      <span class="stat__value">{{ value.upcomingCount }}</span>
+      <span class="stat__label">תורים ב-7 הימים הקרובים</span>
+    </div>
+    <div class="stat stat--series">
+      <span class="stat__value">{{ value.activeSeries }}</span>
+      <span class="stat__label">סדרות שעדיין חוזרות</span>
+    </div>
+  } @else if (data.error()) {
+    <p class="stats__message" role="alert">לא הצלחנו לטעון את הסיכום.</p>
+  } @else {
+    <span class="stats__visually-hidden" role="status">טוען את הסיכום…</span>
+  }
+</section>

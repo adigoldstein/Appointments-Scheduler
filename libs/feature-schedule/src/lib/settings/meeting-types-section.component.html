@@ -21,11 +21,11 @@
                 }
               </span>
               <span class="types__actions">
-                <ui-button variant="ghost" size="sm" [disabled]="pending() || editing() !== null" (click)="onEdit(type)">
+                <ui-button variant="secondary" size="sm" [disabled]="pending() || editing() !== null" (click)="onEdit(type)">
                   <ui-icon name="edit" />
                   עריכה<span class="types__visually-hidden"> של {{ type.name }}</span>
                 </ui-button>
-                <ui-button variant="ghost" size="sm" [disabled]="pending() || editing() !== null" (click)="onAskDelete(type)">
+                <ui-button variant="secondary" size="sm" [disabled]="pending() || editing() !== null" (click)="onAskDelete(type)">
                   <ui-icon name="delete" />
                   מחיקה<span class="types__visually-hidden"> של {{ type.name }}</span>
                 </ui-button>
@@ -85,7 +85,7 @@
 
     <div class="actions">
       <ui-button type="submit" [loading]="pending()">שמירה</ui-button>
-      <ui-button variant="ghost" (click)="onCancelEdit()">ביטול</ui-button>
+      <ui-button variant="secondary" (click)="onCancelEdit()">ביטול</ui-button>
     </div>
   </form>
 </ng-template>
@@ -96,8 +96,8 @@
       למחוק את "{{ confirmDelete()?.name }}"? לא תהיה אפשרות לקבוע עוד פגישות מהסוג הזה.
     </p>
     <div class="actions">
-      <ui-button [loading]="pending()" (click)="onConfirmDelete()">מחיקה</ui-button>
-      <ui-button variant="ghost" (click)="confirmDelete.set(null)">ביטול</ui-button>
+      <ui-button [loading]="pending()" tone="danger" (click)="onConfirmDelete()">מחיקה</ui-button>
+      <ui-button variant="secondary" (click)="confirmDelete.set(null)">ביטול</ui-button>
     </div>
   </div>
 </ui-modal>

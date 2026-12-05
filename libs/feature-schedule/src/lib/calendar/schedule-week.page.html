@@ -18,7 +18,7 @@
       @if (updatedAt()) {
         <span class="week__updated">עודכן ב-<span dir="ltr">{{ updatedAt() }}</span></span>
       }
-      <ui-button variant="ghost" size="sm" [loading]="week.isLoading()" (click)="onRefresh()">
+      <ui-button variant="secondary" size="sm" [loading]="week.isLoading()" (click)="onRefresh()">
         <ui-icon name="refresh" />
         רענון
       </ui-button>
@@ -30,12 +30,12 @@
   }
 
   <nav class="week__nav" aria-label="ניווט בין שבועות">
-    <ui-button variant="ghost" size="sm" (click)="onPreviousWeek()">
+    <ui-button variant="secondary" size="sm" (click)="onPreviousWeek()">
       <ui-icon name="caret-right" />
       השבוע הקודם
     </ui-button>
     <span class="week__range" aria-live="polite">{{ weekLabel() }}</span>
-    <ui-button variant="ghost" size="sm" (click)="onNextWeek()">
+    <ui-button variant="secondary" size="sm" (click)="onNextWeek()">
       השבוע הבא
       <ui-icon name="caret-left" />
     </ui-button>
@@ -203,8 +203,8 @@
         <p class="week__error" role="alert">{{ removeError() }}</p>
       }
       <div class="week__confirm-actions">
-        <ui-button [loading]="removing()" (click)="onConfirmRemove()">הסרה</ui-button>
-        <ui-button variant="ghost" [disabled]="removing()" (click)="onCancelRemove()">ביטול</ui-button>
+        <ui-button [loading]="removing()" tone="danger" (click)="onConfirmRemove()">הסרה</ui-button>
+        <ui-button variant="secondary" [disabled]="removing()" (click)="onCancelRemove()">ביטול</ui-button>
       </div>
     </div>
   }

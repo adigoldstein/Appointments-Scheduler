@@ -6,6 +6,7 @@
     [opened]="isDesktop() || sidenavOpen()"
     (closed)="sidenavOpen.set(false)"
   >
+    <aside class="shell__nav-aside" aria-label="תפריט">
     <div class="shell__nav-user">
       <span class="shell__nav-user-name">{{ navigation.userDisplayName() }}</span>
       @if (navigation.userSubtitle()) {
@@ -26,6 +27,7 @@
         </a>
       }
     </nav>
+    </aside>
   </mat-sidenav>
 
   <mat-sidenav-content class="shell__content">
@@ -37,7 +39,7 @@
       menuControlsId="shell-nav"
       (menuToggle)="toggleNav()"
     >
-      <ui-button variant="ghost" size="sm" (click)="onLogout()">התנתקות</ui-button>
+      <ui-button variant="secondary" size="sm" (click)="onLogout()">התנתקות</ui-button>
     </ui-header>
 
     <main class="shell__main" [class.shell__main--assistant]="isClient()">

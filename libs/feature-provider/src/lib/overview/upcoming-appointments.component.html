@@ -24,10 +24,15 @@
         </h3>
         <ul class="upcoming__list">
           @for (appointment of group.appointments; track appointment.id) {
-            <li class="upcoming__item">
+            <li class="upcoming__item" [class.upcoming__item--series]="!!appointment.recurringRuleId">
               <span class="upcoming__time" dir="ltr">{{ timeRange(appointment.start, appointment.end) }}</span>
               <span class="upcoming__name">{{ appointment.client.name }}</span>
-              <span class="upcoming__type">{{ appointment.meetingType.name }}</span>
+              <span class="upcoming__type"
+                >{{ appointment.meetingType.name }}
+                @if (appointment.recurringRuleId) {
+                  <span class="upcoming__series"><span aria-hidden="true">↻</span> סדרה</span>
+                }</span
+              >
             </li>
           }
         </ul>

@@ -42,23 +42,23 @@
   background: var(--color-primary-hover);
 }
 
+.ui-button--primary.ui-button--danger {
+  background: var(--color-danger);
+  color: var(--color-primary-contrast);
+}
+
+.ui-button--primary.ui-button--danger:hover:not(:disabled) {
+  background: var(--color-danger);
+  opacity: 0.9;
+}
+
 .ui-button--secondary {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 .ui-button--secondary:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-}
-
-.ui-button--ghost {
-  background: transparent;
-  border-color: var(--color-border-strong);
-  color: var(--color-text);
-}
-
-.ui-button--ghost:hover:not(:disabled) {
-  background: var(--color-surface-muted);
+  background: var(--color-accent-soft-strong);
 }
 
 .ui-button--sm {

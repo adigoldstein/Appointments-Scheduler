@@ -1,8 +1,6 @@
 :host {
   align-items: center;
-  background:
-    radial-gradient(circle at 50% -10%, rgba(63, 93, 69, 0.05), transparent 55%),
-    var(--color-surface);
+  background: var(--color-surface);
   display: grid;
   justify-items: center;
   min-height: 100dvh;
@@ -60,11 +58,8 @@
 
   .login-brand {
     align-content: center;
-    background:
-      radial-gradient(circle at 1px 1px, rgba(23, 21, 18, 0.06) 1px, transparent 0) 0 0 / 16px 16px,
-      radial-gradient(circle at 30% 15%, var(--color-accent-soft-strong), transparent 55%),
-      var(--color-accent-soft);
-    border-radius: var(--radius-xl);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-card);
     flex: 1 1 45%;
     gap: var(--space-3);
     justify-items: start;

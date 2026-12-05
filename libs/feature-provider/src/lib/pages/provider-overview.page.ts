@@ -13,6 +13,7 @@ import { type OpeningResponse } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
 import { NotificationsCardComponent } from '../overview/notifications-card.component';
+import { OverviewStatsComponent } from '../overview/overview-stats.component';
 import { RecurringSummaryComponent } from '../overview/recurring-summary.component';
 import { UpcomingAppointmentsComponent } from '../overview/upcoming-appointments.component';
 
@@ -27,6 +28,7 @@ import { UpcomingAppointmentsComponent } from '../overview/upcoming-appointments
   imports: [
     NotificationsCardComponent,
     OpeningDialogComponent,
+    OverviewStatsComponent,
     RecurringSummaryComponent,
     UiButtonComponent,
     UiCardComponent,
