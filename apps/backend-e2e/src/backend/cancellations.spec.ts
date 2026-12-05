@@ -327,6 +327,33 @@ describe('Cancellations and the shrink block (step 6b)', () => {
       expect(await eventsOf(booking.id)).toHaveLength(0);
     });
 
+    it('never blocks opening a closed day, even over a booking already outside hours', async () => {
+      await insertAppointment(a, friday, 600, 660); // no weekly hours on Friday, so already outside
+
+      await put(a.provider, {
+        windows: [...WEEKLY_WINDOWS, { weekday: FRIDAY, start: '09:00', end: '13:00' }],
+      }).expect(200);
+
+      const opened = (await weeklyOf(a)).filter((window) => window.weekday === FRIDAY);
+      expect(opened.map((window) => window.startTime.slice(0, 5))).toEqual(['09:00']);
+    });
+
+    it('does not let a booking that was already outside hours block an unrelated change to its day', async () => {
+      const orphan = await insertAppointment(a, workDay, 1200, 1230); // 20:00-20:30, outside 09:00-13:00
+
+      await put(a.provider, weekWith([{ start: '09:00', end: '12:00' }])).expect(200);
+
+      expect((await reload(orphan.id)).status).toBe('BOOKED');
+    });
+
+    it('still blocks a change that pushes a booking which fitted before outside the hours', async () => {
+      const booking = await insertAppointment(a, workDay, 600, 660); // 10:00-11:00, inside 09:00-13:00
+
+      const response = await put(a.provider, weekWith([{ start: '12:00', end: '13:00' }]));
+
+      await expectBlocked(response, [booking.id]);
+    });
+
     it('allows a change that keeps every booking inside a window', async () => {
       const booking = await insertAppointment(a, workDay, 600, 660);
 
