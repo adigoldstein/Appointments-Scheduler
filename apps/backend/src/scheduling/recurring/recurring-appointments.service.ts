@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, EntityManager, MoreThan } from 'typeorm';
+import { DataSource, EntityManager, MoreThan, MoreThanOrEqual } from 'typeorm';
 import {
   CreateRecurringAppointmentResponse,
+  EndRecurringAppointmentResponse,
   RecurringAppointment,
   RecurringPreviewResponse,
   RecurringRemovalPreviewResponse,
@@ -14,7 +15,7 @@ import {
 import { User } from '../../auth/entities/user.entity';
 import { ProviderSettings } from '../../provider-settings/entities/provider-settings.entity';
 import { hhmm, toLocalBooking, toScheduleAppointment } from '../availability/availability-data';
-import { israelNow } from '../availability/israel-time';
+import { fromIsraelTime, israelNow } from '../availability/israel-time';
 import { cancelAppointment } from '../booking/cancel-appointment';
 import { notifyClientOfSeries } from '../notifications/notify';
 import { CreateRecurringAppointmentDto } from '../dto/create-recurring-appointment.dto';
@@ -93,12 +94,76 @@ export class RecurringAppointmentsService {
     });
   }
 
-  /** What removing the rule would cancel: its `BOOKED` appointments that start after now. */
-  async removalPreview(providerId: string, ruleId: string): Promise<RecurringRemovalPreviewResponse> {
+  /**
+   * What removing the rule would cancel: its `BOOKED` appointments that start after now, or, with
+   * `fromDate`, from that Israel date on (the same set that ending the series from it cancels).
+   */
+  async removalPreview(
+    providerId: string,
+    ruleId: string,
+    fromDate?: string,
+  ): Promise<RecurringRemovalPreviewResponse> {
     const manager = this.dataSource.manager;
     await requireRule(manager, providerId, ruleId);
-    const appointments = (await futureBookings(manager, providerId, ruleId)).map(toLocalBooking).map(toScheduleAppointment);
+    const future = await futureBookings(manager, providerId, ruleId, fromDate);
+    const appointments = future.map(toLocalBooking).map(toScheduleAppointment);
     return { count: appointments.length, appointments };
+  }
+
+  /**
+   * Ends the series from a date: its `BOOKED` appointments from that date on are cancelled (each
+   * with its event), and the rule's last date becomes the day before. The rule itself stays. The
+   * appointments before the date that stay booked are unlinked from it: they become regular ones.
+   */
+  endFrom(
+    providerId: string,
+    actorId: string,
+    ruleId: string,
+    fromDate: string,
+  ): Promise<EndRecurringAppointmentResponse> {
+    return this.dataSource.transaction(async (manager) => {
+      await requireSettings(manager, providerId, true);
+      const rule = await requireRule(manager, providerId, ruleId);
+
+      if (!isValidDate(fromDate)) {
+        throw new BadRequestException('fromDate is not a real date');
+      }
+      if (fromDate < israelNow().today) {
+        throw new BadRequestException('fromDate is in the past');
+      }
+      if (fromDate <= rule.startDate) {
+        throw new BadRequestException('fromDate is on or before the first date of the series; delete the series instead');
+      }
+
+      const future = await futureBookings(manager, providerId, ruleId, fromDate);
+      for (const appointment of future) {
+        await cancelAppointment(manager, appointment, actorId);
+      }
+
+      // A rule that already ends before the date keeps its own end.
+      if (!rule.endDate || rule.endDate >= fromDate) {
+        rule.endDate = previousDate(fromDate);
+        await manager.save(rule);
+      }
+
+      // The appointments that stay booked are no longer part of the series: they become regular ones.
+      await manager.update(
+        AppointmentEntity,
+        { providerId, recurringAppointmentId: ruleId, status: 'BOOKED' },
+        { recurringAppointmentId: null },
+      );
+
+      // ONE notification for the whole series, saying from which date it stops.
+      await notifyClientOfSeries(manager, {
+        clientId: rule.clientId,
+        recurringAppointmentId: rule.id,
+        kind: 'CANCELLED',
+        actorId,
+        series: { ...toSeriesCopy(rule), endsFrom: fromDate },
+      });
+
+      return { cancelled: future.length, endDate: rule.endDate };
+    });
   }
 
   /**
@@ -148,12 +213,30 @@ async function requireRule(
   return rule;
 }
 
-function futureBookings(manager: EntityManager, providerId: string, ruleId: string): Promise<AppointmentEntity[]> {
+/**
+ * The rule's `BOOKED` appointments that have not started yet, and from `fromDate` (Israel time) on
+ * when it is given. The later of the two bounds wins.
+ */
+function futureBookings(
+  manager: EntityManager,
+  providerId: string,
+  ruleId: string,
+  fromDate?: string,
+): Promise<AppointmentEntity[]> {
+  const now = new Date();
+  const from = fromDate ? fromIsraelTime(fromDate, 0) : null;
+  const startsAt = from && from > now ? MoreThanOrEqual(from) : MoreThan(now);
   return manager.find(AppointmentEntity, {
-    where: { providerId, recurringAppointmentId: ruleId, status: 'BOOKED', startsAt: MoreThan(new Date()) },
+    where: { providerId, recurringAppointmentId: ruleId, status: 'BOOKED', startsAt },
     relations: { client: true, meetingType: true },
     order: { startsAt: 'ASC' },
   });
+}
+
+/** The calendar day before a YYYY-MM-DD date (plain date arithmetic; no time zone involved). */
+function previousDate(date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
 }
 
 /**

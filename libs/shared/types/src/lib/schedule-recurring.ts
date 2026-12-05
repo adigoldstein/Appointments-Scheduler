@@ -55,3 +55,23 @@ export interface CreateRecurringAppointmentResponse {
   rule: RecurringAppointment;
   dates: RecurringDateResult[];
 }
+
+/** `POST /schedule/recurring-appointments/:ruleId/end` body: the series takes no date from this one on. */
+export interface EndRecurringAppointmentRequest {
+  /** The first date that is cancelled and no longer taken, YYYY-MM-DD (Israel time). */
+  fromDate: string;
+}
+
+/** `POST /schedule/recurring-appointments/:ruleId/end` response. */
+export interface EndRecurringAppointmentResponse {
+  /** How many future appointments were cancelled. */
+  cancelled: number;
+  /** The rule's last date after the change, YYYY-MM-DD; null when the rule has no end. */
+  endDate: string | null;
+}
+
+/** Query of `GET /schedule/recurring-appointments/:ruleId/removal-preview`: from this date on; default is from now. */
+export interface RecurringRemovalPreviewQuery {
+  /** YYYY-MM-DD (Israel time). */
+  fromDate?: string;
+}

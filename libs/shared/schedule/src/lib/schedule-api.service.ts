@@ -13,6 +13,8 @@ import {
   CreateRecurringAppointmentRequest,
   CreateRecurringAppointmentResponse,
   CreateMeetingTypeRequest,
+  EndRecurringAppointmentRequest,
+  EndRecurringAppointmentResponse,
   ExtraWindow,
   MarkAllReadResponse,
   MeetingType,
@@ -145,11 +147,24 @@ export class ScheduleApiService {
       .pipe(this.announceChange());
   }
 
-  /** The future appointments that deleting the rule would cancel; nothing is changed. */
-  getRecurringRemovalPreview(ruleId: string): Observable<RecurringRemovalPreviewResponse> {
+  /**
+   * The future appointments that deleting the rule would cancel; nothing is changed. With `fromDate`
+   * (YYYY-MM-DD), the ones that ending the series from that date would cancel.
+   */
+  getRecurringRemovalPreview(ruleId: string, fromDate?: string): Observable<RecurringRemovalPreviewResponse> {
+    const params = fromDate ? new HttpParams().set('fromDate', fromDate) : undefined;
     return this.http.get<RecurringRemovalPreviewResponse>(
       this.url(`recurring-appointments/${ruleId}/removal-preview`),
+      { params },
     );
+  }
+
+  /** Ends the series from a date: cancels its appointments from that date on and sets its last date. */
+  endRecurring(ruleId: string, fromDate: string): Observable<EndRecurringAppointmentResponse> {
+    const body: EndRecurringAppointmentRequest = { fromDate };
+    return this.http
+      .post<EndRecurringAppointmentResponse>(this.url(`recurring-appointments/${ruleId}/end`), body)
+      .pipe(this.announceChange());
   }
 
   /** Deletes the rule and cancels its future appointments; past ones stay. */

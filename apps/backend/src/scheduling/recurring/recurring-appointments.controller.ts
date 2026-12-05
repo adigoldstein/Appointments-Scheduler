@@ -8,11 +8,12 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
- 
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
   CreateRecurringAppointmentResponse,
+  EndRecurringAppointmentResponse,
   RecurringAppointment,
   RecurringPreviewResponse,
   RecurringRemovalPreviewResponse,
@@ -25,6 +26,8 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { AuthenticatedUserPayload } from '../../auth/interfaces';
 import { CreateRecurringAppointmentDto } from '../dto/create-recurring-appointment.dto';
+import { EndRecurringAppointmentDto } from '../dto/end-recurring-appointment.dto';
+import { RecurringRemovalPreviewQueryDto } from '../dto/recurring-removal-preview.query';
 import { RecurringAppointmentsService } from './recurring-appointments.service';
 
 /** Recurring rules (ADR-0009). Provider only; the Provider is the logged-in user. */
@@ -61,13 +64,25 @@ export class RecurringAppointmentsController {
     return this.recurringAppointmentsService.create(actor.userId, actor.userId, dto);
   }
 
-  /** Nothing is changed: the future appointments that removing the rule would cancel. */
+  /** Nothing is changed: the future appointments that removing the rule (or ending it from `fromDate`) would cancel. */
   @Get(':ruleId/removal-preview')
   async removalPreview(
     @Param('ruleId', ParseUUIDPipe) ruleId: string,
+    @Query() query: RecurringRemovalPreviewQueryDto,
     @CurrentUser() actor: AuthenticatedUserPayload,
   ): Promise<RecurringRemovalPreviewResponse> {
-    return this.recurringAppointmentsService.removalPreview(actor.userId, ruleId);
+    return this.recurringAppointmentsService.removalPreview(actor.userId, ruleId, query.fromDate);
+  }
+
+  /** Ends the series from a date: cancels its appointments from that date on and sets its last date. */
+  @Post(':ruleId/end')
+  @HttpCode(HttpStatus.OK)
+  async endFrom(
+    @Param('ruleId', ParseUUIDPipe) ruleId: string,
+    @Body() dto: EndRecurringAppointmentDto,
+    @CurrentUser() actor: AuthenticatedUserPayload,
+  ): Promise<EndRecurringAppointmentResponse> {
+    return this.recurringAppointmentsService.endFrom(actor.userId, actor.userId, ruleId, dto.fromDate);
   }
 
   /** Cancels the rule's future appointments and deletes the rule, in one transaction. */

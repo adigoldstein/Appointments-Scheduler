@@ -11,9 +11,12 @@ export function notificationText(item: NotificationItem): string {
 
   if (series) {
     const weekday = weekdayName(addDays(A_SUNDAY, series.weekday));
-    return item.kind === 'CANCELLED'
-      ? `${name} ביטל/ה את הסדרה`
-      : `${name} קבע/ה סדרה: ${weekday} בשעה ${series.startTime}`;
+    if (item.kind === 'CANCELLED') {
+      return series.endsFrom
+        ? `${name} ביטל/ה את הסדרה מ-${shortDate(series.endsFrom)}`
+        : `${name} ביטל/ה את הסדרה`;
+    }
+    return `${name} קבע/ה סדרה: ${weekday} בשעה ${series.startTime}`;
   }
 
   if (!appointment) {

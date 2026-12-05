@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ScheduleApiService, israelToday } from '@app/shared/schedule';
+import { shortDate } from '@app/shared/schedule-components';
 import type {
   CreateRecurringAppointmentResponse,
   MeetingType,
@@ -66,6 +67,14 @@ export class RecurringSectionComponent {
   protected readonly deleting = signal(false);
   protected readonly deleteError = signal<string | null>(null);
 
+  /** The first date the delete popup's "end from a date" takes, and what ending from it would cancel. */
+  protected readonly endFromDate = signal('');
+  protected readonly endPreview = signal<{ count: number; fromDate: string } | null>(null);
+  protected readonly endPreviewing = signal(false);
+  protected readonly ending = signal(false);
+  protected readonly endError = signal<string | null>(null);
+  protected readonly shortDate = shortDate;
+
   protected onOpenAdd(): void {
     this.statusMessage.set(null);
     this.actionError.set(null);
@@ -93,6 +102,9 @@ export class RecurringSectionComponent {
     this.statusMessage.set(null);
     this.actionError.set(null);
     this.deleteError.set(null);
+    this.endFromDate.set('');
+    this.endPreview.set(null);
+    this.endError.set(null);
     this.previewingId.set(rule.id);
     this.scheduleApi
       .getRecurringRemovalPreview(rule.id)
@@ -105,6 +117,77 @@ export class RecurringSectionComponent {
         error: (error: unknown) => {
           this.previewingId.set(null);
           this.actionError.set(toScheduleErrorMessage(error));
+
+          if (httpStatus(error) === 404) {
+            this.rules.reload();
+          }
+        },
+      });
+  }
+
+  protected onEndDateChange(value: string): void {
+    this.endFromDate.set(value);
+    this.endPreview.set(null);
+    this.endError.set(null);
+  }
+
+  /** Counts what ending the series from the chosen date would cancel; nothing is changed. */
+  protected onPreviewEnd(rule: RecurringAppointment): void {
+    const fromDate = this.endFromDate();
+
+    if (!fromDate || this.endPreviewing()) {
+      return;
+    }
+
+    this.endError.set(null);
+    this.endPreviewing.set(true);
+    this.scheduleApi
+      .getRecurringRemovalPreview(rule.id, fromDate)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (preview) => {
+          this.endPreviewing.set(false);
+          this.endPreview.set({ count: preview.count, fromDate });
+        },
+        error: (error: unknown) => {
+          this.endPreviewing.set(false);
+          this.endError.set(toScheduleErrorMessage(error));
+
+          if (httpStatus(error) === 404) {
+            this.rules.reload();
+          }
+        },
+      });
+  }
+
+  /** Ends the series from the previewed date: its later appointments are cancelled, earlier ones stay. */
+  protected onConfirmEnd(rule: RecurringAppointment): void {
+    const preview = this.endPreview();
+
+    if (!preview || this.ending()) {
+      return;
+    }
+
+    this.ending.set(true);
+    this.endError.set(null);
+    this.scheduleApi
+      .endRecurring(rule.id, preview.fromDate)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.ending.set(false);
+          this.deleteTarget.set(null);
+          this.statusMessage.set(
+            `הסדרה של ${rule.client.name} מסתיימת לפני ${shortDate(preview.fromDate)}. ` +
+              (result.cancelled === 0
+                ? 'לא בוטלו תורים עתידיים.'
+                : `בוטלו ${result.cancelled === 1 ? 'תור עתידי אחד' : `${result.cancelled} תורים עתידיים`}.`),
+          );
+          this.rules.reload();
+        },
+        error: (error: unknown) => {
+          this.ending.set(false);
+          this.endError.set(toScheduleErrorMessage(error));
 
           if (httpStatus(error) === 404) {
             this.rules.reload();

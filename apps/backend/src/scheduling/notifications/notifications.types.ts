@@ -6,6 +6,8 @@ export interface NotificationSeriesCopy {
   startTime: string;
   clientName: string;
   meetingTypeName: string;
+  /** Set when the series ended from this date on (YYYY-MM-DD); absent for a whole-series cancel. */
+  endsFrom?: string;
 }
 
 /** What a Client's action tells the Provider. */

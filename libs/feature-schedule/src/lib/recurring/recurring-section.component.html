@@ -66,7 +66,7 @@
   }
 }
 
-<ui-modal [open]="deleteTarget() !== null" title="מחיקת תור חוזר" (close)="onCancelDelete()">
+<ui-modal [open]="deleteTarget() !== null" title="ביטול תור חוזר" (close)="onCancelDelete()">
   @if (deleteTarget(); as target) {
     <div class="confirm">
       <p class="confirm__text">
@@ -89,6 +89,52 @@
         <ui-button [loading]="deleting()" (click)="onConfirmDelete()">מחיקה</ui-button>
         <ui-button variant="ghost" [disabled]="deleting()" (click)="onCancelDelete()">חזרה</ui-button>
       </div>
+
+      <section class="end" aria-labelledby="end-series-title">
+        <h3 class="end__title" id="end-series-title">או לסיים את הסדרה מתאריך מסוים</h3>
+        <p class="confirm__text">
+          תורים מאותו תאריך ואילך ייבוטלו. תורים שלפניו נשארים, והסדרה לא תיקח תאריכים מהתאריך הזה.
+        </p>
+        <label class="end__label">
+          מתאריך
+          <input
+            class="end__date"
+            type="date"
+            [min]="today()"
+            [value]="endFromDate()"
+            (change)="onEndDateChange($any($event.target).value)"
+          />
+        </label>
+        <div class="actions">
+          <ui-button
+            variant="secondary"
+            [loading]="endPreviewing()"
+            [disabled]="!endFromDate() || endPreviewing() || ending()"
+            (click)="onPreviewEnd(target.rule)"
+          >
+            בדיקה
+          </ui-button>
+        </div>
+        @if (endPreview(); as preview) {
+          <p class="confirm__text" role="status">
+            @if (preview.count === 0) {
+              לא ייבטלו תורים עתידיים מ-{{ shortDate(preview.fromDate) }}.
+            } @else if (preview.count === 1) {
+              ייבטל תור עתידי אחד, מ-{{ shortDate(preview.fromDate) }}.
+            } @else {
+              ייבטלו {{ preview.count }} תורים עתידיים, מ-{{ shortDate(preview.fromDate) }}.
+            }
+          </p>
+          <div class="actions">
+            <ui-button [loading]="ending()" [disabled]="deleting()" (click)="onConfirmEnd(target.rule)">
+              סיום הסדרה מתאריך זה
+            </ui-button>
+          </div>
+        }
+        @if (endError()) {
+          <p class="error" role="alert">{{ endError() }}</p>
+        }
+      </section>
     </div>
   }
 </ui-modal>
