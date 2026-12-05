@@ -96,7 +96,7 @@
       למחוק את "{{ confirmDelete()?.name }}"? לא תהיה אפשרות לקבוע עוד פגישות מהסוג הזה.
     </p>
     <div class="actions">
-      <ui-button [loading]="pending()" (click)="onConfirmDelete()">מחיקה</ui-button>
+      <ui-button [loading]="pending()" tone="danger" (click)="onConfirmDelete()">מחיקה</ui-button>
       <ui-button variant="secondary" (click)="confirmDelete.set(null)">ביטול</ui-button>
     </div>
   </div>

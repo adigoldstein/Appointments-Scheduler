@@ -203,7 +203,7 @@
         <p class="week__error" role="alert">{{ removeError() }}</p>
       }
       <div class="week__confirm-actions">
-        <ui-button [loading]="removing()" (click)="onConfirmRemove()">הסרה</ui-button>
+        <ui-button [loading]="removing()" tone="danger" (click)="onConfirmRemove()">הסרה</ui-button>
         <ui-button variant="secondary" [disabled]="removing()" (click)="onCancelRemove()">ביטול</ui-button>
       </div>
     </div>

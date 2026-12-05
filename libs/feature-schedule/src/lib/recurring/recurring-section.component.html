@@ -86,7 +86,7 @@
         <p class="error" role="alert">{{ deleteError() }}</p>
       }
       <div class="actions">
-        <ui-button [loading]="deleting()" (click)="onConfirmDelete()">מחיקה</ui-button>
+        <ui-button [loading]="deleting()" tone="danger" (click)="onConfirmDelete()">מחיקה</ui-button>
         <ui-button variant="secondary" [disabled]="deleting()" (click)="onCancelDelete()">חזרה</ui-button>
       </div>
 

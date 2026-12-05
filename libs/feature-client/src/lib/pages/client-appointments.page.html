@@ -73,7 +73,7 @@
       </dl>
       <div class="mine__actions">
         <ui-button variant="secondary" [disabled]="cancelling()" (click)="onDismissCancel()">חזרה</ui-button>
-        <ui-button [loading]="cancelling()" (click)="onConfirmCancel()">כן, לבטל</ui-button>
+        <ui-button [loading]="cancelling()" tone="danger" (click)="onConfirmCancel()">כן, לבטל</ui-button>
       </div>
     </ui-modal>
   }

@@ -42,6 +42,16 @@
   background: var(--color-primary-hover);
 }
 
+.ui-button--primary.ui-button--danger {
+  background: var(--color-danger);
+  color: var(--color-primary-contrast);
+}
+
+.ui-button--primary.ui-button--danger:hover:not(:disabled) {
+  background: var(--color-danger);
+  opacity: 0.9;
+}
+
 .ui-button--secondary {
   background: var(--color-accent-soft);
   color: var(--color-accent);
