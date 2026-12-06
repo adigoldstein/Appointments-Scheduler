@@ -30,6 +30,8 @@ export interface PendingActionPreview {
   date: string;
   start: string;
   meetingType: string;
+  /** The Provider's proposals only: the client's label (never the name). */
+  client?: string;
   otherDetails: {
     weekday: string;
     end: string;

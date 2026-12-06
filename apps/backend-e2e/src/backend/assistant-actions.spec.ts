@@ -340,12 +340,13 @@ describeActions('Assistant pending actions (step A2)', undefined, (ctx) => {
       await h.confirm(actionId, ctx.a.client).expect(201);
     });
 
-    it('gives a Provider or Admin 403 and no token 401 on confirm and discard, and writes nothing', async () => {
+    it('gives an Admin 403, another Provider 404 (not theirs) and no token 401 on confirm and discard, and writes nothing', async () => {
       h.scriptBookingProposal();
       const { actionId } = (await h.chat(ctx.a.client)).body.pendingActions[0];
 
       for (const call of [h.confirm, h.discard]) {
-        await call(actionId, ctx.a.provider).expect(403);
+        // Providers may confirm their own proposals now; a Client's proposal is "not found" to them.
+        await call(actionId, ctx.a.provider).expect(404);
         await call(actionId, ctx.admin).expect(403);
         await call(actionId).expect(401);
       }
@@ -440,7 +441,7 @@ describeActions('Assistant pending actions (step A2)', undefined, (ctx) => {
 
       await second(ctx.a.client).expect(200);
 
-      expect(ctx.fake.requests[0].system).toContain('הלקוח דחה את ההצעה לקביעת התור');
+      expect(ctx.fake.requests[0].system).toContain('המשתמש דחה את ההצעה לקביעת התור');
       expect(ctx.fake.requests[0].system).toContain('לא בוצע שינוי');
     });
 

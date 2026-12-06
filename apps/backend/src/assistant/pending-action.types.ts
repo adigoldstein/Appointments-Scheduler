@@ -3,7 +3,9 @@ import type { PendingActionPreview } from '@app/shared/types';
 /** The exact, already-resolved inputs of a write. Real ids only: the model never supplies them. */
 export type PendingActionData =
   | { kind: 'booking'; meetingTypeId: string; date: string; start: string }
-  | { kind: 'cancel'; appointmentId: string };
+  | { kind: 'cancel'; appointmentId: string }
+  | { kind: 'provider-booking'; clientId: string; meetingTypeId: string; date: string; start: string }
+  | { kind: 'provider-cancel'; appointmentId: string };
 
 /** `processing` while a confirm is running (so a second click cannot start another write). */
 export type PendingActionStatus = 'pending' | 'processing' | 'used' | 'discarded';

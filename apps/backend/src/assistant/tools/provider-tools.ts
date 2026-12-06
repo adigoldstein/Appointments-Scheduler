@@ -1,15 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { DATE_PATTERN, Role, TIME_OF_DAY_PATTERN } from '@app/shared/types';
+import { DATE_PATTERN, Role, TIME_OF_DAY_PATTERN, toMinutes } from '@app/shared/types';
 import { AuthService } from '../../auth/auth.service';
 import { AuthenticatedUserPayload } from '../../auth/interfaces/authenticated-user-payload.interface';
+import { AppointmentsService } from '../../scheduling/appointments/appointments.service';
 import { AvailabilityService } from '../../scheduling/availability/availability.service';
 import { CreateRecurringAppointmentDto } from '../../scheduling/dto/create-recurring-appointment.dto';
 import { RecurringAppointmentsService } from '../../scheduling/recurring/recurring-appointments.service';
 import { ScheduleSettingsService } from '../../scheduling/schedule-settings.service';
 import { AssistantTool, ToolContext, ToolInputError } from '../assistant.types';
+import { LabelKind } from '../label-mapper';
+import { PendingActionStore } from '../pending-action.store';
 import { hebrewWeekday } from './client-tools';
+import { proposeAction } from './propose';
 
-/** The Provider's READ tools (phase B1). Each one calls an existing service with the logged-in Provider's id. */
+/**
+ * The Provider's tools: reads (phase B1) and proposals (phase B2). Each one calls an existing service
+ * with the logged-in Provider's id. A proposal checks the request with the real service and stores it;
+ * the write happens only when the Provider confirms it.
+ */
 @Injectable()
 export class ProviderAssistantTools {
   constructor(
@@ -17,6 +25,8 @@ export class ProviderAssistantTools {
     private readonly recurring: RecurringAppointmentsService,
     private readonly settings: ScheduleSettingsService,
     private readonly auth: AuthService,
+    private readonly appointments: AppointmentsService,
+    private readonly pending: PendingActionStore,
   ) {}
 
   tools(): AssistantTool[] {
@@ -27,6 +37,8 @@ export class ProviderAssistantTools {
       this.listClients(),
       this.listSeries(),
       this.previewSeries(),
+      this.proposeBooking(),
+      this.proposeCancel(),
     ];
   }
 
@@ -206,10 +218,94 @@ export class ProviderAssistantTools {
       },
     };
   }
+
+  private proposeBooking(): AssistantTool {
+    return {
+      definition: {
+        name: 'propose_booking',
+        description:
+          "Propose booking one appointment with one of the Provider's clients. This does NOT book anything: the server checks the proposal " +
+          '(real date, allowed meeting type, free start, no clash with a recurring series) and stores it, and the Provider must press the ' +
+          'confirm button. Returns a preview with actionId. Never tell the Provider the appointment is booked. ' +
+          'client is the label from list_clients, meetingType the label from list_meeting_types; date and start must come from find_gaps results.',
+        input_schema: {
+          type: 'object',
+          properties: {
+            client: { type: 'string', description: 'Label of the client, from list_clients' },
+            meetingType: { type: 'string', description: 'Label of the meeting type, from list_meeting_types' },
+            date: { type: 'string', pattern: DATE_PATTERN.source, description: 'Date, YYYY-MM-DD' },
+            start: { type: 'string', pattern: TIME_OF_DAY_PATTERN.source, description: 'Start time, HH:MM' },
+          },
+          required: ['client', 'meetingType', 'date', 'start'],
+          additionalProperties: false,
+        },
+      },
+      run: async (input, context) => {
+        const clientId = resolveLabel(context.labels, 'client', input['client']);
+        const meetingTypeId = resolveLabel(context.labels, 'meetingType', input['meetingType']);
+        const date = String(input['date']);
+        const start = String(input['start']);
+        // Same checks as the real booking; throws the same errors, writes nothing.
+        const checked = await this.appointments.previewCreate(context.userId, { clientId, meetingTypeId, date, start });
+
+        return proposeAction(this.pending, context, { kind: 'provider-booking', clientId, meetingTypeId, date, start }, {
+          kind: 'booking',
+          date: checked.date,
+          start: checked.start,
+          meetingType: checked.meetingType.name,
+          client: context.labels.clientLabel(checked.client.id, checked.client.name),
+          otherDetails: {
+            weekday: hebrewWeekday(checked.date),
+            end: checked.end,
+            lengthMinutes: checked.meetingType.lengthMinutes,
+          },
+        });
+      },
+    };
+  }
+
+  private proposeCancel(): AssistantTool {
+    return {
+      definition: {
+        name: 'propose_cancel',
+        description:
+          "Propose cancelling one of the Provider's appointments. This does NOT cancel anything: the server checks the proposal " +
+          "(the Provider's own, still booked, not started) and stores it, and the Provider must press the confirm button. " +
+          'Returns a preview with actionId. Never tell the Provider the appointment is cancelled. ' +
+          'appointment is the label from get_week (for example "תור 1"); call get_week first.',
+        input_schema: {
+          type: 'object',
+          properties: {
+            appointment: { type: 'string', description: 'Label of the appointment, from get_week' },
+          },
+          required: ['appointment'],
+          additionalProperties: false,
+        },
+      },
+      run: async (input, context) => {
+        const appointmentId = resolveLabel(context.labels, 'appointment', input['appointment']);
+        // Same checks as the real cancel; throws the same errors, writes nothing.
+        const checked = await this.appointments.previewCancel(context.userId, appointmentId);
+
+        return proposeAction(this.pending, context, { kind: 'provider-cancel', appointmentId }, {
+          kind: 'cancel',
+          date: checked.date,
+          start: checked.start,
+          meetingType: checked.meetingType.name,
+          client: context.labels.clientLabel(checked.client.id, checked.client.name),
+          otherDetails: {
+            weekday: hebrewWeekday(checked.date),
+            end: checked.end,
+            lengthMinutes: toMinutes(checked.end) - toMinutes(checked.start),
+          },
+        });
+      },
+    };
+  }
 }
 
 /** The label the model sent back, converted to the real id. A label this request never issued is refused. */
-function resolveLabel(labels: ToolContext['labels'], kind: 'client' | 'meetingType', label: unknown): string {
+function resolveLabel(labels: ToolContext['labels'], kind: LabelKind, label: unknown): string {
   const id = typeof label === 'string' ? labels.resolve(kind, label) : null;
 
   if (!id) {
