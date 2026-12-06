@@ -9,9 +9,9 @@ import { AssistantLimitGuard } from './assistant-limit.guard';
 import { AssistantService } from './assistant.service';
 import { AssistantMessagesDto } from './dto/assistant-messages.dto';
 
-/** The Client's chat assistant (phase A). CLIENT only; Provider and Admin get 403. */
+/** The chat assistant (phases A and B): the Client's or the Provider's own tools. Admin gets 403. */
 @UseGuards(JwtAuthGuard, RolesGuard, AssistantLimitGuard)
-@Roles(Role.CLIENT)
+@Roles(Role.CLIENT, Role.PROVIDER)
 @Controller('assistant')
 export class AssistantController {
   constructor(private readonly assistantService: AssistantService) {}

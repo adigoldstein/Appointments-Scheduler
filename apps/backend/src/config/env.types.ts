@@ -15,4 +15,10 @@ export interface EnvironmentVariables {
   BCRYPT_SALT_ROUNDS: number;
   /** The Anthropic API key for the assistant; read only here, never logged or sent to the browser. */
   ANTHROPIC_API_KEY: string;
+  /** The assistant's limits (assistant-limits.constants.ts has the defaults and ranges). */
+  ASSISTANT_DAILY_LIMIT: number;
+  ASSISTANT_MAX_TOOL_CALLS: number;
+  ASSISTANT_MAX_OUTPUT_TOKENS: number;
+  ASSISTANT_MODEL_TIMEOUT_MS: number;
+  ASSISTANT_MODEL_RETRIES: number;
 }

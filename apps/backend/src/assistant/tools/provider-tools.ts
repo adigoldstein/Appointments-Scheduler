@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DATE_PATTERN, Role, TIME_OF_DAY_PATTERN, toMinutes } from '@app/shared/types';
 import { AuthService } from '../../auth/auth.service';
-import { AuthenticatedUserPayload } from '../../auth/interfaces/authenticated-user-payload.interface';
 import { AppointmentsService } from '../../scheduling/appointments/appointments.service';
 import { AvailabilityService } from '../../scheduling/availability/availability.service';
 import { CreateRecurringAppointmentDto } from '../../scheduling/dto/create-recurring-appointment.dto';
@@ -28,6 +27,13 @@ export class ProviderAssistantTools {
     private readonly appointments: AppointmentsService,
     private readonly pending: PendingActionStore,
   ) {}
+
+  /** The Provider's active clients (real ids and display names). The caller decides what may be shown, and to whom. */
+  async activeClients(userId: string): Promise<Array<{ id: string; name: string }>> {
+    const page = await this.auth.listUsers({ status: 'active', limit: 50 }, { userId, role: Role.PROVIDER });
+
+    return page.items.map((client) => ({ id: client.id, name: `${client.firstName} ${client.lastName}` }));
+  }
 
   tools(): AssistantTool[] {
     return [
@@ -146,12 +152,10 @@ export class ProviderAssistantTools {
         input_schema: { type: 'object', properties: {}, additionalProperties: false },
       },
       run: async (_input, context) => {
-        const page = await this.auth.listUsers({ status: 'active', limit: 50 }, actorOf(context));
+        const clients = await this.activeClients(context.userId);
 
         return {
-          clients: page.items.map((client) => ({
-            label: context.labels.clientLabel(client.id, `${client.firstName} ${client.lastName}`),
-          })),
+          clients: clients.map((client) => ({ label: context.labels.clientLabel(client.id, client.name) })),
         };
       },
     };
@@ -313,9 +317,4 @@ function resolveLabel(labels: ToolContext['labels'], kind: LabelKind, label: unk
   }
 
   return id;
-}
-
-/** The actor the existing user-list service expects: the logged-in Provider, never a value from the model. */
-function actorOf(context: ToolContext): AuthenticatedUserPayload {
-  return { userId: context.userId, role: Role.PROVIDER };
 }

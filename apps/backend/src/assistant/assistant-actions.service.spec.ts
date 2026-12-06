@@ -2,12 +2,14 @@ import { ConflictException, HttpException, NotFoundException } from '@nestjs/com
 import { AppointmentsService } from '../scheduling/appointments/appointments.service';
 import { ClientScheduleService } from '../scheduling/client/client-schedule.service';
 import { AssistantActionsService } from './assistant-actions.service';
+import { AssistantEventLog } from './assistant-event-log.service';
 import { ConfirmedOutcomeStore } from './confirmed-outcome.store';
 import { PendingActionStore } from './pending-action.store';
 
 describe('AssistantActionsService: the Provider\'s proposals', () => {
   const schedule = { createAppointment: jest.fn(), cancelAppointment: jest.fn() };
   const appointments = { create: jest.fn(), cancel: jest.fn() };
+  const events = { record: jest.fn() };
   let store: PendingActionStore;
   let outcomes: ConfirmedOutcomeStore;
   let service: AssistantActionsService;
@@ -38,6 +40,7 @@ describe('AssistantActionsService: the Provider\'s proposals', () => {
       schedule as unknown as ClientScheduleService,
       appointments as unknown as AppointmentsService,
       outcomes,
+      events as unknown as AssistantEventLog,
     );
   });
 

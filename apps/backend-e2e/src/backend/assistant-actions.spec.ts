@@ -3,7 +3,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { Role, addDays } from '@app/shared/types';
 import { User } from '../../../backend/src/auth/entities/user.entity';
-import { ASSISTANT_DAILY_LIMIT } from '../../../backend/src/assistant/assistant-limit.service';
+import { DEFAULT_ASSISTANT_DAILY_LIMIT } from '../../../backend/src/config/assistant-limits.constants';
 import { ModelClient } from '../../../backend/src/assistant/model-client';
 import { TOOL_FIRST_RULE, clientSystemPrompt } from '../../../backend/src/assistant/assistant-prompt';
 import { PENDING_ACTION_TTL } from '../../../backend/src/assistant/pending-action.store';
@@ -463,7 +463,7 @@ describeActions('Assistant pending actions (step A2)', undefined, (ctx) => {
       const { actionId } = (await h.chat(ctx.a.client)).body.pendingActions[0];
       ctx.fake.script = () => text('שלום');
 
-      for (let call = 2; call <= ASSISTANT_DAILY_LIMIT; call += 1) {
+      for (let call = 2; call <= DEFAULT_ASSISTANT_DAILY_LIMIT; call += 1) {
         await h.chat(ctx.a.client).expect(200);
       }
 

@@ -32,7 +32,7 @@ export class AssistantActionsController {
 
   @Post(':actionId/discard')
   @HttpCode(HttpStatus.OK)
-  discard(@Param('actionId') actionId: string, @CurrentUser() actor: AuthenticatedUserPayload): AssistantDiscardResult {
+  discard(@Param('actionId') actionId: string, @CurrentUser() actor: AuthenticatedUserPayload): Promise<AssistantDiscardResult> {
     return this.actions.discard(actor.userId, actionId);
   }
 }

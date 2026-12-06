@@ -41,4 +41,6 @@ export interface UiChatTexts {
   introTitle: string;
   introText: string;
   introItems: readonly string[];
+  /** The button that starts a new conversation (clears the chat). */
+  newChat: string;
 }

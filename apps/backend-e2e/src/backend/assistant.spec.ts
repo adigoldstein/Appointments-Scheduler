@@ -3,9 +3,9 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { Role, addDays, eachDate, weekdayOf } from '@app/shared/types';
 import { User } from '../../../backend/src/auth/entities/user.entity';
-import { ASSISTANT_DAILY_LIMIT } from '../../../backend/src/assistant/assistant-limit.service';
+import { DEFAULT_ASSISTANT_DAILY_LIMIT } from '../../../backend/src/config/assistant-limits.constants';
 import type { ModelToolResultBlock } from '../../../backend/src/assistant/assistant.types';
-import { MAX_TOOL_CALLS } from '../../../backend/src/assistant/assistant.service';
+import { DEFAULT_ASSISTANT_MAX_TOOL_CALLS } from '../../../backend/src/config/assistant-limits.constants';
 import { ModelClient } from '../../../backend/src/assistant/model-client';
 import { fromIsraelTime, israelNow } from '../../../backend/src/scheduling/availability/israel-time';
 import { ClientScheduleService } from '../../../backend/src/scheduling/client/client-schedule.service';
@@ -85,11 +85,72 @@ describe('Assistant, Client read tools (step A1)', () => {
   const contentOf = (block: ModelToolResultBlock) => JSON.parse(block.content) as Record<string, unknown>;
 
   describe('access', () => {
-    it('refuses no token with 401 and Provider or Admin with 403, without calling the model', async () => {
+    it('refuses no token with 401 and Admin with 403, without calling the model', async () => {
       await ask(undefined).expect(401);
-      await ask(a.provider).expect(403);
       await ask(admin).expect(403);
       expect(fake.requests).toHaveLength(0);
+    });
+
+    it('answers a Provider with the Provider tools only', async () => {
+      await ask(a.provider).expect(200);
+
+      const names = fake.requests[0].tools.map((tool) => tool.name);
+      expect(names).toContain('propose_booking');
+      expect(names).toContain('get_week');
+      expect(names).not.toContain('get_free_times');
+    });
+  });
+
+  describe('the log', () => {
+    const logged = (userId: string) =>
+      dataSource.query(
+        'SELECT kind, outcome, stop_reason, block_types, error_name, http_status FROM assistant_events WHERE user_id = $1 ORDER BY created_at',
+        [userId],
+      ) as Promise<Array<Record<string, unknown>>>;
+
+    it('writes a failed reply with its reason and the stop reason, and no message text', async () => {
+      // A reply whose only block is reasoning: no text, so the request fails with 503.
+      fake.script = () => ({ content: [], inputTokens: 5, outputTokens: 2048, stopReason: 'max_tokens', blockTypes: ['thinking'] });
+
+      await ask(a.provider, { messages: [{ role: 'user', text: 'שלום לוג' }] }).expect(503);
+
+      const rows = await logged(a.provider.id);
+      expect(rows).toEqual([
+        expect.objectContaining({ kind: 'model_call', outcome: 'ok', stop_reason: 'max_tokens', block_types: 'thinking' }),
+        expect.objectContaining({ kind: 'request', outcome: 'no_reply' }),
+      ]);
+      expect(JSON.stringify(rows)).not.toContain('שלום לוג');
+    });
+
+    it('writes a successful reply with its tool calls as rows', async () => {
+      fake.script = (_request, call) => (call === 1 ? toolUse('list_meeting_types', {}) : text('נמצאו סוגי פגישה'));
+
+      await ask(a.provider).expect(200);
+
+      const rows = await logged(a.provider.id);
+      expect(rows).toEqual([
+        expect.objectContaining({ kind: 'model_call', outcome: 'ok' }),
+        expect.objectContaining({ kind: 'tool_call', outcome: 'ok' }),
+        expect.objectContaining({ kind: 'model_call', outcome: 'ok' }),
+        expect.objectContaining({ kind: 'request', outcome: 'ok' }),
+      ]);
+    });
+  });
+
+  describe('client names (Provider)', () => {
+    it('the model never sees a client name, and the reply reaches the browser with the name', async () => {
+      const name = `${a.client.firstName} ${a.client.lastName}`;
+      fake.script = (request) => {
+        // The model answers with the label it was given (whatever client the message named).
+        const lastUser = [...request.messages].reverse().find((message) => message.role === 'user');
+        const content = typeof lastUser?.content === 'string' ? lastUser.content : '';
+        return text(`הנה התורים של ${/לקוח \d+/.exec(content)?.[0] ?? 'לא נמצא'}`);
+      };
+
+      const response = await ask(a.provider, { messages: [{ role: 'user', text: `הצג את התורים של ${name}` }] }).expect(200);
+
+      expect(JSON.stringify(fake.requests[0].messages)).not.toContain(a.client.lastName);
+      expect(response.body.reply).toContain(name);
     });
   });
 
@@ -189,9 +250,9 @@ describe('Assistant, Client read tools (step A1)', () => {
       const response = await ask(a.client).expect(200);
 
       expect(response.body).toEqual({ reply: 'סיימתי', pendingActions: [] });
-      expect(spy).toHaveBeenCalledTimes(MAX_TOOL_CALLS);
-      expect(fake.requests).toHaveLength(MAX_TOOL_CALLS + 1);
-      expect(fake.requests[MAX_TOOL_CALLS].toolChoice).toBe('none');
+      expect(spy).toHaveBeenCalledTimes(DEFAULT_ASSISTANT_MAX_TOOL_CALLS);
+      expect(fake.requests).toHaveLength(DEFAULT_ASSISTANT_MAX_TOOL_CALLS + 1);
+      expect(fake.requests[DEFAULT_ASSISTANT_MAX_TOOL_CALLS].toolChoice).toBe('none');
     });
 
     it('answers 503 when the model fails, without leaking the error', async () => {
@@ -282,13 +343,13 @@ describe('Assistant, Client read tools (step A1)', () => {
 
   describe('daily limit', () => {
     it('answers the 21st request of the day with 429, per user', async () => {
-      for (let call = 1; call <= ASSISTANT_DAILY_LIMIT; call += 1) {
+      for (let call = 1; call <= DEFAULT_ASSISTANT_DAILY_LIMIT; call += 1) {
         await ask(a.client).expect(200);
       }
 
       const refusedResponse = await ask(a.client).expect(429);
       expect(refusedResponse.body.message).toBe('Daily assistant limit reached');
-      expect(fake.requests).toHaveLength(ASSISTANT_DAILY_LIMIT);
+      expect(fake.requests).toHaveLength(DEFAULT_ASSISTANT_DAILY_LIMIT);
 
       // Another user is not affected.
       await ask(b.client).expect(200);

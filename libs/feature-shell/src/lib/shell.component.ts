@@ -4,7 +4,12 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
-import { AssistantLauncherComponent, clearStoredHistory } from '@app/shared/assistant-components';
+import {
+  ASSISTANT_PROVIDER_TEXT,
+  ASSISTANT_TEXT,
+  AssistantLauncherComponent,
+  clearStoredHistory,
+} from '@app/shared/assistant-components';
 import { AuthApiService, SessionStore } from '@app/shared/auth';
 import { Role } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
@@ -41,8 +46,15 @@ export class ShellComponent {
 
   protected readonly sidenavOpen = signal(false);
 
-  /** The assistant is for Clients only (the floating button shows on every Client page). */
-  protected readonly isClient = computed(() => this.session.user()?.role === Role.CLIENT);
+  /** The assistant is for Clients and Providers (its own tools each); the floating button shows on every page of theirs. */
+  protected readonly hasAssistant = computed(() => {
+    const role = this.session.user()?.role;
+    return role === Role.CLIENT || role === Role.PROVIDER;
+  });
+
+  protected readonly assistantCopy = computed(() =>
+    this.session.user()?.role === Role.PROVIDER ? ASSISTANT_PROVIDER_TEXT : ASSISTANT_TEXT,
+  );
 
   protected readonly isDesktop = toSignal(
     this.breakpointObserver.observe(DESKTOP_BREAKPOINT).pipe(map((state) => state.matches)),

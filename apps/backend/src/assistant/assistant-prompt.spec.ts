@@ -1,4 +1,11 @@
-import { CHANGE_RULE, clientSystemPrompt } from './assistant-prompt';
+import { CHANGE_RULE, FORMAT_RULE, clientSystemPrompt, providerSystemPrompt } from './assistant-prompt';
+
+describe('system prompts formatting rule', () => {
+  it('gives both the Client and the Provider the same formatting rule', () => {
+    expect(clientSystemPrompt('2026-12-03')).toContain(FORMAT_RULE);
+    expect(providerSystemPrompt('2026-12-03')).toContain(FORMAT_RULE);
+  });
+});
 
 describe('clientSystemPrompt change rule', () => {
   const prompt = clientSystemPrompt('2026-12-03');

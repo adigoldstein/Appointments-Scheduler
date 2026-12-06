@@ -56,6 +56,10 @@ export interface ModelResponse {
   content: Array<ModelTextBlock | ModelToolUseBlock>;
   inputTokens: number;
   outputTokens: number;
+  /** Why the model stopped (for example `end_turn`, `max_tokens`). Logged when a reply has no text; never the content. */
+  stopReason?: string | null;
+  /** The types of every block the model sent, including the ones the client drops (for example `thinking`). */
+  blockTypes?: string[];
 }
 
 /** What a tool needs to run: the logged-in user (from the token, never from the model), this request's labels and its proposals. */

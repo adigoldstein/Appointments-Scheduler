@@ -168,6 +168,11 @@ export const AssistantStore = signalStore(
         });
       },
 
+      /** "שיחה חדשה": empties the chat and drops a response still on its way. The daily limit stays as it was. */
+      reset(): void {
+        patchState(store, (state) => ({ messages: [], sending: false, generation: state.generation + 1 }));
+      },
+
       /** Empties the chat (logout). A response still on its way is dropped. */
       clear(): void {
         patchState(store, (state) => ({

@@ -12,9 +12,17 @@
   >
     <div class="ui-chat__header">
       <h2 class="ui-chat__title">{{ texts().title }}</h2>
-      <button class="ui-chat__close" type="button" [attr.aria-label]="texts().close" (click)="closed.emit()">
-        <ui-icon name="close" />
-      </button>
+      <div class="ui-chat__header-actions">
+        @if (messages().length > 0) {
+          <button class="ui-chat__new" type="button" (click)="reset.emit()">
+            <ui-icon name="plus" />
+            <span>{{ texts().newChat }}</span>
+          </button>
+        }
+        <button class="ui-chat__close" type="button" [attr.aria-label]="texts().close" (click)="closed.emit()">
+          <ui-icon name="close" />
+        </button>
+      </div>
     </div>
 
     <div #log class="ui-chat__log" role="log" aria-live="polite" [attr.aria-label]="texts().logLabel">
@@ -32,15 +40,19 @@
 
       @for (message of messages(); track message.id) {
         <div class="ui-chat__turn" [class.ui-chat__turn--user]="message.role === 'user'">
-          <p
+          <div
             class="ui-chat__bubble"
             [class.ui-chat__bubble--user]="message.role === 'user'"
             [class.ui-chat__bubble--status]="message.tone === 'status'"
             [class.ui-chat__bubble--error]="message.tone === 'error'"
           >
             <span class="ui-chat__sr">{{ message.role === 'user' ? texts().userSays : texts().assistantSays }}</span>
-            {{ message.text }}
-          </p>
+            @if (message.role === 'assistant') {
+              <div class="ui-chat__text" [innerHTML]="formatted(message.text)"></div>
+            } @else {
+              {{ message.text }}
+            }
+          </div>
 
           @for (card of message.cards; track card.id) {
             <div class="ui-chat__card">

@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, inject, signal, viewChild } from '@angular/core';
 import { UiChatPanelComponent, type UiChatMessage } from '@app/ui/chat-panel';
 import { UiFloatingButtonComponent } from '@app/ui/floating-button';
-import { ASSISTANT_TEXT } from './assistant-messages';
+import { ASSISTANT_TEXT, type AssistantCopy } from './assistant-messages';
 import { cardDetails } from './assistant-card-details';
 import { AssistantStore } from './assistant.store';
 
 /**
- * The Client's assistant: wires the floating button and the chat panel (both presentational,
- * from libs/ui) to the assistant store. The panel is loaded only when the button is pressed
- * (`@defer`); the button itself is always there.
+ * The assistant (Client or Provider): wires the floating button and the chat panel (both
+ * presentational, from libs/ui) to the assistant store. The page passes its own copy. The panel is
+ * loaded only when the button is pressed (`@defer`); the button itself is always there.
  */
 @Component({
   selector: 'assistant-launcher',
@@ -19,7 +19,11 @@ import { AssistantStore } from './assistant.store';
 })
 export class AssistantLauncherComponent {
   protected readonly store = inject(AssistantStore);
-  protected readonly text = ASSISTANT_TEXT;
+  /** The Client's or the Provider's wording (`ASSISTANT_TEXT` or `ASSISTANT_PROVIDER_TEXT`). */
+  readonly copy = input<AssistantCopy>(ASSISTANT_TEXT);
+  protected get text(): AssistantCopy {
+    return this.copy();
+  }
   protected readonly opened = signal(false);
 
   private readonly button = viewChild.required<UiFloatingButtonComponent>('launcher');
