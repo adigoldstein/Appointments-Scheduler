@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
 import { SchedulingModule } from '../scheduling/scheduling.module';
 import { AnthropicModelClient } from './anthropic-model-client';
 import { AssistantActionsController } from './assistant-actions.controller';
@@ -11,10 +12,11 @@ import { ConfirmedOutcomeStore } from './confirmed-outcome.store';
 import { ModelClient } from './model-client';
 import { PENDING_ACTION_TTL, PENDING_ACTION_TTL_MS, PendingActionStore } from './pending-action.store';
 import { ClientAssistantTools } from './tools/client-tools';
+import { ProviderAssistantTools } from './tools/provider-tools';
 
 /** The AI assistant (docs/plans/assistant.md). Tools call the existing services; the model never touches the database. */
 @Module({
-  imports: [SchedulingModule],
+  imports: [SchedulingModule, AuthModule],
   controllers: [AssistantController, AssistantActionsController],
   providers: [
     AssistantService,
@@ -25,6 +27,7 @@ import { ClientAssistantTools } from './tools/client-tools';
     AssistantLimitService,
     AssistantLimitGuard,
     ClientAssistantTools,
+    ProviderAssistantTools,
     { provide: ModelClient, useClass: AnthropicModelClient },
   ],
 })

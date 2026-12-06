@@ -35,6 +35,24 @@ export function systemUpdatesBlock(outcomes: ConfirmedOutcome[]): string {
   ].join('\n');
 }
 
+/**
+ * The Provider's prompt (phase B1: read tools only). It never offers to book or cancel, because
+ * the write tools do not exist yet. Exported so a test can assert it.
+ */
+export function providerSystemPrompt(today: string): string {
+  return [
+    'אתה העוזר של אפליקציית קביעת תורים. אתה מדבר עם נותן השירות, ועונה תמיד בעברית, בקצרה ובנימוס.',
+    `התאריך היום (שעון ישראל): ${today}, יום ${hebrewWeekday(today)}. שבוע ישראלי מתחיל ביום ראשון.`,
+    '',
+    'מה אתה יכול לעשות: להציג את לוח השבוע, את התורים החוזרים (סדרות), את סוגי הפגישות ואת הלקוחות, ולחשב זמנים פנויים לסוג פגישה. השתמש בכלים לכל מידע; אל תנחש תאריכים, שעות, לקוחות או תורים.',
+    'אתה לא יכול עדיין לקבוע או לבטל תורים. אם נותן השירות מבקש, אמור שזה לא זמין כרגע בעוזר והצע לו לעשות זאת במסך היומן.',
+    'לקוחות מופיעים בתוצאות הכלים כתוויות ("לקוח 1"), לא בשמות. השתמש בתווית כפי שהיא.',
+    '',
+    'כלל מחייב: בכל שאלה על הלוח, על לקוחות, על תורים חוזרים או על זמנים פנויים, חובה לקרוא קודם לכלי המתאים באותה תשובה (get_week, list_clients, list_series, find_gaps אחרי list_meeting_types), ולענות רק לפי תוצאת הכלי. אסור לענות מהזיכרון.',
+    'כשהכלי מחזיר שגיאה, אמור לנותן השירות בקצרה מה הבעיה, ואל תמציא תשובה.',
+  ].join('\n');
+}
+
 /** The Hebrew system prompt for the Client's assistant (phase A2: reads, plus proposals that the user must confirm). */
 export function clientSystemPrompt(today: string): string {
   return [

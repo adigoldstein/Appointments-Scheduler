@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { AssistantReply, AssistantTurn, Role } from '@app/shared/types';
 import { israelNow } from '../scheduling/availability/israel-time';
-import { clientSystemPrompt, systemUpdatesBlock } from './assistant-prompt';
+import { clientSystemPrompt, providerSystemPrompt, systemUpdatesBlock } from './assistant-prompt';
 import {
   AssistantTool,
   ModelMessage,
@@ -21,6 +21,7 @@ import { ConfirmedOutcomeStore } from './confirmed-outcome.store';
 import { LabelMapper } from './label-mapper';
 import { ModelClient } from './model-client';
 import { ClientAssistantTools } from './tools/client-tools';
+import { ProviderAssistantTools } from './tools/provider-tools';
 import { validateToolInput } from './validate-tool-input';
 
 /** At most this many tool calls per user message (the cost and loop guard). */
@@ -39,19 +40,23 @@ export class AssistantService {
   constructor(
     private readonly model: ModelClient,
     private readonly clientTools: ClientAssistantTools,
+    private readonly providerTools: ProviderAssistantTools,
     private readonly outcomes: ConfirmedOutcomeStore,
   ) {}
 
   async reply(userId: string, role: Role, turns: AssistantTurn[]): Promise<AssistantReply> {
-    if (role !== Role.CLIENT) {
-      // The controller allows CLIENT only; provider tools come in phase B.
+    if (role !== Role.CLIENT && role !== Role.PROVIDER) {
+      // Admin gets no assistant (docs/plans/assistant.md, decision 5 of ADR-0010).
       throw new BadRequestException('The assistant is not available for this role');
     }
 
     const history = prepareHistory(turns);
-    const tools = this.clientTools.tools();
+    // Role-scoped tools: a Client never gets a Provider tool, and the other way round.
+    const isProvider = role === Role.PROVIDER;
+    const tools = isProvider ? this.providerTools.tools() : this.clientTools.tools();
     const context: ToolContext = { userId, role, labels: new LabelMapper(), proposals: [] };
-    const system = clientSystemPrompt(israelNow().today) + systemUpdatesBlock(this.outcomes.recent(userId));
+    const prompt = isProvider ? providerSystemPrompt(israelNow().today) : clientSystemPrompt(israelNow().today);
+    const system = prompt + systemUpdatesBlock(this.outcomes.recent(userId));
     const messages: ModelMessage[] = history.map((turn) => ({ role: turn.role, content: turn.text }));
     let toolCalls = 0;
     let inputTokens = 0;
