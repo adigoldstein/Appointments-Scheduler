@@ -39,11 +39,20 @@
 
       <label class="new-appointment__field">
         <span class="new-appointment__label">סוג פגישה</span>
-        <select class="new-appointment__input" formControlName="meetingTypeId">
-          @for (type of meetingTypes(); track type.id) {
-            <option [value]="type.id">{{ type.name }}</option>
-          }
-        </select>
+        <span class="new-appointment__select" [class.new-appointment__select--open]="meetingTypeOpen()">
+          <select
+            class="new-appointment__input"
+            formControlName="meetingTypeId"
+            (click)="onMeetingTypeClick()"
+            (change)="onMeetingTypeChosen()"
+            (blur)="meetingTypeOpen.set(false)"
+            (keydown.escape)="meetingTypeOpen.set(false)"
+          >
+            @for (type of meetingTypes(); track type.id) {
+              <option [value]="type.id">{{ type.name }}</option>
+            }
+          </select>
+        </span>
       </label>
 
       <div class="new-appointment__row">

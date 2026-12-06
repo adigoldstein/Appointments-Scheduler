@@ -26,14 +26,47 @@
   font-weight: var(--font-weight-medium);
 }
 
+.new-appointment__select {
+  display: block;
+  position: relative;
+
+  // A drawn chevron at the end edge: the native arrow sat on the edge with no room.
+  &::after {
+    border-bottom: 2px solid var(--color-text-secondary);
+    border-right: 2px solid var(--color-text-secondary);
+    content: '';
+    height: 0.45rem;
+    inset-inline-end: var(--space-4);
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform var(--duration-fast) var(--easing-standard);
+    width: 0.45rem;
+  }
+
+  // While the list is open the chevron turns to point up (the class is set by the dialog).
+  &--open::after {
+    transform: translateY(-30%) rotate(225deg);
+  }
+
+  // Room for the chevron on the end side: only the select, not the date and time inputs.
+  .new-appointment__input {
+    padding-inline-end: var(--space-10);
+  }
+}
+
 .new-appointment__input {
+  appearance: none;
   background: var(--color-surface);
   border: var(--border-width-thin) solid var(--color-border-strong);
   border-radius: var(--radius-md);
   color: var(--color-text);
+  display: block;
   font: inherit;
   max-width: 100%;
   padding: var(--space-2) var(--space-3);
+  width: 100%;
 }
 
 .new-appointment__clashes {
