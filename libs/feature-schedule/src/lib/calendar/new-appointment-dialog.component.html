@@ -46,7 +46,7 @@
             (click)="onMeetingTypeClick()"
             (change)="onMeetingTypeChosen()"
             (blur)="meetingTypeOpen.set(false)"
-            (keydown.escape)="meetingTypeOpen.set(false)"
+            (keydown.escape)="onMeetingTypeEscape($event)"
           >
             @for (type of meetingTypes(); track type.id) {
               <option [value]="type.id">{{ type.name }}</option>

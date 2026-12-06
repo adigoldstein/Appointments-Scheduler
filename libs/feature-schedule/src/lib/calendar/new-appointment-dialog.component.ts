@@ -109,6 +109,14 @@ export class NewAppointmentDialogComponent implements OnInit {
     this.meetingTypeOpen.update((open) => !open);
   }
 
+  /** Escape closes only an open list; it must not also close the dialog. */
+  protected onMeetingTypeEscape(event: Event): void {
+    if (this.meetingTypeOpen()) {
+      event.stopPropagation();
+    }
+    this.meetingTypeOpen.set(false);
+  }
+
   protected onMeetingTypeChosen(): void {
     this.meetingTypeOpen.set(false);
     this.meetingTypeClickIgnored = true;
