@@ -16,9 +16,9 @@
 }
 
 .upcoming__badge {
-  background: var(--color-accent-soft);
+  background: var(--color-action-soft);
   border-radius: var(--radius-pill);
-  color: var(--color-accent);
+  color: var(--color-action);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
   padding: 0 var(--space-2);
@@ -35,7 +35,8 @@
 .upcoming__item {
   align-items: baseline;
   background: var(--color-appointment-regular);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
+  border-inline-start: 3px solid var(--color-appointment-regular-text);
   color: var(--color-appointment-regular-text);
   display: grid;
   gap: var(--space-half) var(--space-3);
@@ -46,7 +47,6 @@
 // A booking that belongs to a recurring series: the calendar's series colours and ring.
 .upcoming__item--series {
   background: var(--color-appointment-series);
-  box-shadow: 0 0 0 3px var(--color-appointment-series-ring);
   color: var(--color-appointment-series-text);
 }
 
@@ -90,7 +90,7 @@
 }
 
 .upcoming__link {
-  color: var(--color-accent);
+  color: var(--color-action);
   display: inline-block;
   font-weight: var(--font-weight-medium);
   margin-block-start: var(--space-4);

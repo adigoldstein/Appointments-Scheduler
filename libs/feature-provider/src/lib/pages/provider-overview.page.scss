@@ -11,8 +11,14 @@
   min-width: 0;
 }
 
+// Printed look, as on the calendar: a heavy rule over the title.
+.overview__header {
+  border-top: 4px solid var(--color-text);
+  padding-top: var(--space-3);
+}
+
 .overview__title {
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);

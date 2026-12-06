@@ -11,8 +11,8 @@
 }
 
 // Background: border-strong, so the pill stays visible on muted surfaces (e.g. inactive list rows,
-// which use --color-surface-muted). Text: #57534e (5.22:1 here, WCAG AA); --color-text-muted would
-// fail. #57534e is the existing token below; a neutral-named token needs sign-off (ROADMAP).
+// which use --color-surface-muted). Text: --color-text-secondary (5.22:1 here, WCAG AA); --color-text-muted would
+// fail. --color-text-secondary is the existing token below; a neutral-named token needs sign-off (ROADMAP).
 :host(.ui-badge--neutral) {
   background: var(--color-border-strong);
   color: var(--color-text-secondary);
@@ -33,7 +33,8 @@
   color: var(--color-pastel-red-text);
 }
 
+// A soft sage tint from the palette, through the role tokens: quiet, and it does not compete with the action colour.
 :host(.ui-badge--info) {
-  background: var(--color-pastel-blue-bg);
-  color: var(--color-pastel-blue-text);
+  background: var(--color-pastel-green-bg);
+  color: var(--color-pastel-green-text);
 }

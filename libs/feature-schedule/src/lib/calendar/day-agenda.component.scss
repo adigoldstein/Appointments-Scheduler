@@ -36,8 +36,8 @@
 }
 
 .agenda__badge--today {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--color-action-soft);
+  color: var(--color-action);
 }
 
 .agenda__empty {
@@ -81,9 +81,9 @@
 }
 
 .agenda__hour--extra {
-  border-color: var(--color-accent);
+  border-color: var(--color-action);
   border-style: dashed;
-  color: var(--color-accent);
+  color: var(--color-action);
 }
 
 .agenda__appointment {
@@ -123,7 +123,6 @@
 // A recurring-series booking: the same tint and repeat icon as on the week grid.
 .agenda__appointment--series {
   background: var(--color-appointment-series);
-  box-shadow: 0 0 0 3px var(--color-appointment-series-ring);
   color: var(--color-appointment-series-text);
 }
 

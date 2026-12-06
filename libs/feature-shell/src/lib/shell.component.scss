@@ -62,9 +62,10 @@ mat-sidenav-content {
   color: var(--color-text);
 }
 
+// The current page: the action colour on its soft tint, no edge rule.
 .shell__nav-link--active {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--color-action-soft);
+  color: var(--color-action-text);
 }
 
 .shell__content {

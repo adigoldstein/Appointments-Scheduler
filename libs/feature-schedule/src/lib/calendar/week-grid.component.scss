@@ -1,12 +1,16 @@
 :host {
   display: block;
   --hour-height: 3.5rem;
+  // The printed week's accent (plum, ADR-0014). Calendar only: the rest of the app keeps its accent.
+  --grid-accent: var(--color-action);
 }
 
+// Printed week: square corners, a heavy rule on top, hairlines between cells.
 .grid {
   user-select: none;
-  border: var(--border-width-thin) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: 0;
+  border-top: 2px solid var(--color-text);
+  border-radius: 0;
   display: grid;
   grid-template-columns: 3.5rem repeat(7, minmax(0, 1fr));
   overflow: hidden;
@@ -15,7 +19,7 @@
 .grid__corner,
 .grid__head {
   background: var(--color-surface-raised);
-  border-bottom: var(--border-width-thin) solid var(--color-border);
+  border-bottom: 2px solid var(--color-text);
 }
 
 .grid__head {
@@ -29,17 +33,19 @@
 
 .grid__weekday {
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
 }
 
 .grid__date {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  color: var(--grid-accent);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .grid__head--today .grid__weekday,
 .grid__head--today .grid__date {
-  color: var(--color-accent);
+  color: var(--grid-accent);
 }
 
 .grid__badge {
@@ -51,8 +57,8 @@
 }
 
 .grid__badge--today {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--color-action-soft);
+  color: var(--color-action);
 }
 
 // The day columns and the hour labels share one height: the axis length.
@@ -65,6 +71,7 @@
 .grid__time {
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
   inset-inline: 0;
   padding-inline: var(--space-2);
   position: absolute;
@@ -97,143 +104,15 @@
 }
 
 .grid__window--extra {
-  border: var(--border-width-thin) dashed var(--color-accent);
+  border: var(--border-width-thin) dashed var(--color-action);
 }
 
 .grid__extra-label {
-  color: var(--color-accent);
+  color: var(--color-action);
   font-size: var(--font-size-xs);
   inset-inline-start: var(--space-1);
   position: absolute;
   top: var(--space-1);
-}
-
-// Above the appointment blocks: an appointment at the window's start would otherwise cover it.
-.grid__remove {
-  align-items: center;
-  box-shadow: var(--shadow-sm);
-  z-index: 1;
-  background: var(--color-surface-raised);
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  inset-inline-end: var(--space-1);
-  padding: var(--space-1);
-  position: absolute;
-  top: var(--space-1);
-
-  &:hover {
-    color: var(--color-text);
-  }
-}
-
-// A free start for the chosen meeting type: invisible until hovered or focused.
-.grid__slot {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--color-accent);
-  cursor: pointer;
-  display: flex;
-  inset-inline: var(--space-1);
-  justify-content: center;
-  opacity: 0;
-  position: absolute;
-
-  &:hover,
-  &:focus-visible {
-    background: var(--color-accent-soft);
-    opacity: 1;
-  }
-
-  &:focus-visible {
-    outline: var(--outline-width-focus-visible) solid var(--color-focus-ring);
-  }
-}
-
-.grid__appointment {
-  border-block: 0;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: start;
-  background: var(--color-appointment-regular);
-  box-shadow: none;
-  color: var(--color-appointment-regular-text);
-  border-radius: var(--radius-lg);
-  display: grid;
-  align-content: start;
-  gap: var(--space-half);
-  grid-template-columns: minmax(0, 1fr);
-  inset-inline: var(--space-1);
-  overflow: hidden;
-  padding: var(--space-1) var(--space-2);
-  position: absolute;
-}
-
-.grid__appointment--movable {
-  cursor: grab;
-}
-
-.grid__appointment--dragging {
-  opacity: 0.4;
-}
-
-// A booking that belongs to a recurring series: its own tint and a repeat icon, so it reads apart from a one-off.
-.grid__appointment--series {
-  background: var(--color-appointment-series);
-  box-shadow: 0 0 0 3px var(--color-appointment-series-ring);
-  color: var(--color-appointment-series-text);
-}
-
-.grid__appointment--series .grid__appointment-meta {
-  color: inherit;
-}
-
-.grid__appointment-series {
-  display: inline-block;
-  margin-inline-end: var(--space-half);
-  vertical-align: -0.125em;
-}
-
-// What a drag would create, or where the moved block would land; above the blocks.
-.grid__drag {
-  background: var(--color-accent-soft);
-  border: var(--border-width-thin) solid var(--color-accent);
-  border-radius: var(--radius-sm);
-  display: grid;
-  align-content: start;
-  inset-inline: var(--space-1);
-  overflow: hidden;
-  padding: var(--space-1) var(--space-2);
-  pointer-events: none;
-  position: absolute;
-  z-index: 2;
-}
-
-.grid__drag--invalid {
-  background: var(--color-pastel-red-bg);
-  border-color: var(--color-pastel-red-text);
-}
-
-.grid__appointment-name {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.grid__appointment-meta {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .grid__column--past {

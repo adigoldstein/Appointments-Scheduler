@@ -12,9 +12,9 @@
 }
 
 .notifications__badge {
-  background: var(--color-accent-soft);
+  background: var(--color-action-soft);
   border-radius: var(--radius-pill);
-  color: var(--color-accent);
+  color: var(--color-action);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   padding: var(--space-half) var(--space-3);
@@ -59,9 +59,9 @@
 // The icon tile: a tint per kind. Accent for a booking, warning for a cancel, the series colours for a series.
 .notifications__tile {
   align-items: center;
-  background: var(--color-accent-soft);
+  background: var(--color-action-soft);
   border-radius: var(--radius-md);
-  color: var(--color-accent);
+  color: var(--color-action);
   display: inline-grid;
   height: 2rem;
   justify-items: center;

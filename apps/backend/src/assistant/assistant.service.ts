@@ -75,6 +75,8 @@ export class AssistantService {
         }
 
         this.logger.log(`assistant reply: ${toolCalls} tool calls, ${inputTokens} input and ${outputTokens} output tokens`);
+        // This return ends the whole request: 
+        // the controller sends this value back to the client as the reply.
         return { reply, pendingActions: context.proposals };
       }
 

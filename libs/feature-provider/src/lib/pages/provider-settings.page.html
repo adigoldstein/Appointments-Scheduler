@@ -1,62 +1,61 @@
 <div class="provider-settings-layout">
-  <ui-card
-    [title]="title()"
-    titleLevel="h1"
-    [subtitle]="
-      isEditing()
-        ? null
-        : 'שני פרטים קצרים על העסק. מיד אחריהם נגדיר את שעות הפעילות וסוגי הפגישות.'
-    "
-  >
-    @if (loading()) {
-    <p class="provider-settings-loading">טוען...</p>
-    } @else if (loadFailed()) {
-    <div class="provider-settings-form__alert" role="alert">
-      <p class="provider-settings-load-error">לא הצלחנו לטעון את פרטי העסק.</p>
-      <ui-button variant="secondary" size="sm" (click)="load()">נסו שוב</ui-button>
-    </div>
-    } @else {
-    <form
-      class="provider-settings-form"
-      [formGroup]="form"
-      (ngSubmit)="onSubmit()"
-      novalidate
-    >
-      <ui-input
-        formControlName="businessName"
-        label="שם העסק"
-        placeholder='לדוגמה: קליניקת ד"ר כהן'
-        hint="השם הזה יוצג ללקוחות שלך."
-        [error]="businessNameError()"
-      />
-
-      <ui-input
-        formControlName="clientLabel"
-        label="איך תרצו לכנות את הלקוחות שלכם?"
-        placeholder="לדוגמה: מטופל, לקוח, מנוי"
-        [error]="clientLabelError()"
-      />
-
-      @if (submitError()) {
-      <p class="provider-settings-form__alert" role="alert">
-        {{ submitError() }}
-      </p>
-      } @if (submitSuccess()) {
-      <p class="provider-settings-form__success" role="status">נשמר בהצלחה.</p>
-      }
-
-      <div class="provider-settings-form__actions">
-        <ui-button type="submit" [loading]="submitting()">
-          {{ isEditing() ? 'שמירת שינויים' : 'שמירה והמשך' }}
-        </ui-button>
-
-        @if (isEditing()) {
-        <ui-button type="button" variant="secondary" (click)="onCancel()"
-          >ביטול</ui-button
-        >
-        }
-      </div>
-    </form>
+  <header class="provider-settings-header">
+    <h1 class="provider-settings-title">{{ title() }}</h1>
+    @if (!isEditing()) {
+    <p class="provider-settings-subtitle">
+      שני פרטים קצרים על העסק. מיד אחריהם נגדיר את שעות הפעילות וסוגי הפגישות.
+    </p>
     }
-  </ui-card>
+  </header>
+
+  @if (loading()) {
+  <p class="provider-settings-loading">טוען...</p>
+  } @else if (loadFailed()) {
+  <div class="provider-settings-form__alert" role="alert">
+    <p class="provider-settings-load-error">לא הצלחנו לטעון את פרטי העסק.</p>
+    <ui-button variant="secondary" size="sm" (click)="load()">נסו שוב</ui-button>
+  </div>
+  } @else {
+  <form
+    class="provider-settings-form"
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    novalidate
+  >
+    <ui-input
+      formControlName="businessName"
+      label="שם העסק"
+      placeholder='לדוגמה: קליניקת ד"ר כהן'
+      hint="השם הזה יוצג ללקוחות שלך."
+      [error]="businessNameError()"
+    />
+
+    <ui-input
+      formControlName="clientLabel"
+      label="איך תרצו לכנות את הלקוחות שלכם?"
+      placeholder="לדוגמה: מטופל, לקוח, מנוי"
+      [error]="clientLabelError()"
+    />
+
+    @if (submitError()) {
+    <p class="provider-settings-form__alert" role="alert">
+      {{ submitError() }}
+    </p>
+    } @if (submitSuccess()) {
+    <p class="provider-settings-form__success" role="status">נשמר בהצלחה.</p>
+    }
+
+    <div class="provider-settings-form__actions">
+      <ui-button type="submit" [loading]="submitting()">
+        {{ isEditing() ? 'שמירת שינויים' : 'שמירה והמשך' }}
+      </ui-button>
+
+      @if (isEditing()) {
+      <ui-button type="button" variant="secondary" (click)="onCancel()"
+        >ביטול</ui-button
+      >
+      }
+    </div>
+  </form>
+  }
 </div>

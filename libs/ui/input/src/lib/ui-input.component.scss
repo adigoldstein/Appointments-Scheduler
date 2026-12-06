@@ -14,8 +14,8 @@
 }
 
 .ui-input__control {
-  background: var(--color-surface);
-  border: var(--border-width-thin) solid var(--color-border);
+  background: var(--color-surface-raised);
+  border: var(--border-width-thin) solid var(--color-border-strong);
   border-radius: var(--radius-control);
   color: var(--color-text);
   font-size: var(--font-size-lg);
@@ -82,7 +82,7 @@
 }
 
 .ui-input__hint {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
 

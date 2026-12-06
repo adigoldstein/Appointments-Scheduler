@@ -100,7 +100,7 @@ function formatPhone(phone: string | null): string | null {
     UiPaginationComponent,
   ],
   templateUrl: './users-list.page.html',
-  styleUrl: './users-list.page.scss',
+  styleUrls: ['./users-list.page.scss', './users-list-rows.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersListPageComponent {

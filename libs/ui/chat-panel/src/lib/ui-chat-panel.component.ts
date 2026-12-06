@@ -29,7 +29,7 @@ import type { UiChatMessage, UiChatTexts } from './ui-chat-panel.types';
   standalone: true,
   imports: [CdkTrapFocus, UiButtonComponent, UiIconComponent],
   templateUrl: './ui-chat-panel.component.html',
-  styleUrl: './ui-chat-panel.component.scss',
+  styleUrls: ['./ui-chat-panel.component.scss', './ui-chat-panel-messages.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiChatPanelComponent {
