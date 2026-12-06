@@ -43,7 +43,7 @@ const DRAG_THRESHOLD_PX = 5;
   standalone: true,
   imports: [UiIconComponent],
   templateUrl: './week-grid.component.html',
-  styleUrl: './week-grid.component.scss',
+  styleUrls: ['./week-grid.component.scss', './week-grid-appointments.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeekGridComponent {

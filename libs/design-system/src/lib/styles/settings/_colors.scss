@@ -1,18 +1,27 @@
 :root {
-  --color-primary: #171512;
-  --color-primary-hover: #33302b;
+  // Ink: the solid primary (where a button or control is not the action colour).
+  --color-primary: #2d2440;
+  --color-primary-hover: #3d3358;
   --color-primary-contrast: #ffffff;
 
-  --color-accent: #3f5d45;
-  --color-accent-hover: #32492f;
-  --color-accent-contrast: #ffffff;
-  --color-accent-soft: #e9eee8;
-  --color-accent-soft-strong: #cfdbcd;
+  // Action colour for buttons, links and the current page (ADR-0012, palette 4 of ADR-0014).
+  --color-action: #7b3f6e;
+  --color-action-hover: #6a3560;
+  --color-action-soft: #efe6ef;
+  --color-action-soft-strong: #e3d1e2;
+  --color-action-text: #4a1f3e;
 
-  --color-success: #3f5d45;
+  // The accent is the same plum as the action colour, so the app has one interactive colour.
+  --color-accent: #7b3f6e;
+  --color-accent-hover: #6a3560;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #efe6ef;
+  --color-accent-soft-strong: #e3d1e2;
+
+  --color-success: #2f5d4a;
   --color-warning: #956400;
   --color-danger: #9f2f2d;
-  --color-info: #1f6c9f;
+  --color-info: #3f3550;
 
   --color-surface: #fbfbfa;
   --color-surface-muted: #f4f3f0;
@@ -26,24 +35,25 @@
   --color-text-secondary: #57534e;
   --color-text-inverse: #ffffff;
 
-  --color-focus-ring: #3f5d45;
+  --color-focus-ring: #7b3f6e;
   --color-backdrop: rgba(23, 21, 18, 0.45);
 
-  --color-appointment-available: #3f5d45;
-  --color-appointment-partial: #e9eee8;
+  // Calendar and appointment lists: available time takes the action colour, partial its soft tint.
+  --color-appointment-available: #7b3f6e;
+  --color-appointment-partial: #efe6ef;
   --color-appointment-blocked: #e3e1dc;
-  --color-appointment-regular: #e4f3ff;
-  --color-appointment-regular-text: #0a3a80;
-  --color-appointment-series: #e0f4ef;
-  --color-appointment-series-text: #0b4f47;
-  --color-appointment-series-ring: #f1faf7;
+  --color-appointment-regular: #e7e2f0;
+  --color-appointment-regular-text: #2d2440;
+  --color-appointment-series: #f7f0e0;
+  --color-appointment-series-text: #5a4000;
 
-  --color-pastel-red-bg: #fdebec;
-  --color-pastel-red-text: #9f2f2d;
-  --color-pastel-blue-bg: #e1f3fe;
-  --color-pastel-blue-text: #1f6c9f;
-  --color-pastel-green-bg: #edf3ec;
-  --color-pastel-green-text: #346538;
-  --color-pastel-yellow-bg: #fbf3db;
-  --color-pastel-yellow-text: #956400;
+  // Notices and status messages: soft tints from the palette, each with a text pair that passes AA.
+  --color-pastel-red-bg: #f9e3e0;
+  --color-pastel-red-text: #8c2b2b;
+  --color-pastel-blue-bg: #ece8f3;
+  --color-pastel-blue-text: #3f3550;
+  --color-pastel-green-bg: #e4ece6;
+  --color-pastel-green-text: #2f4a3f;
+  --color-pastel-yellow-bg: #f3ead8;
+  --color-pastel-yellow-text: #5a4000;
 }

@@ -13,7 +13,8 @@
 .appointments__item {
   align-items: baseline;
   background: var(--color-appointment-regular);
-  border-radius: var(--radius-lg);
+  border-inline-start: 3px solid var(--color-appointment-regular-text);
+  border-radius: var(--radius-sm);
   color: var(--color-appointment-regular-text);
   display: grid;
   gap: var(--space-half) var(--space-3);

@@ -34,12 +34,12 @@
 }
 
 .ui-button--primary {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: var(--color-primary-contrast);
 }
 
 .ui-button--primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  background: var(--color-action-hover);
 }
 
 .ui-button--primary.ui-button--danger {
@@ -53,12 +53,12 @@
 }
 
 .ui-button--secondary {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--color-action-soft);
+  color: var(--color-action-text);
 }
 
 .ui-button--secondary:hover:not(:disabled) {
-  background: var(--color-accent-soft-strong);
+  background: var(--color-action-soft-strong);
 }
 
 .ui-button--sm {

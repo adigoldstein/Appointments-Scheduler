@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  HostListener,
   OnInit,
   computed,
   inject,
@@ -94,6 +96,44 @@ export class NewAppointmentDialogComponent implements OnInit {
   );
 
   protected readonly submitted = signal(false);
+  /** Whether the meeting-type list is open: drives the chevron. */
+  protected readonly meetingTypeOpen = signal(false);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** The click that ends a choice also reaches the select; ignoring it stops the list reopening. */
+  private meetingTypeClickIgnored = false;
+
+  protected onMeetingTypeClick(): void {
+    if (this.meetingTypeClickIgnored) {
+      return;
+    }
+    this.meetingTypeOpen.update((open) => !open);
+  }
+
+  /** Escape closes only an open list; it must not also close the dialog. */
+  protected onMeetingTypeEscape(event: Event): void {
+    if (this.meetingTypeOpen()) {
+      event.stopPropagation();
+    }
+    this.meetingTypeOpen.set(false);
+  }
+
+  protected onMeetingTypeChosen(): void {
+    this.meetingTypeOpen.set(false);
+    this.meetingTypeClickIgnored = true;
+    setTimeout(() => (this.meetingTypeClickIgnored = false), 200);
+  }
+
+  /** A click anywhere outside the field closes the list (the native list is an overlay). */
+  @HostListener('document:click', ['$event.target'])
+  protected onDocumentClick(target: EventTarget | null): void {
+    if (!(target instanceof Node)) {
+      return;
+    }
+    if (this.meetingTypeOpen() && !this.elementRef.nativeElement.contains(target)) {
+      this.meetingTypeOpen.set(false);
+    }
+  }
+
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   /** Set when the server listed series clashes: the dialog then asks to continue instead of the form. */

@@ -11,7 +11,8 @@
 .ui-header {
   align-items: center;
   background: var(--color-surface-raised);
-  border-bottom: var(--border-width-thin) solid var(--color-border);
+  // Printed look: a heavy rule under the header, as over the calendar.
+  border-bottom: 2px solid var(--color-text);
   display: flex;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-6);

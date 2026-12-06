@@ -21,6 +21,7 @@
   color: var(--color-appointment-regular-text);
 }
 
+// The series tile uses the series colours, the same way as the regular tile.
 .stat--series {
   background: var(--color-appointment-series);
   color: var(--color-appointment-series-text);

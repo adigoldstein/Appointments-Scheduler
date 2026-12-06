@@ -1,0 +1,144 @@
+// Rows, confirmations and messages: split out of users-list.page.scss to keep each style file under the budget.
+
+// Rows: one divider between rows only (taste: no border around every row).
+.users-list__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+.users-list__rows--refreshing {
+  opacity: 0.6;
+}
+
+.users-list__row {
+  align-items: center;
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  grid-template-columns: minmax(8rem, 1.2fr) minmax(10rem, 1.6fr) minmax(7rem, 1fr) minmax(6rem, 1fr) auto 14rem;
+  padding: var(--space-4) var(--space-3);
+
+  & + & {
+    border-top: var(--border-width-thin) solid var(--color-border);
+  }
+}
+
+// Muted by a background tint, not by fainter text, so it stays readable (WCAG AA).
+.users-list__row--inactive {
+  background: var(--color-surface-muted);
+}
+
+.users-list__name {
+  font-weight: var(--font-weight-medium);
+}
+
+.users-list__detail {
+  color: var(--users-list-secondary);
+  font-size: var(--font-size-sm);
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  // LTR values (email, phone) stay aligned with the RTL columns.
+  &[dir='ltr'] {
+    text-align: right;
+  }
+}
+
+.users-list__status {
+  justify-self: end;
+}
+
+.users-list__actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-self: end;
+}
+
+.users-list__row-error {
+  align-items: center;
+  color: var(--color-danger);
+  display: flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-2);
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.users-list__notice {
+  background: var(--color-pastel-green-bg);
+  border-radius: var(--radius-sm);
+  color: var(--color-pastel-green-text);
+  font-size: var(--font-size-sm);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.users-list__confirm-text {
+  margin: 0 0 var(--space-6);
+  max-width: 50ch;
+}
+
+.users-list__confirm-warning {
+  color: var(--color-danger);
+  display: block;
+  font-weight: var(--font-weight-medium);
+  margin-top: var(--space-3);
+}
+
+.users-list__confirm-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+// Skeleton rows in the shape of real rows (taste: no spinners).
+.users-list__bar {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+  height: 0.75rem;
+  width: 70%;
+}
+
+.users-list__bar--name {
+  width: 85%;
+}
+
+.users-list__bar--wide {
+  width: 90%;
+}
+
+.users-list__bar--badge {
+  border-radius: var(--radius-pill);
+  height: 1.25rem;
+  justify-self: end;
+  width: 3.5rem;
+}
+
+.users-list__message {
+  align-items: center;
+  border: var(--border-width-thin) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--users-list-secondary);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+
+  p {
+    margin: 0;
+    max-width: 40ch;
+  }
+}
+
+.users-list__message-title {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
+.users-list__message--error {
+  border-color: var(--color-pastel-red-text);
+  color: var(--color-pastel-red-text);
+}
+

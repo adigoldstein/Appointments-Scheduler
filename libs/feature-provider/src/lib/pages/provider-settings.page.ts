@@ -20,7 +20,6 @@ import {
 import { GENERIC_ERROR_MESSAGE, fieldErrors } from '@app/shared/utils';
 import { SessionStore } from '@app/shared/auth';
 import { UiButtonComponent } from '@app/ui/button';
-import { UiCardComponent } from '@app/ui/card';
 import { UiInputComponent } from '@app/ui/input';
 import { ProviderSettingsService } from '../provider-settings.service';
 
@@ -32,7 +31,7 @@ import { ProviderSettingsService } from '../provider-settings.service';
 @Component({
   selector: 'feature-provider-settings-page',
   standalone: true,
-  imports: [ReactiveFormsModule, UiButtonComponent, UiCardComponent, UiInputComponent],
+  imports: [ReactiveFormsModule, UiButtonComponent, UiInputComponent],
   templateUrl: './provider-settings.page.html',
   styleUrl: './provider-settings.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -26,12 +26,13 @@
 .login-brand__mark {
   color: var(--color-text);
   font-family: var(--font-family-display);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: var(--letter-spacing-tight);
 }
 
 .login-brand__tagline {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
@@ -58,12 +59,13 @@
 
   .login-brand {
     align-content: center;
-    background: var(--color-accent-soft);
+    background: var(--color-surface-muted);
+    border-top: 4px solid var(--color-text);
     border-radius: var(--radius-card);
     flex: 1 1 45%;
     gap: var(--space-3);
     justify-items: start;
-    padding: var(--space-12);
+    padding: var(--space-12) var(--space-10) var(--space-10);
     text-align: start;
   }
 
