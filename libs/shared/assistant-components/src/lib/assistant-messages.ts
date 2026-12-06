@@ -11,6 +11,7 @@ export const ASSISTANT_TEXT = {
     'להציע קביעת תור או ביטול תור. שום דבר לא קורה לפני שתאשרו בלחיצה.',
   ],
   logLabel: 'השיחה עם העוזר',
+  newChat: 'שיחה חדשה',
   userSays: 'אתם:',
   assistantSays: 'העוזר:',
   inputLabel: 'הודעה לעוזר',
@@ -36,3 +37,18 @@ export const ASSISTANT_TEXT = {
   gone: 'הבקשה פגה או כבר טופלה',
   notFound: 'הבקשה לא נמצאה',
 } as const;
+
+/** The Provider's copy: the same keys, with the Provider's own intro and rules (no cancellation window for the Provider). */
+export const ASSISTANT_PROVIDER_TEXT = {
+  ...ASSISTANT_TEXT,
+  introText: 'העוזר יכול לעזור לכם עם הלוח והלקוחות שלכם:',
+  introItems: [
+    'להציג את הלוח ולבדוק שעות פנויות',
+    'להציג את הלקוחות ואת התורים החוזרים',
+    'להציע קביעת תור ללקוח או ביטול תור. שום דבר לא קורה לפני שתאשרו בלחיצה.',
+  ],
+  tooLate: 'אי אפשר לבטל תור שכבר התחיל.',
+} as const;
+
+/** Either wording: the Client's or the Provider's. */
+export type AssistantCopy = typeof ASSISTANT_TEXT | typeof ASSISTANT_PROVIDER_TEXT;

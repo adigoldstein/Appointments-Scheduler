@@ -1,17 +1,24 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { EnvironmentVariables } from '../config/env.types';
 import { israelNow } from '../scheduling/availability/israel-time';
-
-/** Requests per user per Israel day (decision 2). Every call to `POST /assistant/messages` counts. */
-export const ASSISTANT_DAILY_LIMIT = 20;
 
 /**
  * The per-user daily limit. IN MEMORY: one counter per user in this process, reset when the Israel
  * date changes, and lost on a restart. That is enough for a single-process POC; with more than one
  * instance (or to survive restarts) the counter would move to the database.
+ *
+ * The number of requests per day is ASSISTANT_DAILY_LIMIT (default in assistant-limits.constants.ts).
+ * Every call to `POST /assistant/messages` counts.
  */
 @Injectable()
 export class AssistantLimitService {
   private readonly counts = new Map<string, { day: string; count: number }>();
+  private readonly dailyLimit: number;
+
+  constructor(config: ConfigService<EnvironmentVariables, true>) {
+    this.dailyLimit = config.getOrThrow('ASSISTANT_DAILY_LIMIT', { infer: true });
+  }
 
   /** Counts one request. Returns false when the user is already at the daily limit (nothing is counted then). */
   tryConsume(userId: string, now: Date = new Date()): boolean {
@@ -24,7 +31,7 @@ export class AssistantLimitService {
       return true;
     }
 
-    if (entry.count >= ASSISTANT_DAILY_LIMIT) {
+    if (entry.count >= this.dailyLimit) {
       return false;
     }
 

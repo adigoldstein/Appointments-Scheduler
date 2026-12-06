@@ -19,8 +19,8 @@ export class AnthropicModelClient extends ModelClient {
     super();
     this.client = new Anthropic({
       apiKey: config.getOrThrow<string>(ENV_KEYS.ANTHROPIC_API_KEY),
-      timeout: 30_000,
-      maxRetries: 1,
+      timeout: config.getOrThrow('ASSISTANT_MODEL_TIMEOUT_MS', { infer: true }),
+      maxRetries: config.getOrThrow('ASSISTANT_MODEL_RETRIES', { infer: true }),
     });
   }
 
@@ -52,6 +52,8 @@ export class AnthropicModelClient extends ModelClient {
       }),
       inputTokens: response.usage.input_tokens,
       outputTokens: response.usage.output_tokens,
+      stopReason: response.stop_reason,
+      blockTypes: response.content.map((block) => block.type),
     };
   }
 }

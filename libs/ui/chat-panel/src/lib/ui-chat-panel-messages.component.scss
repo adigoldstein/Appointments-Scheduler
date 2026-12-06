@@ -24,6 +24,22 @@
   white-space: pre-wrap;
 }
 
+// The assistant's reply as HTML: paragraphs and lists inside the bubble.
+.ui-chat__text {
+  > * {
+    margin: 0;
+  }
+
+  > * + * {
+    margin-block-start: var(--space-2);
+  }
+
+  ul,
+  ol {
+    padding-inline-start: var(--space-5);
+  }
+}
+
 .ui-chat__bubble--user {
   background: var(--color-primary);
   color: var(--color-primary-contrast);

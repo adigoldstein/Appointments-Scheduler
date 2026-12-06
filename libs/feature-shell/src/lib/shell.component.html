@@ -42,11 +42,11 @@
       <ui-button variant="secondary" size="sm" (click)="onLogout()">התנתקות</ui-button>
     </ui-header>
 
-    <main class="shell__main" [class.shell__main--assistant]="isClient()">
+    <main class="shell__main" [class.shell__main--assistant]="hasAssistant()">
       <router-outlet />
     </main>
-    @if (isClient()) {
-      <assistant-launcher />
+    @if (hasAssistant()) {
+      <assistant-launcher [copy]="assistantCopy()" />
     }
   </mat-sidenav-content>
 </mat-sidenav-container>

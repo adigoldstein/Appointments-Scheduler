@@ -9,11 +9,11 @@ import { AuthenticatedUserPayload } from '../auth/interfaces';
 import { AssistantActionsService } from './assistant-actions.service';
 
 /**
- * Confirm or discard a proposal of the Client's assistant. Authenticated and CLIENT only, but NOT
- * charged to the daily chat limit (no model call happens here).
+ * Confirm or discard a proposal of the assistant (the Client's or the Provider's own). Authenticated
+ * and CLIENT or PROVIDER only, but NOT charged to the daily chat limit (no model call happens here).
  */
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(Role.CLIENT)
+@Roles(Role.CLIENT, Role.PROVIDER)
 @Controller('assistant/actions')
 export class AssistantActionsController {
   constructor(private readonly actions: AssistantActionsService) {}
@@ -32,7 +32,7 @@ export class AssistantActionsController {
 
   @Post(':actionId/discard')
   @HttpCode(HttpStatus.OK)
-  discard(@Param('actionId') actionId: string, @CurrentUser() actor: AuthenticatedUserPayload): AssistantDiscardResult {
+  discard(@Param('actionId') actionId: string, @CurrentUser() actor: AuthenticatedUserPayload): Promise<AssistantDiscardResult> {
     return this.actions.discard(actor.userId, actionId);
   }
 }

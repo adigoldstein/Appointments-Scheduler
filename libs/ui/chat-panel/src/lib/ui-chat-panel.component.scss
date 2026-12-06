@@ -39,6 +39,25 @@
   margin: 0;
 }
 
+.ui-chat__header-actions {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+// Ghost: text and icon only, a background appears on hover (secondary to the title, next to close).
+.ui-chat__new {
+  align-items: center;
+  background: transparent;
+  border: var(--border-width-none);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--font-size-md);
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+}
+
 .ui-chat__close {
   align-items: center;
   background: transparent;
@@ -53,12 +72,14 @@
   width: var(--size-icon-button);
 }
 
-.ui-chat__close:hover {
+.ui-chat__close:hover,
+.ui-chat__new:hover {
   background: var(--color-surface-muted);
   color: var(--color-text);
 }
 
 .ui-chat__close:focus-visible,
+.ui-chat__new:focus-visible,
 .ui-chat__input:focus-visible {
   outline: var(--outline-width-focus-visible) solid var(--color-focus-ring);
   outline-offset: var(--outline-offset-focus);

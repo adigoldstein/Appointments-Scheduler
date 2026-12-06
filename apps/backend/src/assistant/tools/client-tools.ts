@@ -1,15 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { DATE_PATTERN, PendingActionPreview, TIME_OF_DAY_PATTERN, toMinutes, weekdayOf } from '@app/shared/types';
+import { DATE_PATTERN, TIME_OF_DAY_PATTERN, toMinutes, weekdayOf } from '@app/shared/types';
 import { ClientScheduleService } from '../../scheduling/client/client-schedule.service';
-import { AssistantTool, ToolContext, ToolInputError } from '../assistant.types';
+import { AssistantTool, ToolInputError } from '../assistant.types';
 import { looksLikeId } from '../label-mapper';
 import { PendingActionStore } from '../pending-action.store';
-import { PendingActionData } from '../pending-action.types';
+import { proposeAction } from './propose';
 
 const HEBREW_WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
 export function hebrewWeekday(date: string): string {
   return HEBREW_WEEKDAYS[weekdayOf(date)];
+}
+
+/** "10.12" from `YYYY-MM-DD`, the way the chat shows a day. */
+export function shortDate(date: string): string {
+  return `${Number(date.slice(8, 10))}.${Number(date.slice(5, 7))}`;
 }
 
 /**
@@ -122,7 +127,10 @@ export class ClientAssistantTools {
 
         return {
           appointments: rows.map((row) => ({
-            label: labels.labelFor('appointment', row.id),
+            label: labels.appointmentLabel(
+              row.id,
+              `${row.meetingType.name}, ${hebrewWeekday(row.date)} ${shortDate(row.date)} ${row.start}`,
+            ),
             client: labels.clientLabel(row.client.id, row.client.name),
             date: row.date,
             weekday: hebrewWeekday(row.date),
@@ -169,7 +177,7 @@ export class ClientAssistantTools {
         // Same checks as the real booking; throws the same errors, writes nothing.
         const checked = await this.schedule.previewBooking(context.userId, { meetingTypeId, date, start });
 
-        return this.propose(context, { kind: 'booking', meetingTypeId, date, start }, {
+        return proposeAction(this.pending, context, { kind: 'booking', meetingTypeId, date, start }, {
           kind: 'booking',
           date: checked.date,
           start: checked.start,
@@ -214,7 +222,7 @@ export class ClientAssistantTools {
         // Same checks as the real cancel; throws the same errors, writes nothing.
         const checked = await this.schedule.previewCancel(context.userId, appointmentId);
 
-        return this.propose(context, { kind: 'cancel', appointmentId }, {
+        return proposeAction(this.pending, context, { kind: 'cancel', appointmentId }, {
           kind: 'cancel',
           date: checked.date,
           start: checked.start,
@@ -229,25 +237,4 @@ export class ClientAssistantTools {
     };
   }
 
-  /** Stores the pending action (once per identical proposal in this request) and answers the model with the preview. */
-  private propose(
-    context: ToolContext,
-    data: PendingActionData,
-    preview: Omit<PendingActionPreview, 'actionId'>,
-  ): Record<string, unknown> {
-    const same = context.proposals.find(
-      (known) => known.kind === preview.kind && known.date === preview.date && known.start === preview.start,
-    );
-    const stored = same ?? this.pending.create(context.userId, data, preview).preview;
-
-    if (!same) {
-      context.proposals.push(stored);
-    }
-
-    return {
-      ...stored,
-      status: 'awaiting_user_confirmation',
-      note: 'Nothing has been done yet. The client must press the confirm button; tell them so, and do not say it is done.',
-    };
-  }
 }

@@ -10,3 +10,22 @@ export interface CheckedBooking {
   startMinutes: number;
   range: MinuteRange;
 }
+
+/** What a Provider's booking would do, checked and not written (assistant proposals). */
+export interface ProviderBookingPreview {
+  date: string;
+  start: string;
+  end: string;
+  meetingType: { id: string; name: string; lengthMinutes: number };
+  client: { id: string; name: string };
+}
+
+/** What a Provider's cancellation would do, checked and not written (assistant proposals). */
+export interface ProviderCancelPreview {
+  id: string;
+  date: string;
+  start: string;
+  end: string;
+  meetingType: { id: string; name: string };
+  client: { id: string; name: string };
+}

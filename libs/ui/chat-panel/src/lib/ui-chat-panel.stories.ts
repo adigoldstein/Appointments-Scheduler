@@ -6,6 +6,7 @@ const texts: UiChatTexts = {
   title: 'העוזר',
   close: 'סגירה',
   logLabel: 'השיחה עם העוזר',
+  newChat: 'שיחה חדשה',
   userSays: 'אתם:',
   assistantSays: 'העוזר:',
   inputLabel: 'הודעה לעוזר',

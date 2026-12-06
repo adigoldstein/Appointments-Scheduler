@@ -1,6 +1,18 @@
 import type { StringValue } from 'ms';
 import { ENV_KEYS } from './env.constants';
 import type { EnvironmentVariables } from './env.types';
+import {
+  ASSISTANT_DAILY_LIMIT_RANGE,
+  ASSISTANT_MAX_OUTPUT_TOKENS_RANGE,
+  ASSISTANT_MAX_TOOL_CALLS_RANGE,
+  ASSISTANT_MODEL_RETRIES_RANGE,
+  ASSISTANT_MODEL_TIMEOUT_MS_RANGE,
+  DEFAULT_ASSISTANT_DAILY_LIMIT,
+  DEFAULT_ASSISTANT_MAX_OUTPUT_TOKENS,
+  DEFAULT_ASSISTANT_MAX_TOOL_CALLS,
+  DEFAULT_ASSISTANT_MODEL_RETRIES,
+  DEFAULT_ASSISTANT_MODEL_TIMEOUT_MS,
+} from './assistant-limits.constants';
 
 function requiredString(
   config: Record<string, unknown>,
@@ -54,6 +66,30 @@ function requiredDuration(
   return value as StringValue;
 }
 
+/** A whole number in [min, max] (0 is allowed when min is 0); the default when the variable is not set. */
+function integerInRange(
+  config: Record<string, unknown>,
+  key: keyof EnvironmentVariables,
+  defaultValue: number,
+  range: { min: number; max: number },
+): number {
+  const value = config[key];
+
+  if (value === undefined || value === null || value === '') {
+    return defaultValue;
+  }
+
+  const numberValue = Number(value);
+
+  if (!Number.isInteger(numberValue) || numberValue < range.min || numberValue > range.max) {
+    throw new Error(
+      `Environment variable ${key} must be a whole number from ${range.min} to ${range.max}`,
+    );
+  }
+
+  return numberValue;
+}
+
 export function validateEnvironment(
   config: Record<string, unknown>,
 ): EnvironmentVariables {
@@ -79,5 +115,35 @@ export function validateEnvironment(
     ),
     BCRYPT_SALT_ROUNDS: numberFromEnv(config, ENV_KEYS.BCRYPT_SALT_ROUNDS, 12),
     ANTHROPIC_API_KEY: requiredString(config, ENV_KEYS.ANTHROPIC_API_KEY),
+    ASSISTANT_DAILY_LIMIT: integerInRange(
+      config,
+      ENV_KEYS.ASSISTANT_DAILY_LIMIT,
+      DEFAULT_ASSISTANT_DAILY_LIMIT,
+      ASSISTANT_DAILY_LIMIT_RANGE,
+    ),
+    ASSISTANT_MAX_TOOL_CALLS: integerInRange(
+      config,
+      ENV_KEYS.ASSISTANT_MAX_TOOL_CALLS,
+      DEFAULT_ASSISTANT_MAX_TOOL_CALLS,
+      ASSISTANT_MAX_TOOL_CALLS_RANGE,
+    ),
+    ASSISTANT_MAX_OUTPUT_TOKENS: integerInRange(
+      config,
+      ENV_KEYS.ASSISTANT_MAX_OUTPUT_TOKENS,
+      DEFAULT_ASSISTANT_MAX_OUTPUT_TOKENS,
+      ASSISTANT_MAX_OUTPUT_TOKENS_RANGE,
+    ),
+    ASSISTANT_MODEL_TIMEOUT_MS: integerInRange(
+      config,
+      ENV_KEYS.ASSISTANT_MODEL_TIMEOUT_MS,
+      DEFAULT_ASSISTANT_MODEL_TIMEOUT_MS,
+      ASSISTANT_MODEL_TIMEOUT_MS_RANGE,
+    ),
+    ASSISTANT_MODEL_RETRIES: integerInRange(
+      config,
+      ENV_KEYS.ASSISTANT_MODEL_RETRIES,
+      DEFAULT_ASSISTANT_MODEL_RETRIES,
+      ASSISTANT_MODEL_RETRIES_RANGE,
+    ),
   };
 }

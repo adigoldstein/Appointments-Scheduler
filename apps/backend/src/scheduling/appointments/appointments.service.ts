@@ -22,7 +22,20 @@ import { UpdateAppointmentDto } from '../dto/update-appointment.dto';
 import { AppointmentEntity } from '../entities/appointment.entity';
 import { MeetingTypeEntity } from '../entities/meeting-type.entity';
 import { requireSettings } from '../provider-settings-access';
-import type { CheckedBooking } from './appointments.types';
+import type { CheckedBooking, ProviderBookingPreview, ProviderCancelPreview } from './appointments.types';
+
+/** The booking date checks, shared by `create` and the assistant's preview. */
+function assertBookableDate(date: string): void {
+  const { today } = israelNow();
+
+  if (!isValidDate(date)) {
+    throw new BadRequestException('date is not a real date');
+  }
+
+  if (date < today) {
+    throw new BadRequestException('date cannot be in the past');
+  }
+}
 
 /**
  * Booking, editing and cancelling one appointment as the Provider (ADR-0009, steps 6b, 8 and 9):
@@ -40,15 +53,7 @@ export class AppointmentsService {
    * the shared `bookAppointment`, so the BOOKED event carries the real actor.
    */
   create(providerId: string, actorId: string, dto: CreateAppointmentDto): Promise<ScheduleAppointment> {
-    const { today } = israelNow();
-
-    if (!isValidDate(dto.date)) {
-      throw new BadRequestException('date is not a real date');
-    }
-
-    if (dto.date < today) {
-      throw new BadRequestException('date cannot be in the past');
-    }
+    assertBookableDate(dto.date);
 
     return this.dataSource.transaction(async (manager) => {
       const settings = await requireSettings(manager, providerId, true);
@@ -143,20 +148,7 @@ export class AppointmentsService {
   cancel(providerId: string, actorId: string, appointmentId: string): Promise<void> {
     return this.dataSource.transaction(async (manager) => {
       await requireSettings(manager, providerId, true);
-      // Another Provider's appointment is "not found", the same as one that doesn't exist.
-      const appointment = await manager.findOne(AppointmentEntity, { where: { id: appointmentId, providerId } });
-
-      if (!appointment) {
-        throw new NotFoundException('Appointment not found');
-      }
-
-      if (appointment.status === 'CANCELLED') {
-        throw new ConflictException('The appointment is already cancelled');
-      }
-
-      if (appointment.startsAt.getTime() <= Date.now()) {
-        throw new ConflictException('The appointment has already started');
-      }
+      const appointment = await this.findCancellable(manager, providerId, appointmentId);
 
       await cancelAppointment(manager, appointment, actorId);
       await notifyClient(manager, {
@@ -166,6 +158,67 @@ export class AppointmentsService {
         actorId,
       });
     });
+  }
+
+  /** Runs exactly the checks of `create` and writes nothing (assistant proposals). */
+  async previewCreate(providerId: string, dto: CreateAppointmentDto): Promise<ProviderBookingPreview> {
+    assertBookableDate(dto.date);
+    const manager = this.dataSource.manager;
+    const settings = await requireSettings(manager, providerId);
+    const checked = await this.checkBooking(manager, settings, dto);
+
+    return {
+      date: dto.date,
+      start: dto.start,
+      end: toTimeOfDay(checked.startMinutes + checked.meetingType.lengthMinutes),
+      meetingType: {
+        id: checked.meetingType.id,
+        name: checked.meetingType.name,
+        lengthMinutes: checked.meetingType.lengthMinutes,
+      },
+      client: { id: checked.client.id, name: `${checked.client.firstName} ${checked.client.lastName}` },
+    };
+  }
+
+  /** Runs exactly the checks of `cancel` and writes nothing (assistant proposals). */
+  async previewCancel(providerId: string, appointmentId: string): Promise<ProviderCancelPreview> {
+    const manager = this.dataSource.manager;
+    await requireSettings(manager, providerId);
+    const appointment = await this.findCancellable(manager, providerId, appointmentId);
+    const start = toIsraelTime(appointment.startsAt);
+    const end = toIsraelTime(appointment.endsAt);
+
+    return {
+      id: appointment.id,
+      date: start.date,
+      start: toTimeOfDay(start.minutes),
+      end: toTimeOfDay(end.minutes),
+      meetingType: { id: appointment.meetingType.id, name: appointment.meetingType.name },
+      client: { id: appointment.client.id, name: `${appointment.client.firstName} ${appointment.client.lastName}` },
+    };
+  }
+
+  /** The Provider's cancel rules, shared by `cancel` and `previewCancel`. */
+  private async findCancellable(manager: EntityManager, providerId: string, appointmentId: string): Promise<AppointmentEntity> {
+    // Another Provider's appointment is "not found", the same as one that doesn't exist.
+    const appointment = await manager.findOne(AppointmentEntity, {
+      where: { id: appointmentId, providerId },
+      relations: { meetingType: true, client: true },
+    });
+
+    if (!appointment) {
+      throw new NotFoundException('Appointment not found');
+    }
+
+    if (appointment.status === 'CANCELLED') {
+      throw new ConflictException('The appointment is already cancelled');
+    }
+
+    if (appointment.startsAt.getTime() <= Date.now()) {
+      throw new ConflictException('The appointment has already started');
+    }
+
+    return appointment;
   }
 
   /**

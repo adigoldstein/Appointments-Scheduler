@@ -51,6 +51,6 @@ import { ScheduleSettingsService } from './schedule-settings.service';
     NotificationsController,
   ],
   providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService, AppointmentsService, ClientScheduleService, ClientMeetingTypesService, NotificationsService],
-  exports: [ScheduleSettingsService, ClientScheduleService],
+  exports: [ScheduleSettingsService, ClientScheduleService, AvailabilityService, RecurringAppointmentsService, AppointmentsService],
 })
 export class SchedulingModule {}

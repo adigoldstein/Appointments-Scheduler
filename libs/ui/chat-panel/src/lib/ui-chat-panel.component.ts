@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiIconComponent } from '@app/ui/icons';
+import { markdownToHtml } from './ui-chat-markdown';
 import type { UiChatMessage, UiChatTexts } from './ui-chat-panel.types';
 
 /**
@@ -47,6 +48,8 @@ export class UiChatPanelComponent {
   readonly confirm = output<string>();
   readonly discard = output<string>();
   readonly closed = output<void>();
+  /** "שיחה חדשה": the page empties the chat. */
+  readonly reset = output<void>();
 
   protected readonly draft = signal('');
 
@@ -84,6 +87,11 @@ export class UiChatPanelComponent {
 
     this.send.emit(text);
     this.draft.set('');
+  }
+
+  /** The assistant's reply as HTML (escaped first; see ui-chat-markdown.ts). */
+  protected formatted(text: string): string {
+    return markdownToHtml(text);
   }
 
   protected onBackdropClick(event: MouseEvent): void {

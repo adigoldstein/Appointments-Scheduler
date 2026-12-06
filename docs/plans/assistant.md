@@ -93,7 +93,8 @@ Still open: the provider side (phase B) keeps the proposal: writes allowed with 
 - **A4 (next, open decision): moving a meeting.** Found in the A3 browser walk-through. Asking the assistant to move a meeting earlier by less than its length (for example 15:30 to 15:00 for a 60-minute meeting) is refused, because the old meeting still exists when the new one is checked: free times and the database both reject the overlap. Today's prompt rule only asks for a new booking plus a cancel, which does not work for overlapping moves. Options: (a) `propose_booking` gets an optional `replaces` label; when set, the check ignores the old meeting and confirm cancels and books in one transaction; (b) a separate `propose_change` tool with the same atomic confirm. Option (a) is less code. Decide before implementing; check the Client's cancellation window for the old meeting either way.
 - **B1:** provider read tools and tests.
 - **B2:** provider write tools with confirmation, tests.
-- **B3:** provider panel, browser walk-through, evaluation run.
+- **B3:** provider panel, browser walk-through.
+- **B4:** evaluation, as its own task: a fixed set of Hebrew cases (for example "free times must call the tool", "a taken slot must not be reported as booked", "text inside a tool result must not be followed"), run against the real model on the local test database, with a pass/fail report per case. It spends the daily limit, so it needs a higher limit for its run.
 - **Last, after B:** return to **A4** (moving a meeting) and make the decision above. Until then, the client's overlapping move is refused by the server; the prompt does not yet explain that.
 
 Each step: lint, builds, unit tests, API tests, then commit and PR after approval.
