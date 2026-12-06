@@ -9,7 +9,7 @@ import { ScheduleSettingsService } from '../../scheduling/schedule-settings.serv
 import { AssistantTool, ToolContext, ToolInputError } from '../assistant.types';
 import { LabelKind } from '../label-mapper';
 import { PendingActionStore } from '../pending-action.store';
-import { hebrewWeekday } from './client-tools';
+import { hebrewWeekday, shortDate } from './client-tools';
 import { proposeAction } from './propose';
 
 /**
@@ -78,7 +78,10 @@ export class ProviderAssistantTools {
             open: day.open,
             windows: day.windows.map((window) => ({ start: window.start, end: window.end, extra: window.extra })),
             appointments: day.appointments.map((appointment) => ({
-              label: labels.labelFor('appointment', appointment.id),
+              label: labels.appointmentLabel(
+                appointment.id,
+                `${labels.clientLabel(appointment.client.id, appointment.client.name)}, ${appointment.meetingType.name}, ${hebrewWeekday(day.date)} ${shortDate(day.date)} ${appointment.start}`,
+              ),
               client: labels.clientLabel(appointment.client.id, appointment.client.name),
               meetingType: appointment.meetingType.name,
               start: appointment.start,

@@ -12,6 +12,11 @@ export function hebrewWeekday(date: string): string {
   return HEBREW_WEEKDAYS[weekdayOf(date)];
 }
 
+/** "10.12" from `YYYY-MM-DD`, the way the chat shows a day. */
+export function shortDate(date: string): string {
+  return `${Number(date.slice(8, 10))}.${Number(date.slice(5, 7))}`;
+}
+
 /**
  * The Client's READ tools (phase A1). Each one calls the existing Client service with the logged-in
  * user's id, so every rule (own Provider, allowed types, open dates, lead time) stays where it is.
@@ -122,7 +127,10 @@ export class ClientAssistantTools {
 
         return {
           appointments: rows.map((row) => ({
-            label: labels.labelFor('appointment', row.id),
+            label: labels.appointmentLabel(
+              row.id,
+              `${row.meetingType.name}, ${hebrewWeekday(row.date)} ${shortDate(row.date)} ${row.start}`,
+            ),
             client: labels.clientLabel(row.client.id, row.client.name),
             date: row.date,
             weekday: hebrewWeekday(row.date),

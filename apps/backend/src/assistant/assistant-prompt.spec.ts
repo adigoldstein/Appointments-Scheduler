@@ -1,9 +1,20 @@
-import { CHANGE_RULE, FORMAT_RULE, clientSystemPrompt, providerSystemPrompt } from './assistant-prompt';
+import {
+  APPOINTMENT_LABEL_RULE,
+  CHANGE_RULE,
+  FORMAT_RULE,
+  clientSystemPrompt,
+  providerSystemPrompt,
+} from './assistant-prompt';
 
 describe('system prompts formatting rule', () => {
   it('gives both the Client and the Provider the same formatting rule', () => {
     expect(clientSystemPrompt('2026-12-03')).toContain(FORMAT_RULE);
     expect(providerSystemPrompt('2026-12-03')).toContain(FORMAT_RULE);
+  });
+
+  it('forbids showing appointment labels in replies, for the Client and the Provider', () => {
+    expect(clientSystemPrompt('2026-12-03')).toContain(APPOINTMENT_LABEL_RULE);
+    expect(providerSystemPrompt('2026-12-03')).toContain(APPOINTMENT_LABEL_RULE);
   });
 });
 

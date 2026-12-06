@@ -26,11 +26,20 @@ function nameWithPrefix(name: string): RegExp {
 }
 
 /**
+ * A label as a whole word, with at most one Hebrew prefix letter ("ולקוח 1", "לתור 2"). "לקוח 1" is not
+ * the start of "לקוח 10". Groups: the character before the word, and the prefix.
+ */
+function labelWord(label: string): RegExp {
+  return new RegExp(`(^|[^\\p{L}\\p{N}])([ולבהמשכ]?)${escapeRegExp(label)}(?![\\p{N}])`, 'gu');
+}
+
+/**
  * One request's private naming (decision 1). Real ids never reach the model: a tool result carries
- * stable labels ("לקוח 1", "סוג פגישה 2") and when the model passes a label back, the server converts
- * it to the real id before any service runs. Client names follow the same rule: the names in the
- * user's messages become labels before the model sees them, and the labels in the reply become names
- * again before the browser sees them. So a name never reaches the model. Lives for one request only.
+ * stable labels ("לקוח 1", "סוג פגישה 2", "תור 3") and when the model passes a label back, the server
+ * converts it to the real id before any service runs. Client names follow the same rule: the names in
+ * the user's messages become labels before the model sees them, and the labels in the reply become
+ * names again before the browser sees them. An appointment label in a reply becomes the appointment's
+ * description, so "תור N" never reaches the user. Lives for one request only.
  */
 export class LabelMapper {
   private readonly idByLabel = new Map<string, string>();
@@ -40,6 +49,8 @@ export class LabelMapper {
   private readonly labelByName = new Map<string, string>();
   /** Client label -> its display name, to turn labels in a reply back into names. */
   private readonly nameByLabel = new Map<string, string>();
+  /** Appointment label -> its description, to turn an appointment label in a reply into the appointment. */
+  private readonly descriptionByLabel = new Map<string, string>();
 
   /** The label for a real id: the same id always gets the same label within this request. */
   labelFor(kind: LabelKind, id: string): string {
@@ -70,6 +81,13 @@ export class LabelMapper {
     return label;
   }
 
+  /** An appointment's label; remembers its description, which a reply shows in place of the label. */
+  appointmentLabel(id: string, description: string): string {
+    const label = this.labelFor('appointment', id);
+    this.descriptionByLabel.set(label, description);
+    return label;
+  }
+
   /** The real id behind a label, or null when this request never issued the label. */
   resolve(kind: LabelKind, label: string): string | null {
     return this.idByLabel.get(`${kind}:${label.trim()}`) ?? null;
@@ -86,12 +104,19 @@ export class LabelMapper {
     return result;
   }
 
-  /** The reply's text with every client label replaced by the client's name (the browser's side only). */
+  /**
+   * The reply's text for the browser: appointment labels become their descriptions, then client labels
+   * become names (a description can contain a client label, so the appointments go first).
+   */
   restoreNames(text: string): string {
     let result = text;
 
+    for (const [label, description] of this.descriptionByLabel) {
+      result = result.replace(labelWord(label), (_match, lead: string, prefix: string) => `${lead}${prefix}${description}`);
+    }
+
     for (const [label, name] of [...this.nameByLabel.entries()].sort((a, b) => b[0].length - a[0].length)) {
-      result = result.replace(new RegExp(`${escapeRegExp(label)}(?!\\p{N})`, 'gu'), name);
+      result = result.replace(labelWord(label), (_match, lead: string, prefix: string) => `${lead}${prefix}${name}`);
     }
 
     return result;

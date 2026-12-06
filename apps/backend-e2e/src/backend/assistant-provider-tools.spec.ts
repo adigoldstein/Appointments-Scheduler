@@ -84,6 +84,32 @@ describe('Assistant, Provider tools (B1 and B2)', () => {
       expect(JSON.stringify(result)).not.toContain(p.client.lastName);
     });
 
+    it('a reply never shows a client or appointment label: the client is named and the appointment is described', async () => {
+      await bookAt(day, 10 * 60);
+      // The model echoes the labels it was given (a model that writes "תור N" or "לקוח N" by mistake).
+      fake.script = (_request, call) => {
+        if (call === 1) {
+          return toolUse('get_week', { from: day, to: day });
+        }
+        if (call === 2) {
+          const dayRow = (toolContent(0).days as Array<{ date: string; appointments: Array<{ label: string; client: string }> }>).find(
+            (d) => d.date === day,
+          );
+          const appointment = dayRow?.appointments[0] as { label: string; client: string };
+          return text(`התור ${appointment.label} של ${appointment.client} נמצא ביום ${day}`);
+        }
+        return text(SCRIPTED_REPLY);
+      };
+
+      const response = await ask('מה השבוע שלי?').expect(200);
+
+      const reply = response.body.reply as string;
+      // Whole words only: "לקוח 1" inside a real name (which has an id after the number) is not a label.
+      expect(reply).not.toMatch(/(?<![\p{L}\p{N}])תור 1(?![\p{L}\p{N}])/u);
+      expect(reply).not.toMatch(/(?<![\p{L}\p{N}])לקוח 1(?![\p{L}\p{N}])/u);
+      expect(reply).toContain(clientName());
+    });
+
     it('list_meeting_types then find_gaps: free start times for that type on the day', async () => {
       fake.script = (_request, call) => {
         if (call === 1) {

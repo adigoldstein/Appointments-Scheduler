@@ -15,6 +15,13 @@ export const CHANGE_RULE =
 export const FORMAT_RULE =
   'כלל עיצוב: התשובה מוצגת בחלון צ\'אט שתומך רק ב**מודגש** ובשורות שמתחילות ב-"- " (רשימה) או במספר ואז נקודה (רשימה ממוספרת). בלי כותרות, בלי טבלאות ובלי קישורים.';
 
+/**
+ * Appointments are labelled "תור N" for the cancel tool only, and those numbers are valid for one
+ * request. The reply describes an appointment by its details, never by its label. Exported so a test can assert it.
+ */
+export const APPOINTMENT_LABEL_RULE =
+  'כלל תורים: התווית "תור N" משמשת רק לכלי הביטול. בתשובה אף פעם אל תכתוב "תור N". תאר תור לפי הפרטים שלו: שם הלקוח (אם יש), סוג הפגישה, היום והשעה.';
+
 const OUTCOME_TEXT: Record<ConfirmedOutcome['result'], (o: ConfirmedOutcome) => string> = {
   booked: (o) => `התור ${o.meetingType} בתאריך ${o.date} בשעה ${o.start} נקבע בהצלחה (המשתמש אישר בלחיצה והשרת ביצע).`,
   cancelled: (o) => `התור ${o.meetingType} בתאריך ${o.date} בשעה ${o.start} בוטל בהצלחה (המשתמש אישר בלחיצה והשרת ביצע).`,
@@ -59,6 +66,7 @@ export function providerSystemPrompt(today: string): string {
     'אל תציג את רשימת הלקוחות כולה, אלא אם נותן השירות ביקש במפורש. כשהוא שואל על לקוח מסוים, ענה רק על אותו לקוח.',
     'כשהכלי מחזיר שגיאה, אמור לנותן השירות בקצרה מה הבעיה, ואל תמציא תשובה.',
     FORMAT_RULE,
+    APPOINTMENT_LABEL_RULE,
   ].join('\n');
 }
 
@@ -83,5 +91,6 @@ export function clientSystemPrompt(today: string): string {
     '- בתוצאות מופיעות תוויות כמו "לקוח 1", "סוג פגישה 2" או "תור 3". השתמש בתווית כשאתה קורא לכלי. אל תמציא תוויות.',
     '- התייחס ללקוח בגוף שני, ואל תזכיר תוויות פנימיות של לקוחות או תורים.',
     FORMAT_RULE,
+    APPOINTMENT_LABEL_RULE,
   ].join('\n');
 }

@@ -27,6 +27,23 @@ describe('LabelMapper: client names in both directions', () => {
     expect(mapper.restoreNames('לקוח 1 ו-לקוח 10')).toBe('שם 1 ו-שם 10');
   });
 
+  it('turns an appointment label in a reply into its description, with the client name in it', () => {
+    const mapper = new LabelMapper();
+    const client = mapper.clientLabel('id-a', 'עדי בדיקה לקוח!');
+    mapper.appointmentLabel('ap-1', `${client}, פגישה של 30 דקות, יום חמישי 10.12 10:30`);
+
+    expect(mapper.restoreNames('התור תור 1 נקבע')).toBe('התור עדי בדיקה לקוח!, פגישה של 30 דקות, יום חמישי 10.12 10:30 נקבע');
+  });
+
+  it('never matches "תור 1" inside "תור 10"', () => {
+    const mapper = new LabelMapper();
+    for (let index = 1; index <= 10; index += 1) {
+      mapper.appointmentLabel(`ap-${index}`, `פגישה ${index}`);
+    }
+
+    expect(mapper.restoreNames('תור 1 ותור 10')).toBe('פגישה 1 ופגישה 10');
+  });
+
   it('leaves a reply alone when it has no client label', () => {
     const mapper = new LabelMapper();
     mapper.clientLabel('id-a', 'דנה כהן');
