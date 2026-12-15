@@ -17,15 +17,15 @@ export class CreateMeetingTypeDto implements CreateMeetingTypeRequest {
   @MaxLength(MEETING_TYPE_NAME_MAX_LENGTH, {
     message: `Meeting type name must be at most ${MEETING_TYPE_NAME_MAX_LENGTH} characters long`,
   })
-  name: string;
+  name!: string;
 
   @IsInt()
   @Min(1, { message: 'Meeting length must be positive' })
   @Max(MEETING_TYPE_MAX_LENGTH_MINUTES, {
     message: `Meeting length cannot exceed ${MEETING_TYPE_MAX_LENGTH_MINUTES} minutes (8 hours)`,
   })
-  lengthMinutes: number;
+  lengthMinutes!: number;
 
   @IsBoolean()
-  defaultForClients: boolean;
+  defaultForClients!: boolean;
 }

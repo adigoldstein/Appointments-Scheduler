@@ -13,11 +13,11 @@ export class CreateProviderSettingsDto implements ProviderSettingsRequest {
   @IsNotEmpty()
   @MinLength(BUSINESS_NAME_MIN_LENGTH, { message: `Business name must be at least ${BUSINESS_NAME_MIN_LENGTH} characters long` })
   @MaxLength(BUSINESS_NAME_MAX_LENGTH, { message: `Business name must be less than ${BUSINESS_NAME_MAX_LENGTH} characters long` })
-  businessName: string;
+  businessName!: string;
 
   @IsString()
   @IsNotEmpty()
   @MinLength(CLIENT_LABEL_MIN_LENGTH, { message: `Client label must be at least ${CLIENT_LABEL_MIN_LENGTH} characters long` })
   @MaxLength(CLIENT_LABEL_MAX_LENGTH, { message: `Client label must be less than ${CLIENT_LABEL_MAX_LENGTH} characters long` })
-  clientLabel: string;
+  clientLabel!: string;
 }

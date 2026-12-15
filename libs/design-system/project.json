@@ -3,10 +3,9 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/design-system/src",
-  "tags": ["scope:frontend", "type:design-system"],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
-  }
+  "tags": [
+    "scope:frontend",
+    "type:design-system"
+  ],
+  "targets": {}
 }

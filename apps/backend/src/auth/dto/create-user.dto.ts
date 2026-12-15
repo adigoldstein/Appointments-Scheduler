@@ -25,16 +25,16 @@ export class CreateUserDto implements CreateUserRequest {
   @IsNotEmpty() 
   @MinLength(2, {message: 'First name must be at least 2 characters long'})
   @MaxLength(100, {message: 'First name must be less than 100 characters long'})
-  firstName: string;
+  firstName!: string;
 
   @IsString()
   @IsNotEmpty()
   @MinLength(2, {message: 'Last name must be at least 2 characters long'})
   @MaxLength(100, {message: 'Last name must be less than 100 characters long'})
-  lastName: string;
+  lastName!: string;
 
   @IsEmail({},{message: 'Invalid email'})
-  email: string;
+  email!: string;
 
   @IsString()
   @IsNotEmpty()
@@ -43,10 +43,10 @@ export class CreateUserDto implements CreateUserRequest {
   @Matches(PASSWORD_PATTERN, {
     message: 'password must use English letters, digits and symbols only, with at least one letter and one digit',
   })
-  password: string;
+  password!: string;
 
   @IsEnum(Role)
-  role: Role;
+  role!: Role;
 
   @IsOptional()
   @IsString()

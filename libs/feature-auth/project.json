@@ -3,10 +3,9 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/feature-auth/src",
-  "tags": ["scope:frontend", "type:feature"],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
-  }
+  "tags": [
+    "scope:frontend",
+    "type:feature"
+  ],
+  "targets": {}
 }

@@ -3,10 +3,9 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ui/date-picker/src",
-  "tags": ["scope:frontend", "type:ui"],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
-  }
+  "tags": [
+    "scope:frontend",
+    "type:ui"
+  ],
+  "targets": {}
 }

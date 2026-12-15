@@ -14,28 +14,28 @@ import { AppointmentEntity } from './appointment.entity';
 @Check('CHK_appointment_events_kind', `"kind" IN ('BOOKED', 'CANCELLED')`)
 export class AppointmentEventEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column({ name: 'appointment_id', type: 'uuid' })
-  appointmentId: string;
+  appointmentId!: string;
 
   @ManyToOne(() => AppointmentEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'appointment_id', foreignKeyConstraintName: 'FK_appointment_events_appointment_id' })
-  appointment: AppointmentEntity;
+  appointment!: AppointmentEntity;
 
   @Column({ name: 'provider_id', type: 'uuid' })
-  providerId: string;
+  providerId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'provider_id', foreignKeyConstraintName: 'FK_appointment_events_provider_id' })
-  provider: User;
+  provider!: User;
 
   @Column({ type: 'varchar', length: 16 })
-  kind: AppointmentEventKind;
+  kind!: AppointmentEventKind;
 
   @Column({ name: 'actor_id', type: 'uuid' })
-  actorId: string;
+  actorId!: string;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 }

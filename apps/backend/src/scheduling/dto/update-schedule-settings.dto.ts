@@ -12,14 +12,14 @@ export class UpdateScheduleSettingsDto implements UpdateScheduleSettingsRequest 
   @IsIn(TIME_UNIT_OPTIONS_MINUTES, {
     message: `Time unit must be one of ${TIME_UNIT_OPTIONS_MINUTES.join(', ')} minutes`,
   })
-  timeUnitMinutes: TimeUnitMinutes;
+  timeUnitMinutes!: TimeUnitMinutes;
 
   @IsInt()
   @Min(0, { message: 'Cancellation window cannot be negative' })
   @Max(CANCELLATION_WINDOW_MAX_MINUTES, {
     message: `Cancellation window cannot exceed 7 days (${CANCELLATION_WINDOW_MAX_MINUTES} minutes)`,
   })
-  cancellationWindowMinutes: number;
+  cancellationWindowMinutes!: number;
 
   /** Optional: left unchanged when omitted (the settings screen adds it in step 5); `null` is rejected. */
   @ValidateIf((_dto, value) => value !== undefined)

@@ -6,5 +6,5 @@ export class ReplaceClientMeetingTypesDto implements ReplaceClientMeetingTypesRe
   @ArrayMaxSize(MEETING_TYPES_MAX_COUNT)
   @ArrayUnique()
   @IsUUID(undefined, { each: true })
-  meetingTypeIds: string[];
+  meetingTypeIds!: string[];
 }

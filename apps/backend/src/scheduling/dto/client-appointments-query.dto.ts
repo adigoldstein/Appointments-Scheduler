@@ -3,5 +3,5 @@ import { ClientAppointmentsQuery, ClientAppointmentsScope } from '@app/shared/ty
 
 export class ClientAppointmentsQueryDto implements ClientAppointmentsQuery {
   @IsIn(['upcoming', 'past'])
-  scope: ClientAppointmentsScope;
+  scope!: ClientAppointmentsScope;
 }
