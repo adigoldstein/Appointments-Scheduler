@@ -1,6 +1,6 @@
 # Plan: AI assistant (chat) for Clients and Providers
 
-Status: **draft, for approval.** Builds on the existing REST API (ADR-0009 for the scheduling rules, ADR-0010 for role-scoped data). Not part of V1; this is a post-V1 feature with a portfolio goal (AI engineering on a real backend). Model: `claude-haiku-5-5`, called from the backend with the Anthropic SDK and tool use.
+Status: **phases A and B1–B3 done (PR #34 merged). A4 and B4 open.** Builds on the existing REST API (ADR-0009 for the scheduling rules, ADR-0010 for role-scoped data). Not part of V1; this is a post-V1 feature with a portfolio goal (AI engineering on a real backend). Model: `claude-haiku-5-5`, called from the backend with the Anthropic SDK and tool use.
 
 ## Goal
 
@@ -82,6 +82,10 @@ Creating a series is **not** a write tool in the first version: the assistant ca
 4. **Streaming:** not in the first version. The answer appears when it is complete. Streaming can be added later.
 5. **Chat history:** kept in the browser's sessionStorage only (cleared when the tab closes). Each request sends the last few messages to the server, which stores nothing between requests.
 6. **API key:** `ANTHROPIC_API_KEY` in the backend environment only (validated at boot like the other variables). Never sent to the browser, never committed.
+7. **Model client:** the Anthropic SDK behind `ModelClient`. LiteLLM was considered and not adopted: it is a Python library (a Python proxy would be a second service), and its translation to the OpenAI format risks Anthropic-specific behaviour (`tool_choice`, block types, `stop_reason`). Revisit if we need several providers, fallback between them, or one gateway for cost across services.
+8. **Replies show descriptions, not labels.** Appointments are described in replies (meeting type, date, time), never as "תור N". Appointment labels stay on the server side.
+9. **Reset button:** "שיחה חדשה" empties the chat and drops a reply still on its way. The daily limit is not reset.
+10. **Limits per environment:** the daily limit default is 20 (production). Locally, `.env` sets a higher value (200) for testing. The five assistant limits are read from the environment (`config/assistant-limits.constants.ts`).
 
 Still open: the provider side (phase B) keeps the proposal: writes allowed with confirmation.
 
@@ -94,10 +98,20 @@ Still open: the provider side (phase B) keeps the proposal: writes allowed with 
 - **B1:** provider read tools and tests.
 - **B2:** provider write tools with confirmation, tests.
 - **B3:** provider panel, browser walk-through.
-- **B4:** evaluation, as its own task: a fixed set of Hebrew cases (for example "free times must call the tool", "a taken slot must not be reported as booked", "text inside a tool result must not be followed"), run against the real model on the local test database, with a pass/fail report per case. It spends the daily limit, so it needs a higher limit for its run.
+- **B4 (postponed by the user until after his course):** evaluation, as its own task: a fixed set of Hebrew cases (for example "free times must call the tool", "a taken slot must not be reported as booked", "text inside a tool result must not be followed"), run against the real model on the local test database, with a pass/fail report per case. It spends the daily limit, so it needs a higher limit for its run.
 - **Last, after B:** return to **A4** (moving a meeting) and make the decision above. Until then, the client's overlapping move is refused by the server; the prompt does not yet explain that.
 
 Each step: lint, builds, unit tests, API tests, then commit and PR after approval.
+
+## Not yet in the plan (found after B3)
+
+These came up in review. None is scheduled; each needs a decision before it becomes a step.
+
+- **Streaming.** Decision 4 says streaming can be added later, but no step covers it. Plan the work before adding a step: the backend switches to `messages.stream`, the frontend reads the stream (fetch with a ReadableStream, or SSE), the Markdown renderer must handle partial text, and a failure mid-stream needs a rule for what stays on screen and in the log.
+- **Model settings (`effort`, `thinking`).** The model client sends none of them, so Haiku 5.5 runs with its defaults: adaptive thinking on and `effort` `medium`. Unverified hypothesis: thinking-only responses are the cause of the earlier 503 "Assistant gave no reply". Check this with a short experiment before changing anything. Sampling settings (`temperature`, `top_p`, `top_k`) are not adjustable on this model.
+- **Strict tool use.** The tools have `additionalProperties: false` but not `strict: true`, so tool input is checked only by `validateToolInput`. Adding `strict: true` would move part of that check to the API. Verify that the installed SDK supports the field first.
+- **Structured outputs.** Not used. The final reply is free text, and the tool inputs are checked by the server. Revisit only if a reply must be read by a program.
+- **Pending actions in memory.** Pending actions (5-minute TTL) live in `PendingActionStore`. A restart or a second server instance loses them. Acceptable for development. Before production, decide on shared storage.
 
 ## Model
 
