@@ -8,48 +8,48 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 
 @Index('IDX_assistant_events_created_at', ['createdAt'])
 export class AssistantEventEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column({ name: 'user_id', type: 'uuid' })
-  userId: string;
+  userId!: string;
 
   @Column({ type: 'varchar', length: 16 })
-  role: string;
+  role!: string;
 
   @Column({ type: 'varchar', length: 16 })
-  kind: string;
+  kind!: string;
 
   @Column({ type: 'varchar', length: 32 })
-  outcome: string;
+  outcome!: string;
 
   @Column({ name: 'tool_name', type: 'varchar', length: 64, nullable: true })
-  toolName: string | null;
+  toolName!: string | null;
 
   @Column({ name: 'http_status', type: 'integer', nullable: true })
-  httpStatus: number | null;
+  httpStatus!: number | null;
 
   @Column({ name: 'error_name', type: 'varchar', length: 64, nullable: true })
-  errorName: string | null;
+  errorName!: string | null;
 
   @Column({ name: 'stop_reason', type: 'varchar', length: 32, nullable: true })
-  stopReason: string | null;
+  stopReason!: string | null;
 
   /** The block types, comma-separated (for example `thinking,text`). */
   @Column({ name: 'block_types', type: 'varchar', length: 128, nullable: true })
-  blockTypes: string | null;
+  blockTypes!: string | null;
 
   @Column({ name: 'tool_calls', type: 'integer', nullable: true })
-  toolCalls: number | null;
+  toolCalls!: number | null;
 
   @Column({ name: 'input_tokens', type: 'integer', nullable: true })
-  inputTokens: number | null;
+  inputTokens!: number | null;
 
   @Column({ name: 'output_tokens', type: 'integer', nullable: true })
-  outputTokens: number | null;
+  outputTokens!: number | null;
 
   @Column({ name: 'duration_ms', type: 'integer', nullable: true })
-  durationMs: number | null;
+  durationMs!: number | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 }

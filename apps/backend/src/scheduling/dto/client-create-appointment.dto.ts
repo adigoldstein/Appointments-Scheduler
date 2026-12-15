@@ -4,11 +4,11 @@ import { ClientCreateAppointmentRequest, DATE_PATTERN, TIME_OF_DAY_PATTERN } fro
 /** Real date, "not in the past" and "open date" are checked in the service. */
 export class ClientCreateAppointmentDto implements ClientCreateAppointmentRequest {
   @IsUUID()
-  meetingTypeId: string;
+  meetingTypeId!: string;
 
   @Matches(DATE_PATTERN, { message: 'date must be YYYY-MM-DD' })
-  date: string;
+  date!: string;
 
   @Matches(TIME_OF_DAY_PATTERN, { message: 'start must be HH:MM' })
-  start: string;
+  start!: string;
 }

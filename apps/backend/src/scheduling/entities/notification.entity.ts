@@ -19,45 +19,45 @@ import { RecurringAppointmentEntity } from './recurring-appointment.entity';
 )
 export class NotificationEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column({ name: 'recipient_id', type: 'uuid' })
-  recipientId: string;
+  recipientId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'recipient_id', foreignKeyConstraintName: 'FK_notifications_recipient_id' })
-  recipient: User;
+  recipient!: User;
 
   @Column({ name: 'appointment_id', type: 'uuid', nullable: true })
-  appointmentId: string | null;
+  appointmentId!: string | null;
 
   @ManyToOne(() => AppointmentEntity, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'appointment_id', foreignKeyConstraintName: 'FK_notifications_appointment_id' })
-  appointment: AppointmentEntity | null;
+  appointment!: AppointmentEntity | null;
 
   @Column({ name: 'recurring_appointment_id', type: 'uuid', nullable: true })
-  recurringAppointmentId: string | null;
+  recurringAppointmentId!: string | null;
 
   @ManyToOne(() => RecurringAppointmentEntity, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({
     name: 'recurring_appointment_id',
     foreignKeyConstraintName: 'FK_notifications_recurring_appointment_id',
   })
-  recurringAppointment: RecurringAppointmentEntity | null;
+  recurringAppointment!: RecurringAppointmentEntity | null;
 
   /** A copy of the series as it was when written, so it can still be shown after the series is removed. */
   @Column({ type: 'jsonb', nullable: true })
-  series: NotificationSeriesCopy | null;
+  series!: NotificationSeriesCopy | null;
 
   @Column({ type: 'varchar', length: 16 })
-  kind: NotificationKind;
+  kind!: NotificationKind;
 
   @Column({ name: 'actor_id', type: 'uuid' })
-  actorId: string;
+  actorId!: string;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @Column({ name: 'read_at', type: 'timestamptz', nullable: true })
-  readAt: Date | null;
+  readAt!: Date | null;
 }

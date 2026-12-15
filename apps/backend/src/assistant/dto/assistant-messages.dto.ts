@@ -18,12 +18,12 @@ import {
 
 export class AssistantTurnDto implements AssistantTurn {
   @IsIn(['user', 'assistant'])
-  role: 'user' | 'assistant';
+  role!: 'user' | 'assistant';
 
   @IsString()
   @Matches(/\S/, { message: 'text must not be empty' })
   @MaxLength(ASSISTANT_MAX_TEXT_LENGTH)
-  text: string;
+  text!: string;
 }
 
 export class AssistantMessagesDto implements AssistantMessagesRequest {
@@ -32,5 +32,5 @@ export class AssistantMessagesDto implements AssistantMessagesRequest {
   @ArrayMaxSize(ASSISTANT_MAX_MESSAGES)
   @ValidateNested({ each: true })
   @Type(() => AssistantTurnDto)
-  messages: AssistantTurnDto[];
+  messages!: AssistantTurnDto[];
 }

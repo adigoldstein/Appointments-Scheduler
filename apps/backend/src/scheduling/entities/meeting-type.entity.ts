@@ -16,32 +16,32 @@ import { User } from '../../auth/entities/user.entity';
 @Check('CHK_meeting_types_length', '"length_minutes" > 0')
 export class MeetingTypeEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Index('IDX_meeting_types_provider_id')
   @Column({ name: 'provider_id', type: 'uuid' })
-  providerId: string;
+  providerId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'provider_id', foreignKeyConstraintName: 'FK_meeting_types_provider_id' })
-  provider: User;
+  provider!: User;
 
   @Column({ type: 'varchar', length: 60 })
-  name: string;
+  name!: string;
 
   /** A multiple of the Provider's time unit. */
   @Column({ name: 'length_minutes', type: 'integer' })
-  lengthMinutes: number;
+  lengthMinutes!: number;
 
   @Column({ name: 'default_for_clients', type: 'boolean' })
-  defaultForClients: boolean;
+  defaultForClients!: boolean;
 
   @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
-  archivedAt: Date | null;
+  archivedAt!: Date | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
+  updatedAt!: Date;
 }

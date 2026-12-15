@@ -6,17 +6,17 @@ import { MeetingTypeEntity } from './meeting-type.entity';
 @Entity({ name: 'client_meeting_types' })
 export class ClientMeetingTypeEntity {
   @PrimaryColumn({ name: 'client_id', type: 'uuid' })
-  clientId: string;
+  clientId!: string;
 
   @Index('IDX_client_meeting_types_meeting_type_id')
   @PrimaryColumn({ name: 'meeting_type_id', type: 'uuid' })
-  meetingTypeId: string;
+  meetingTypeId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'client_id', foreignKeyConstraintName: 'FK_client_meeting_types_client_id' })
-  client: User;
+  client!: User;
 
   @ManyToOne(() => MeetingTypeEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'meeting_type_id', foreignKeyConstraintName: 'FK_client_meeting_types_meeting_type_id' })
-  meetingType: MeetingTypeEntity;
+  meetingType!: MeetingTypeEntity;
 }

@@ -22,24 +22,24 @@ import { MeetingTypeEntity } from './meeting-type.entity';
 @Check('CHK_recurring_appointments_dates', '"end_date" IS NULL OR "end_date" >= "start_date"')
 export class RecurringAppointmentEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column({ name: 'provider_id', type: 'uuid' })
-  providerId: string;
+  providerId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'provider_id', foreignKeyConstraintName: 'FK_recurring_appointments_provider_id' })
-  provider: User;
+  provider!: User;
 
   @Column({ name: 'client_id', type: 'uuid' })
-  clientId: string;
+  clientId!: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'client_id', foreignKeyConstraintName: 'FK_recurring_appointments_client_id' })
-  client: User;
+  client!: User;
 
   @Column({ name: 'meeting_type_id', type: 'uuid' })
-  meetingTypeId: string;
+  meetingTypeId!: string;
 
   /** NO ACTION: a meeting type used by a rule can't be deleted (it's archived instead). */
   @ManyToOne(() => MeetingTypeEntity, { onDelete: 'NO ACTION' })
@@ -47,29 +47,29 @@ export class RecurringAppointmentEntity {
     name: 'meeting_type_id',
     foreignKeyConstraintName: 'FK_recurring_appointments_meeting_type_id',
   })
-  meetingType: MeetingTypeEntity;
+  meetingType!: MeetingTypeEntity;
 
   /** 0 = Sunday … 6 = Saturday. */
   @Column({ type: 'smallint' })
-  weekday: number;
+  weekday!: number;
 
   /** Postgres `time`, read back as `HH:MM:SS`. */
   @Column({ name: 'start_time', type: 'time' })
-  startTime: string;
+  startTime!: string;
 
   @Column({ name: 'start_date', type: 'date' })
-  startDate: string;
+  startDate!: string;
 
   @Column({ name: 'end_date', type: 'date', nullable: true })
-  endDate: string | null;
+  endDate!: string | null;
 
   /** Who created the rule (the real actor); its appointments are booked in this name. */
   @Column({ name: 'created_by', type: 'uuid' })
-  createdBy: string;
+  createdBy!: string;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
+  updatedAt!: Date;
 }

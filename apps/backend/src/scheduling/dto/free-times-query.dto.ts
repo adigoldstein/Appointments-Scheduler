@@ -4,5 +4,5 @@ import { ScheduleRangeQueryDto } from './schedule-range-query.dto';
 
 export class FreeTimesQueryDto extends ScheduleRangeQueryDto implements FreeTimesQuery {
   @IsUUID()
-  meetingTypeId: string;
+  meetingTypeId!: string;
 }

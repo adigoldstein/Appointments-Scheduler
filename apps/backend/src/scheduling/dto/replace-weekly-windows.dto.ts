@@ -10,13 +10,13 @@ export class WeeklyWindowDto implements WeeklyWindow {
   @IsInt()
   @Min(0)
   @Max(6)
-  weekday: number;
+  weekday!: number;
 
   @Matches(TIME_OF_DAY_PATTERN, { message: 'start must be HH:MM' })
-  start: string;
+  start!: string;
 
   @Matches(TIME_OF_DAY_PATTERN, { message: 'end must be HH:MM' })
-  end: string;
+  end!: string;
 }
 
 /** Order, overlaps and the per-day limit are checked in the service, across windows. */
@@ -24,5 +24,5 @@ export class ReplaceWeeklyWindowsDto implements ReplaceWeeklyWindowsRequest {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => WeeklyWindowDto)
-  windows: WeeklyWindowDto[];
+  windows!: WeeklyWindowDto[];
 }

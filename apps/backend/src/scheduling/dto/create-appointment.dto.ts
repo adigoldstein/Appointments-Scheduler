@@ -4,16 +4,16 @@ import { CreateAppointmentRequest, DATE_PATTERN, TIME_OF_DAY_PATTERN } from '@ap
 /** Real date and "not in the past" are checked in the service. */
 export class CreateAppointmentDto implements CreateAppointmentRequest {
   @IsUUID()
-  clientId: string;
+  clientId!: string;
 
   @IsUUID()
-  meetingTypeId: string;
+  meetingTypeId!: string;
 
   @Matches(DATE_PATTERN, { message: 'date must be YYYY-MM-DD' })
-  date: string;
+  date!: string;
 
   @Matches(TIME_OF_DAY_PATTERN, { message: 'start must be HH:MM' })
-  start: string;
+  start!: string;
 
   @IsOptional()
   @IsBoolean()
