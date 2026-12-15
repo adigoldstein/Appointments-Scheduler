@@ -4,11 +4,16 @@
   "projectType": "application",
   "prefix": "app",
   "sourceRoot": "apps/frontend/src",
-  "tags": ["scope:frontend", "type:app"],
+  "tags": [
+    "scope:frontend",
+    "type:app"
+  ],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "options": {
         "outputPath": "dist/apps/frontend",
         "browser": "apps/frontend/src/main.ts",
@@ -20,7 +25,9 @@
             "input": "apps/frontend/public"
           }
         ],
-        "styles": ["apps/frontend/src/styles.scss"]
+        "styles": [
+          "apps/frontend/src/styles.scss"
+        ]
       },
       "configurations": {
         "production": {
@@ -68,9 +75,6 @@
         "proxyConfig": "apps/frontend/proxy.conf.json"
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
     "storybook": {
       "continuous": true,
       "executor": "@storybook/angular:start-storybook",
@@ -79,19 +83,25 @@
         "compodoc": false,
         "configDir": ".storybook",
         "port": 6006,
-        "styles": ["apps/frontend/src/styles.scss"],
+        "styles": [
+          "apps/frontend/src/styles.scss"
+        ],
         "tsConfig": "apps/frontend/tsconfig.storybook.json"
       }
     },
     "build-storybook": {
       "executor": "@storybook/angular:build-storybook",
-      "outputs": ["{options.outputDir}"],
+      "outputs": [
+        "{options.outputDir}"
+      ],
       "options": {
         "browserTarget": "frontend:build:storybook",
         "compodoc": false,
         "configDir": ".storybook",
         "outputDir": "dist/storybook/frontend",
-        "styles": ["apps/frontend/src/styles.scss"],
+        "styles": [
+          "apps/frontend/src/styles.scss"
+        ],
         "tsConfig": "apps/frontend/tsconfig.storybook.json"
       }
     },

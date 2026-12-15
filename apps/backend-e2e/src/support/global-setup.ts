@@ -30,8 +30,11 @@ module.exports = async function () {
       throw new Error('The test database schema is out of date');
     }
   } catch (error) {
-    throw new Error(
-      `Test database "${TEST_DATABASE}" is not ready (${(error as Error).message}). Run: npm run e2e:db`,
+    throw Object.assign(
+      new Error(
+        `Test database "${TEST_DATABASE}" is not ready (${(error as Error).message}). Run: npm run e2e:db`,
+      ),
+      { cause: error },
     );
   } finally {
     await client.end().catch(() => undefined);
