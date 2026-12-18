@@ -1,25 +1,30 @@
 // Appointment blocks: split out of week-grid.component.scss to keep each style file under the budget.
+// Paper diary (ADR-0015): an entry is written in ink on the page, with a 3px edge that shows how long it runs.
+// Stacking inside a column: the ruled lines are 1, entries and free starts 2, the drag preview 3, the remove button 4.
 
 .grid__appointment {
-  border-block: 0;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: start;
-  background: var(--color-appointment-regular);
-  box-shadow: none;
-  color: var(--color-appointment-regular-text);
-  border-radius: var(--radius-sm);
-  border-inline-start: 3px solid var(--color-appointment-regular-text);
-  display: grid;
   align-content: start;
+  background: color-mix(in srgb, var(--paper-ink) 7%, transparent);
+  border: 0;
+  border-inline-start: 3px solid var(--paper-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  color: var(--paper-ink);
+  cursor: pointer;
+  display: grid;
+  font: inherit;
   gap: var(--space-half);
   grid-template-columns: minmax(0, 1fr);
   inset-inline: var(--space-1);
   overflow: hidden;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-half) var(--space-2);
   position: absolute;
+  text-align: start;
+  z-index: 2;
+
+  &:hover {
+    background: color-mix(in srgb, var(--paper-ink) 10%, transparent);
+  }
 }
 
 .grid__appointment--movable {
@@ -30,12 +35,7 @@
   opacity: 0.4;
 }
 
-// A booking that belongs to a recurring series: its own tint and a repeat icon, so it reads apart from a one-off.
-.grid__appointment--series {
-  background: var(--color-appointment-series);
-  color: var(--color-appointment-series-text);
-}
-
+// A booking that belongs to a recurring series: the repeat icon and the word "חוזר" mark it, never colour alone.
 .grid__appointment--series .grid__appointment-meta {
   color: inherit;
 }
@@ -46,51 +46,74 @@
   vertical-align: -0.125em;
 }
 
-// What a drag would create, or where the moved block would land; above the blocks.
+// What a drag would create, or where the moved block would land: a pencil outline above the entries.
 .grid__drag {
-  background: var(--color-action-soft);
-  border: var(--border-width-thin) solid var(--color-action);
-  border-radius: var(--radius-sm);
-  display: grid;
   align-content: start;
+  background: color-mix(in srgb, var(--paper-card) 70%, transparent);
+  border: 2px dashed var(--paper-ink-soft);
+  border-radius: var(--radius-sm);
+  color: var(--paper-ink);
+  display: grid;
   inset-inline: var(--space-1);
   overflow: hidden;
   padding: var(--space-1) var(--space-2);
   pointer-events: none;
   position: absolute;
-  z-index: 2;
+  z-index: 3;
 }
 
 .grid__drag--invalid {
-  background: var(--color-pastel-red-bg);
-  border-color: var(--color-pastel-red-text);
+  background: color-mix(in srgb, var(--paper-stamp) 8%, var(--paper-card));
+  border-color: var(--paper-stamp);
+  color: var(--paper-stamp);
 }
 
+// Names and meeting types are short handwriting. A long name wraps to a second line (the meeting
+// type below it is clipped first when the block is short); the columns are narrow.
 .grid__appointment-name {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-lg);
+  font-weight: 400;
+  line-height: 1.1;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .grid__appointment-meta {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  color: var(--paper-ink-soft);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-md);
+  line-height: 1.1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+// A block under 36px is too short for handwriting: the name is set in the label font (ADR-0015).
+.grid__appointment--compact {
+  align-content: center;
+  padding-block: 0;
+}
+
+.grid__appointment--compact .grid__appointment-name {
+  -webkit-line-clamp: 1;
+  color: var(--paper-print);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 // Above the appointment blocks: an appointment at the window's start would otherwise cover it.
 .grid__remove {
   align-items: center;
-  box-shadow: var(--shadow-sm);
-  z-index: 1;
   background: var(--color-surface-raised);
   border: none;
   border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
   color: var(--color-text-secondary);
   cursor: pointer;
   display: inline-flex;
@@ -98,6 +121,7 @@
   padding: var(--space-1);
   position: absolute;
   top: var(--space-1);
+  z-index: 4;
 
   &:hover {
     color: var(--color-text);
@@ -117,6 +141,7 @@
   justify-content: center;
   opacity: 0;
   position: absolute;
+  z-index: 2;
 
   &:hover,
   &:focus-visible {
@@ -128,4 +153,3 @@
     outline: var(--outline-width-focus-visible) solid var(--color-focus-ring);
   }
 }
-

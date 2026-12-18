@@ -36,7 +36,7 @@ Fonts, all with Hebrew glyphs and self-hosted through `@fontsource`, like Rubik:
 ## Rules
 
 - **Handwriting is for short text.** Names, meeting types and field values only. Never a paragraph, an error explanation or helper text. An entry shorter than 30 minutes (its block is under 36px) uses the label font, not the hand font, so it stays readable.
-- **Colour never carries status alone.** The state of an appointment is a word and a mark, with the text colour unchanged:
+- **Colour never carries status alone.** The state of an appointment is a word and a mark, with the text colour unchanged. A stamp is used only where the data has the state: today the schedule has no "done" or "cancelled" appointment (a cancelled one is removed), so the week grid shows only the marker and the series mark. The stamps apply when the backend adds those states:
   - Done: a strikethrough and the stamp "הושלם".
   - Cancelled: a strikethrough and the stamp "בוטל".
   - Happening now: the marker highlight and the tag "עכשיו".

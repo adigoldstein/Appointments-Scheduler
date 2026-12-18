@@ -74,6 +74,7 @@
           [class.grid__appointment--movable]="canMove(appointment, day.date)"
           [class.grid__appointment--dragging]="movingId() === appointment.id"
           [class.grid__appointment--series]="!!appointment.recurringRuleId"
+          [class.grid__appointment--compact]="isCompact(appointment.start, appointment.end)"
           [style.top]="top(appointment.start)"
           [style.height]="height(appointment.start, appointment.end)"
           [attr.aria-label]="appointment.client.name + (showMeetingType(appointment.start, appointment.end) ? ' ' + appointment.meetingType.name : '') + (appointment.recurringRuleId ? ', תור סדרה' : '') + ', פרטי התור, ' + weekdayName(day.date) + ' ' + shortDate(day.date) + ' ' + isolatedTimeRange(appointment.start, appointment.end)"
@@ -87,7 +88,12 @@
             {{ appointment.client.name }}
           </span>&ngsp;
           @if (showMeetingType(appointment.start, appointment.end)) {
-            <span class="grid__appointment-meta">{{ appointment.meetingType.name }}</span>
+            <span class="grid__appointment-meta">
+              {{ appointment.meetingType.name }}
+              @if (appointment.recurringRuleId) {
+                · חוזר
+              }
+            </span>
           }
         </button>
       }
