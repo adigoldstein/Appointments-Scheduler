@@ -12,10 +12,11 @@
 }
 
 .booking__title {
-  border-top: 4px solid var(--color-text);
+  border-top: 4px solid var(--paper-print);
   padding-top: var(--space-3);
+  font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-semibold);
+  font-weight: 900;
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);
   margin: 0;
@@ -55,7 +56,7 @@
   align-items: baseline;
   background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   color: var(--color-text);
   cursor: pointer;
   display: flex;
@@ -69,17 +70,20 @@
 }
 
 .booking__type--selected {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent);
+  background: var(--paper-marker);
+  border-color: var(--paper-print);
+  color: var(--paper-print);
 }
 
 .booking__type-name {
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-xl);
   overflow-wrap: anywhere;
 }
 
 .booking__type-length {
-  color: var(--color-text-secondary);
+  color: inherit;
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
   white-space: nowrap;
 }
@@ -91,8 +95,9 @@
 }
 
 .booking__date {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  font-weight: 900;
   margin: 0 0 var(--space-2);
 }
 
@@ -105,10 +110,11 @@
 .booking__start {
   background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-accent);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   color: var(--color-accent);
   cursor: pointer;
   font: inherit;
+  font-family: var(--font-family-label);
   font-variant-numeric: tabular-nums;
   min-height: 2.75rem;
   min-width: 4.5rem;
@@ -116,7 +122,8 @@
 }
 
 .booking__start:hover {
-  background: var(--color-accent-soft);
+  background: var(--paper-marker);
+  color: var(--paper-print);
 }
 
 .booking__empty {

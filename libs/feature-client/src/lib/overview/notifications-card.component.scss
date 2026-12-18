@@ -12,11 +12,11 @@
 }
 
 .notifications__badge {
-  background: var(--color-accent-soft);
-  border-radius: var(--radius-pill);
-  color: var(--color-accent);
+  background: var(--paper-marker);
+  border-radius: 2px;
+  color: var(--paper-print);
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
   padding: var(--space-half) var(--space-3);
 }
 
@@ -38,8 +38,8 @@
 
 .notifications__day {
   color: var(--color-text-secondary);
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
   margin: 0 0 var(--space-2);
 }
 
@@ -59,9 +59,9 @@
 // The icon tile: a tint per kind. Accent for a booking, warning for a cancel, the series colours for a series.
 .notifications__tile {
   align-items: center;
-  background: var(--color-accent-soft);
-  border-radius: var(--radius-md);
-  color: var(--color-accent);
+  background: color-mix(in srgb, var(--paper-ink) 8%, var(--paper-card));
+  border-radius: var(--radius-sm);
+  color: var(--paper-ink);
   display: inline-grid;
   height: 2rem;
   justify-items: center;
@@ -69,8 +69,8 @@
 }
 
 .notifications__tile--cancelled {
-  background: var(--color-surface-muted);
-  color: var(--color-warning);
+  background: var(--color-pastel-red-bg);
+  color: var(--paper-stamp);
 }
 
 .notifications__tile--series {
