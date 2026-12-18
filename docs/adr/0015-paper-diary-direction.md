@@ -85,16 +85,17 @@ A dialog opened inside a `.paper` page becomes a slip without a change to the di
 
 The shell's side menu is our own: a column on a desktop, a drawer over the page on a phone, built on the CDK (`cdkTrapFocus`) and CSS. Angular Material was used only for `mat-sidenav`, so it is gone from `package.json`. The closed drawer is `inert` and `visibility: hidden`; it opens with focus inside, closes on Escape, the backdrop or a link, and gives focus back to the toggle (but not after a link, since the page changes). No Material overrides are needed for the margin line any more.
 
+## Shapes
+
+Decided 2026-12-18 after a mockup. Inside `.paper`, `--radius-sm/md/lg/xl` are 2/3/4/4px and the `--radius-card` and `--radius-control` aliases are re-declared there (a `var()` alias resolves where it is declared, so remapping the base token alone leaves it at 6px). Buttons are 3px, fields 2px. The primary button sits on a red offset shadow (`-3px 3px`, `-2px 2px` for `sm`; falls on the trailing side because the app is RTL) and is pushed into it when pressed; `tone="danger"` swaps the red for the print colour. `secondary` has the same shape (card fill, print edge, print offset), so the two read as a pair; on hover it takes the marker. This is a look of `primary`, not a third variant, so ADR-0012's two variants hold; no change to the `ui-button` API. Badges are small sticky notes: 1px corners, soft shadow, tilted -1.2deg, label font, tint from the role tokens. The week-grid, day-agenda and client-row mini badges use `--radius-sm` instead of the pill. Pills remain only for the assistant launcher button.
+
 ## Open
 
-- Shape pass (after the paper rollout, one round, judged on all screens together): inside `.paper`, buttons, badges and fields get a small radius (2 to 4px) instead of 8px and the pill. No change to HTML or logic.
-- Red offset shadow on the primary button, as a look of `primary` inside `.paper`, not a third variant (ADR-0012 keeps two). It needs: a pressed state that moves the button into its shadow, focus, disabled and loading states, a print-coloured shadow for `tone="danger"` (a red shadow on a red button vanishes), and the offset mirrored for RTL. Needs a line in ADR-0012.
 - Sticky notes, back in two steps. First, UI only, no backend: transient messages, hints and empty states set as a small yellow note (marker tint, print text, AA). Second, real notes on an appointment or a client, which is a feature (column, migration, DTO, shared type) and a decision of its own.
-- Chips: a sticky-note look is doubtful at that size (rotation and shadow add noise in dense rows, and status is already carried by the stamp). Mock three options before deciding: printed tag, punched ticket, small sticky.
 
 
 - Values typed into a field are still set in the base font. Handwriting for them needs changes in `ui-input` and `ui-autocomplete`, and email, phone and password fields would stay in the base font.
 
-- The red offset shadow on the main button in the mockup is dropped for now. It is a new shape of button, and ADR-0012 allows two variants only.
+- The red offset shadow on the main button, dropped in the first mockup, came back in the shape pass as a look of `primary` inside `.paper` (see Shapes).
 - Which other screens move to the paper direction is decided after the calendar and the client form are built and seen with real data.
 - The mini month calendar and the sticky note from the mockup are not part of this change. The note needs a notes field in the backend, and the month calendar is a new feature.
