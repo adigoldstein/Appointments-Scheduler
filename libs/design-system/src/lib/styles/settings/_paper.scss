@@ -52,4 +52,14 @@
   --color-text-secondary: var(--paper-muted);
   --color-text-subtle: var(--paper-muted);
   --color-focus-ring: var(--paper-ink);
+
+  // Notices inside dialogs and pages: tints of the paper palette, each text pair AA (4.87:1 or better).
+  --color-pastel-yellow-bg: color-mix(in srgb, var(--paper-marker) 45%, var(--paper-card));
+  --color-pastel-yellow-text: var(--paper-print);
+  --color-pastel-red-bg: color-mix(in srgb, var(--paper-stamp) 10%, var(--paper-card));
+  --color-pastel-red-text: var(--paper-stamp);
+  --color-pastel-green-bg: color-mix(in srgb, var(--color-success) 12%, var(--paper-card));
+  --color-pastel-green-text: var(--color-success);
+  --color-pastel-blue-bg: color-mix(in srgb, var(--paper-ink) 8%, var(--paper-card));
+  --color-pastel-blue-text: var(--paper-ink);
 }

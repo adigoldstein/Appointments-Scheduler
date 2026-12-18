@@ -73,7 +73,13 @@ Fails, and the fix:
 - White on the "now" tag red `#c8453b` is 4.81:1, which passes but is close. The tag uses `--paper-stamp` (6.13:1).
 - Ruled lines (1.57:1) and the margin line (4.12:1) are decoration. They carry no information, so no ratio applies. Hour and time text carries the information.
 
+## Dialogs
+
+A dialog opened inside a `.paper` page becomes a slip without a change to the dialog: `ui-modal` adds the tape, the paper shadow and the printed rule through `:host-context(.paper)`. There is no new modal variant and no input on the dialogs. The slip is not rotated, so forms stay straight. The notice tints (yellow, red, green, blue) are remapped inside `.paper`.
+
 ## Open
+
+- Values typed into a field are still set in the base font. Handwriting for them needs changes in `ui-input` and `ui-autocomplete`, and email, phone and password fields would stay in the base font.
 
 - The red offset shadow on the main button in the mockup is dropped for now. It is a new shape of button, and ADR-0012 allows two variants only.
 - Which other screens move to the paper direction is decided after the calendar and the client form are built and seen with real data.
