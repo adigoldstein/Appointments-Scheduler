@@ -4,4 +4,14 @@
 @use "@fontsource/rubik/latin-400.css" as *;
 @use "@fontsource/rubik/latin-500.css" as *;
 @use "@fontsource/rubik/latin-600.css" as *;
+// Paper diary fonts (ADR-0015): display, handwriting and label. Hebrew for the text, Latin for the digits.
+@use "@fontsource/frank-ruhl-libre/hebrew-400.css" as *;
+@use "@fontsource/frank-ruhl-libre/hebrew-700.css" as *;
+@use "@fontsource/frank-ruhl-libre/hebrew-900.css" as *;
+@use "@fontsource/frank-ruhl-libre/latin-700.css" as *;
+@use "@fontsource/frank-ruhl-libre/latin-900.css" as *;
+@use "@fontsource/gveret-levin/hebrew-400.css" as *;
+@use "@fontsource/gveret-levin/latin-400.css" as *;
+@use "@fontsource/secular-one/hebrew-400.css" as *;
+@use "@fontsource/secular-one/latin-400.css" as *;
 @use "../../../libs/design-system/src/lib/styles/index";

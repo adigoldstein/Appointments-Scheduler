@@ -6,8 +6,10 @@
 @use "settings/motion";
 @use "settings/layers";
 @use "settings/opacity";
+@use "settings/paper";
 @use "tools/mixins";
 @use "tools/functions";
 @use "base/reset";
 @use "base/base";
+@use "base/paper" as paper-decoration;
 @use "base/animations";

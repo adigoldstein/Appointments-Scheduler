@@ -1,0 +1,54 @@
+// Paper diary direction (ADR-0015).
+// Everything here is scoped to `.paper`, so no screen changes until a page puts that class on its root.
+// Inside `.paper` the shared role tokens are remapped, so a shared component (button, input, modal)
+// follows the paper palette without a change of its own.
+
+.paper {
+  // Paper palette. Contrast pairs are in ADR-0015.
+  --paper-sheet: #f5edd8;
+  --paper-card: #fbf6e6;
+  --paper-ink: #1d2f6b;
+  --paper-ink-soft: #4a5a94;
+  --paper-print: #2a2118;
+  --paper-stamp: #b3332a;
+  --paper-marker: #f6d84c;
+  --paper-muted: #6b5f48;
+  --paper-rule: #c9bfa3;
+
+  // Fonts. All three have Hebrew glyphs; Rubik is the fallback.
+  --font-family-display: "Frank Ruhl Libre", "Rubik", "Segoe UI", Tahoma, serif;
+  --font-family-hand: "Gveret Levin", "Rubik", "Segoe UI", Tahoma, cursive;
+  --font-family-label: "Secular One", "Rubik", "Segoe UI", Tahoma, sans-serif;
+
+  // The two objects that may lift off the surface: the diary sheet and the slips (ADR-0015).
+  --shadow-paper: 0 18px 40px rgba(26, 22, 16, 0.28), 0 2px 6px rgba(26, 22, 16, 0.2);
+
+  // Action role: print colour. `primary` is solid print with card-coloured text,
+  // `secondary` is the soft paper tint. Still two variants only (ADR-0012).
+  --color-primary: var(--paper-print);
+  --color-primary-hover: #44382a;
+  --color-primary-contrast: var(--paper-card);
+  --color-action: var(--paper-print);
+  --color-action-hover: #44382a;
+  --color-action-soft: #ebe3cc;
+  --color-action-soft-strong: #ded3b4;
+  --color-action-text: var(--paper-print);
+
+  // Accent (links, focus, the current page): ink blue.
+  --color-accent: var(--paper-ink);
+  --color-accent-hover: #15235a;
+  --color-accent-contrast: var(--paper-card);
+  --color-accent-soft: #e4e6f0;
+  --color-accent-soft-strong: #d3d7e8;
+
+  --color-danger: var(--paper-stamp);
+  --color-surface-raised: var(--paper-card);
+  --color-border: var(--paper-rule);
+  --color-border-strong: #8c8166; // 3.57:1 on the card, so a field edge reads (non-text, 3:1)
+
+  --color-text: var(--paper-print);
+  --color-text-muted: var(--paper-muted);
+  --color-text-secondary: var(--paper-muted);
+  --color-text-subtle: var(--paper-muted);
+  --color-focus-ring: var(--paper-ink);
+}

@@ -1,0 +1,80 @@
+# Paper diary direction for the calendar
+
+Decided 2026-12-17. Replaces the "printed week direction" update in ADR-0014 (palette 4, plum) for the calendar screens. Everything else in ADR-0012 and ADR-0014 stays.
+
+The calendar looks like a page from a paper diary, with entries written by hand. The aim is a screen that does not look like a generic booking tool, and that comes from the work itself: hours, names, a day on a page. Mockups of the day page, the week page and the new-client form were reviewed on 2026-12-17; the diary page was chosen over a departure-board direction.
+
+## Scope
+
+- The direction applies to the schedule feature (`libs/feature-schedule`) first, then the client form. It is switched on by a `.paper` class on the page, so the sign-in, settings and every other screen keep the current palette until a later ADR says otherwise.
+- No logic changes. The week grid, dragging, extra windows, series and the phone agenda keep working as they do. Only templates, styles and tokens change.
+- Hebrew only, right to left (ADR-0006). The hours column sits on the start (right) side. Times and ranges keep `dir="ltr"`.
+
+## Tokens
+
+All new values are roles in `libs/design-system`, scoped under `.paper`. A component never carries a raw colour or font.
+
+| Role | Value | Use |
+| --- | --- | --- |
+| `--paper-sheet` | `#f5edd8` | The page |
+| `--paper-card` | `#fbf6e6` | Slips: dialogs, the client card |
+| `--paper-ink` | `#1d2f6b` | Handwritten entries and field values |
+| `--paper-ink-soft` | `#4a5a94` | Secondary handwriting, hour numbers |
+| `--paper-print` | `#2a2118` | Printed text: headings, labels, the action colour |
+| `--paper-stamp` | `#b3332a` | Status stamps, the current time, errors |
+| `--paper-marker` | `#f6d84c` | The highlight on the appointment happening now |
+| `--paper-muted` | `#6b5f48` | Helper text, footers |
+| `--paper-rule` | `#c9bfa3` | Ruled lines (decoration) |
+
+Fonts, all with Hebrew glyphs and self-hosted through `@fontsource`, like Rubik:
+
+- Display: Frank Ruhl Libre, for the date and headings.
+- Hand: Gveret Levin, for client names and the values typed into a slip.
+- Label: Secular One, for labels, hours, buttons and badges.
+- Rubik stays the base font for everything outside the paper screens.
+
+## Rules
+
+- **Handwriting is for short text.** Names, meeting types and field values only. Never a paragraph, an error explanation or helper text. An entry shorter than 30 minutes (its block is under 36px) uses the label font, not the hand font, so it stays readable.
+- **Colour never carries status alone.** The state of an appointment is a word and a mark, with the text colour unchanged:
+  - Done: a strikethrough and the stamp "הושלם".
+  - Cancelled: a strikethrough and the stamp "בוטל".
+  - Happening now: the marker highlight and the tag "עכשיו".
+  - Series: the repeat icon and the label "חוזר" (ADR-0013 and the series rule in the design rules hold).
+- **No opacity on text.** Faded text fails the contrast rule. A past or done entry keeps `--paper-ink-soft` (5.65:1) and relies on the strikethrough.
+- **Buttons keep two variants (ADR-0012).** In `.paper`, the action role becomes `--paper-print`: `primary` is solid print colour with card-coloured text (14.62:1); `secondary` is the soft paper tint `#ebe3cc` with print text (12.33:1), as ADR-0012 already says. No third variant is added. A destructive action is still `primary` with `tone="danger"`, which uses `--paper-stamp`.
+- **Shadows.** Cards still have no shadow. Two objects may lift off the surface, and only these: the diary sheet and the slips (dialogs, which are already overlays). Both use one new role, `--shadow-paper`.
+- **No desk.** The mockups showed the sheet on a dark green desk. In the app the sheet sits on the normal page surface (`--color-surface`), because the shell, navigation and header already own the page background.
+- **Decoration is CSS.** Ruled lines, binding holes, the margin line, tape, torn edges, stamps and the marker are drawn with gradients and masks. No images. They are classes in `base/_paper.scss` (`paper-sheet`, `paper-ruled`, `paper-holes`, `paper-stamp` and so on), not mixins, because component styles do not import SCSS; a template applies the class.
+- **Motion.** The drop-in of a new entry and a slip is `motion-paper-in` in the animation library, so the global `prefers-reduced-motion` rule already turns it off, and nothing depends on it.
+
+## Contrast
+
+Checked on 2026-12-17 (WCAG, normal text needs 4.5:1, non-text 3:1).
+
+| Pair | Ratio |
+| --- | --- |
+| Ink on sheet | 10.76 |
+| Ink on card | 11.62 |
+| Ink-soft on sheet | 5.65 |
+| Ink-soft on marker | 4.67 |
+| Print on sheet | 13.53 |
+| Muted on sheet | 5.36 |
+| Muted on card | 5.79 |
+| Stamp on sheet | 5.25 |
+| Stamp on card | 5.67 |
+| Card text on print (primary button) | 14.62 |
+| White on stamp (danger button) | 6.13 |
+| Ink on marker | 8.88 |
+
+Fails, and the fix:
+
+- The small `:00` under each hour was `#b3a98c` on the sheet (2.01:1). It uses `--paper-ink-soft`, or is dropped.
+- White on the "now" tag red `#c8453b` is 4.81:1, which passes but is close. The tag uses `--paper-stamp` (6.13:1).
+- Ruled lines (1.57:1) and the margin line (4.12:1) are decoration. They carry no information, so no ratio applies. Hour and time text carries the information.
+
+## Open
+
+- The red offset shadow on the main button in the mockup is dropped for now. It is a new shape of button, and ADR-0012 allows two variants only.
+- Which other screens move to the paper direction is decided after the calendar and the client form are built and seen with real data.
+- The mini month calendar and the sticky note from the mockup are not part of this change. The note needs a notes field in the backend, and the month calendar is a new feature.

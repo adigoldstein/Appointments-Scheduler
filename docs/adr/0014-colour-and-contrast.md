@@ -10,6 +10,8 @@ Decided 2026-12-05.
 
 ## Update: printed week direction (decided 2026-12-06)
 
+Replaced for the calendar screens by ADR-0015 (paper diary direction, 2026-12-17).
+
 The weekly calendar moves to the printed direction with palette 4. This replaces the first two bullets above once the build lands; until then the code keeps the current colours.
 
 - Ground and text: paper `#f5f1ea`, ink `#2d2440`.
