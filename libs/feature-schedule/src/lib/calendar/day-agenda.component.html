@@ -53,7 +53,12 @@
                 }
                 {{ appointment.client.name }}
               </span>
-              <span class="agenda__type">{{ appointment.meetingType.name }}</span>
+              <span class="agenda__type">
+                {{ appointment.meetingType.name }}
+                @if (appointment.recurringRuleId) {
+                  · חוזר
+                }
+              </span>
             </button>
           </li>
         }
