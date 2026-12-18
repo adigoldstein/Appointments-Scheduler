@@ -3,21 +3,65 @@
   height: 100dvh;
 }
 
+// Desktop: the menu is the first column and the content scrolls beside it. Phone: the menu is a drawer
+// laid over the page (see `.shell__nav` below). The layout is our own; it replaced Angular Material's
+// sidenav (ADR-0015).
 .shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
   height: 100%;
 }
 
-// The content layer must not trap dialogs under the side menu: the modal backdrop
-// (--z-index-modal) has to sit above the menu, and the menu above the sticky header.
-mat-sidenav-content {
-  z-index: auto;
+.shell:not(.shell--desktop) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
+// The menu sheet, with the diary's red margin line on its inner edge. Hidden (and inert) while a phone
+// drawer is closed. The z-index keeps it above the sticky header and below dialogs (--z-index-modal).
 .shell__nav {
-  background: var(--color-surface-muted);
-  border-inline-end: var(--border-width-thin) solid var(--color-border);
-  width: 15rem;
+  background: var(--paper-sheet);
+  border-inline-end: 2px solid var(--paper-stamp);
+  overflow-y: auto;
   z-index: var(--z-index-nav);
+}
+
+.shell:not(.shell--desktop) .shell__nav {
+  inset-block: 0;
+  inset-inline-start: 0;
+  position: fixed;
+  translate: 100% 0; // the app is RTL: the menu waits off the right edge
+  visibility: hidden;
+  width: min(15rem, 85vw);
+  transition:
+    translate var(--duration-route) var(--easing-standard),
+    visibility 0s linear var(--duration-route);
+}
+
+.shell:not(.shell--desktop) .shell__nav:dir(ltr) {
+  translate: -100% 0;
+}
+
+.shell:not(.shell--desktop) .shell__nav--open {
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    translate var(--duration-route) var(--easing-standard),
+    visibility 0s;
+}
+
+.shell__backdrop {
+  background: var(--color-backdrop);
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  transition: opacity var(--duration-route) var(--easing-standard);
+  z-index: calc(var(--z-index-nav) - 1);
+}
+
+.shell__backdrop--visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .shell__nav-user {
@@ -72,6 +116,9 @@ mat-sidenav-content {
   background: var(--color-surface);
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow-y: auto;
 }
 
 .shell__main {
@@ -95,11 +142,6 @@ mat-sidenav-content {
 
 // The side menu is a sheet with the diary's red margin line on its inner edge (ADR-0015). Everything
 // below the shell takes the paper palette from the `paper` class on this component's host.
-// The double selector beats Angular Material's own side-drawer border (a transparent 1px).
-mat-sidenav.shell__nav.mat-drawer {
-  background: var(--paper-sheet);
-  border-inline-end: 2px solid var(--paper-stamp);
-}
 
 // Option B (ADR-0015): the menu is a full-height page. Its name block has no horizontal rule, so
 // nothing has to line up with the header's rule on the content side.

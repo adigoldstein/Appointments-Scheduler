@@ -81,6 +81,10 @@ A dialog opened inside a `.paper` page becomes a slip without a change to the di
 
 `user-form.page` (the client and provider forms, create and edit) carries the `paper` class as its host. The card becomes an index card through `:host-context(.paper)` in `ui-card`: square corners, the paper shadow and a red rule under the title. Input and autocomplete labels use the label font. The page has a strip of tape. Typed values keep the base font.
 
+## Side menu
+
+The shell's side menu is our own: a column on a desktop, a drawer over the page on a phone, built on the CDK (`cdkTrapFocus`) and CSS. Angular Material was used only for `mat-sidenav`, so it is gone from `package.json`. The closed drawer is `inert` and `visibility: hidden`; it opens with focus inside, closes on Escape, the backdrop or a link, and gives focus back to the toggle (but not after a link, since the page changes). No Material overrides are needed for the margin line any more.
+
 ## Open
 
 - Shape pass (after the paper rollout, one round, judged on all screens together): inside `.paper`, buttons, badges and fields get a small radius (2 to 4px) instead of 8px and the pill. No change to HTML or logic.
@@ -88,7 +92,6 @@ A dialog opened inside a `.paper` page becomes a slip without a change to the di
 - Sticky notes, back in two steps. First, UI only, no backend: transient messages, hints and empty states set as a small yellow note (marker tint, print text, AA). Second, real notes on an appointment or a client, which is a feature (column, migration, DTO, shared type) and a decision of its own.
 - Chips: a sticky-note look is doubtful at that size (rotation and shadow add noise in dense rows, and status is already carried by the stamp). Mock three options before deciding: printed tag, punched ticket, small sticky.
 
-- Replace the shell's `mat-sidenav` with our own component built on the CDK. Angular Material is used only in `feature-shell` for the side menu, and it forces overrides such as `mat-sidenav.shell__nav.mat-drawer` (its own 1px transparent border beat the margin line). Removing it drops `@angular/material` from the project. The work is logic, not style: open and close, the phone drawer, focus handling and the backdrop. A task of its own, after the paper rollout.
 
 - Values typed into a field are still set in the base font. Handwriting for them needs changes in `ui-input` and `ui-autocomplete`, and email, phone and password fields would stay in the base font.
 
