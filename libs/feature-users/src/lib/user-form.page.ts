@@ -86,7 +86,6 @@ function httpStatus(error: unknown): number | null {
     UiIconComponent,
     UiInputComponent,
   ],
-  host: { class: 'paper' },
   templateUrl: './user-form.page.html',
   styleUrl: './user-form.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

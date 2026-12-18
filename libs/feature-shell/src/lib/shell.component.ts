@@ -31,6 +31,7 @@ const DESKTOP_BREAKPOINT = '(min-width: 900px)';
     UiButtonComponent,
     UiHeaderComponent,
   ],
+  host: { class: 'paper' },
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

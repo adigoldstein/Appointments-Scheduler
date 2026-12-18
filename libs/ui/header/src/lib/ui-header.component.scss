@@ -63,3 +63,15 @@
   gap: var(--space-3);
   margin-inline-start: auto;
 }
+
+// Inside a `.paper` page the brand is set like a diary's title (ADR-0015).
+:host-context(.paper) .ui-header {
+  box-sizing: border-box;
+  height: var(--paper-header-height);
+  padding-block: 0;
+}
+
+:host-context(.paper) .ui-header__brand {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
