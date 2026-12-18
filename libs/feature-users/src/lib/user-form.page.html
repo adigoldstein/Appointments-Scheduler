@@ -1,4 +1,4 @@
-<div class="user-form-layout paper-tape">
+<div class="user-form-layout">
   @if (isEdit) {
     <a class="user-form__back" [routerLink]="listUrl">
       <ui-icon name="caret-right" />
@@ -6,6 +6,8 @@
     </a>
   }
 
+  <!-- The tape sits on this wrapper, on the card itself: the card clips overflow, and the back link above is not part of the paper. -->
+  <div class="user-form__sheet paper-tape">
   <ui-card [title]="title()" [subtitle]="subtitle()" titleLevel="h1">
     @switch (loadState()) {
       @case ('loading') {
@@ -131,6 +133,7 @@
       }
     }
   </ui-card>
+  </div>
 
   @if (mode === 'edit-client' && loadState() === 'ready') {
     @defer (on viewport) {

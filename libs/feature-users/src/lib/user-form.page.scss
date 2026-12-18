@@ -6,8 +6,12 @@
 .user-form-layout {
   margin: var(--space-4) auto 0;
   max-width: 34rem;
-  position: relative; // anchors the tape (ADR-0015)
   width: 100%;
+}
+
+// Anchors the tape (ADR-0015) to the card, not to the page: the back link above is outside the paper.
+.user-form__sheet {
+  position: relative;
 }
 
 .user-form {
