@@ -42,7 +42,7 @@
   --color-accent-soft-strong: #d3d7e8;
 
   --color-danger: var(--paper-stamp);
-  --paper-header-height: 3.75rem; // header and the menu's name block share it, so their rules line up
+  --paper-header-height: 3.75rem; // the header's fixed height
   --paper-desk: #efe8d6; // the table the sheets lie on; text AA on it: muted 5.12, ink-soft 5.4, stamp 5.02
   --color-surface: var(--paper-desk);
   --color-surface-raised: var(--paper-card);
@@ -55,6 +55,14 @@
   --color-text-secondary: var(--paper-muted);
   --color-text-subtle: var(--paper-muted);
   --color-focus-ring: var(--paper-ink);
+
+  // Appointment tints used outside the grid (overview, lists): a regular booking is ink on a faint ink
+  // tint; a series booking is print on a faint marker tint. The word "סדרה" and the repeat icon carry
+  // the meaning, never the colour alone. AA: 10.06:1 and 12.85:1 or better.
+  --color-appointment-regular: color-mix(in srgb, var(--paper-ink) 8%, var(--paper-card));
+  --color-appointment-regular-text: var(--paper-ink);
+  --color-appointment-series: color-mix(in srgb, var(--paper-marker) 25%, var(--paper-card));
+  --color-appointment-series-text: var(--paper-print);
 
   // Notices inside dialogs and pages: tints of the paper palette, each text pair AA (4.87:1 or better).
   --color-pastel-yellow-bg: color-mix(in srgb, var(--paper-marker) 45%, var(--paper-card));

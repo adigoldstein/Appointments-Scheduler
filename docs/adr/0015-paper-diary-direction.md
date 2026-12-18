@@ -83,6 +83,8 @@ A dialog opened inside a `.paper` page becomes a slip without a change to the di
 
 ## Open
 
+- Replace the shell's `mat-sidenav` with our own component built on the CDK. Angular Material is used only in `feature-shell` for the side menu, and it forces overrides such as `mat-sidenav.shell__nav.mat-drawer` (its own 1px transparent border beat the margin line). Removing it drops `@angular/material` from the project. The work is logic, not style: open and close, the phone drawer, focus handling and the backdrop. A task of its own, after the paper rollout.
+
 - Values typed into a field are still set in the base font. Handwriting for them needs changes in `ui-input` and `ui-autocomplete`, and email, phone and password fields would stay in the base font.
 
 - The red offset shadow on the main button in the mockup is dropped for now. It is a new shape of button, and ADR-0012 allows two variants only.

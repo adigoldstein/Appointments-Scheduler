@@ -95,17 +95,17 @@ mat-sidenav-content {
 
 // The side menu is a sheet with the diary's red margin line on its inner edge (ADR-0015). Everything
 // below the shell takes the paper palette from the `paper` class on this component's host.
-.shell__nav {
+// The double selector beats Angular Material's own side-drawer border (a transparent 1px).
+mat-sidenav.shell__nav.mat-drawer {
   background: var(--paper-sheet);
   border-inline-end: 2px solid var(--paper-stamp);
 }
 
+// Option B (ADR-0015): the menu is a full-height page. Its name block has no horizontal rule, so
+// nothing has to line up with the header's rule on the content side.
 .shell__nav-user {
-  align-content: center;
-  border-bottom: 2px solid var(--paper-print);
-  box-sizing: border-box;
-  height: var(--paper-header-height);
-  padding-block: 0;
+  border-bottom: 0;
+  padding-block: var(--space-5) var(--space-2);
 }
 
 .shell__nav-user-name {
