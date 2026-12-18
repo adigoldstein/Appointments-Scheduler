@@ -29,3 +29,21 @@
 .ui-card-body {
   padding: var(--space-6);
 }
+
+// Inside a `.paper` page the card is an index card (ADR-0015): square corners, the paper shadow, and a
+// red rule under the title like the head line of a filing card. Outside `.paper` nothing here applies.
+:host-context(.paper) {
+  .ui-card {
+    border: 0;
+    border-radius: 2px;
+    box-shadow: var(--shadow-paper);
+  }
+
+  .ui-card-header {
+    border-bottom: 2px solid var(--paper-stamp);
+  }
+
+  .ui-card-title {
+    font-weight: 900;
+  }
+}

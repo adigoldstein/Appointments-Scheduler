@@ -77,6 +77,10 @@ Fails, and the fix:
 
 A dialog opened inside a `.paper` page becomes a slip without a change to the dialog: `ui-modal` adds the tape, the paper shadow and the printed rule through `:host-context(.paper)`. There is no new modal variant and no input on the dialogs. The slip is not rotated, so forms stay straight. The notice tints (yellow, red, green, blue) are remapped inside `.paper`.
 
+## Client form
+
+`user-form.page` (the client and provider forms, create and edit) carries the `paper` class as its host. The card becomes an index card through `:host-context(.paper)` in `ui-card`: square corners, the paper shadow and a red rule under the title. Input and autocomplete labels use the label font. The page has a strip of tape. Typed values keep the base font.
+
 ## Open
 
 - Values typed into a field are still set in the base font. Handwriting for them needs changes in `ui-input` and `ui-autocomplete`, and email, phone and password fields would stay in the base font.

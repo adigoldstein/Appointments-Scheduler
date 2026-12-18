@@ -4,8 +4,9 @@
 }
 
 .user-form-layout {
-  margin: 0 auto;
+  margin: var(--space-4) auto 0;
   max-width: 34rem;
+  position: relative; // anchors the tape (ADR-0015)
   width: 100%;
 }
 

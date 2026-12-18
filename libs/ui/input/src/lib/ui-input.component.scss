@@ -90,3 +90,10 @@
   color: var(--color-danger);
   font-size: var(--font-size-xs);
 }
+
+// Inside a `.paper` page the label is printed on the card, in the label font (ADR-0015). The typed
+// value keeps the base font: email, phone and password stay Latin and `dir="ltr"`.
+:host-context(.paper) .ui-input__label {
+  font-family: var(--font-family-label);
+  font-weight: var(--font-weight-regular);
+}
