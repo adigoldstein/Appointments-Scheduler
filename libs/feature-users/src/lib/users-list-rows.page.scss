@@ -29,14 +29,26 @@
   }
 }
 
-// Muted by a background tint, not by fainter text, so it stays readable (WCAG AA).
-// Hatched, like closed time on the calendar. The badge also says "לא פעיל".
+// A deactivated client keeps the row's own background: quiet changes only (ADR-0015). The name is muted,
+// the badge is a small tilted red stamp outline, and the buttons take a quiet shadow and edge.
 .users-list__row--inactive {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--color-surface-muted) 0 9px,
-    color-mix(in srgb, var(--paper-ink) 12%, var(--color-surface-muted)) 9px 10px
-  );
+  --ui-button-secondary-shadow: var(--paper-rule);
+  --ui-button-secondary-edge: var(--color-border-strong);
+}
+
+.users-list__row--inactive .users-list__name {
+  color: var(--paper-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-border-strong);
+  text-decoration-thickness: 1px;
+}
+
+.users-list__row--inactive ui-badge {
+  background: transparent;
+  border: var(--border-width-thin) solid color-mix(in srgb, var(--paper-stamp) 55%, transparent);
+  box-shadow: none;
+  color: var(--paper-stamp);
+  rotate: -2deg;
 }
 
 .users-list__name {

@@ -113,13 +113,14 @@
 
 :host-context(.paper) .ui-button--secondary {
   background: var(--color-surface-raised);
-  border-color: var(--paper-print);
-  box-shadow: -3px 3px 0 var(--paper-print);
+  border-color: var(--ui-button-secondary-edge, var(--paper-print));
+  box-shadow: -3px 3px 0 var(--ui-button-secondary-shadow, var(--paper-print));
   color: var(--paper-print);
 }
 
+// A page can quiet a group of secondary buttons (e.g. a deactivated row) with these two properties.
 :host-context(.paper) .ui-button--secondary.ui-button--sm {
-  box-shadow: -2px 2px 0 var(--paper-print);
+  box-shadow: -2px 2px 0 var(--ui-button-secondary-shadow, var(--paper-print));
 }
 
 :host-context(.paper) .ui-button--secondary:hover:not(:disabled) {
