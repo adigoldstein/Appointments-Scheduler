@@ -83,6 +83,11 @@ A dialog opened inside a `.paper` page becomes a slip without a change to the di
 
 ## Open
 
+- Shape pass (after the paper rollout, one round, judged on all screens together): inside `.paper`, buttons, badges and fields get a small radius (2 to 4px) instead of 8px and the pill. No change to HTML or logic.
+- Red offset shadow on the primary button, as a look of `primary` inside `.paper`, not a third variant (ADR-0012 keeps two). It needs: a pressed state that moves the button into its shadow, focus, disabled and loading states, a print-coloured shadow for `tone="danger"` (a red shadow on a red button vanishes), and the offset mirrored for RTL. Needs a line in ADR-0012.
+- Sticky notes, back in two steps. First, UI only, no backend: transient messages, hints and empty states set as a small yellow note (marker tint, print text, AA). Second, real notes on an appointment or a client, which is a feature (column, migration, DTO, shared type) and a decision of its own.
+- Chips: a sticky-note look is doubtful at that size (rotation and shadow add noise in dense rows, and status is already carried by the stamp). Mock three options before deciding: printed tag, punched ticket, small sticky.
+
 - Replace the shell's `mat-sidenav` with our own component built on the CDK. Angular Material is used only in `feature-shell` for the side menu, and it forces overrides such as `mat-sidenav.shell__nav.mat-drawer` (its own 1px transparent border beat the margin line). Removing it drops `@angular/material` from the project. The work is logic, not style: open and close, the phone drawer, focus handling and the backdrop. A task of its own, after the paper rollout.
 
 - Values typed into a field are still set in the base font. Handwriting for them needs changes in `ui-input` and `ui-autocomplete`, and email, phone and password fields would stay in the base font.

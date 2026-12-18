@@ -13,7 +13,7 @@
 
 .hours__day {
   align-items: start;
-  border-bottom: var(--border-width-thin) solid var(--color-border);
+  border-bottom: var(--border-width-thin) solid var(--paper-rule);
   display: grid;
   gap: var(--space-3) var(--space-4);
   grid-template-columns: 7rem 1fr;
@@ -33,7 +33,9 @@
 }
 
 .hours__name {
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-xl);
+  line-height: 1.15;
 }
 
 .hours__day--off .hours__name,
@@ -43,6 +45,7 @@
 
 .hours__off {
   align-self: center;
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
 }
 
@@ -62,6 +65,7 @@
 
 .hours__break-label {
   color: var(--section-secondary);
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
   min-width: 3rem;
 }
@@ -75,9 +79,9 @@
 }
 
 .hours__time {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--color-text);
   font: inherit;
   padding: var(--space-2) var(--space-3);
