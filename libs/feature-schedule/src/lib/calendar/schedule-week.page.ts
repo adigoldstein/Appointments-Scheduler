@@ -71,6 +71,8 @@ import type { AppointmentMove } from './week-grid.types';
   templateUrl: './schedule-week.page.html',
   styleUrl: './schedule-week.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The paper diary direction (ADR-0015): the class remaps the palette for this page and its dialogs.
+  host: { class: 'paper' },
 })
 export class ScheduleWeekPageComponent {
   private readonly store = inject(ScheduleStore);

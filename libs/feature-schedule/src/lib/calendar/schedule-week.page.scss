@@ -9,23 +9,26 @@
   gap: var(--space-5);
   margin: 0 auto;
   max-width: 72rem;
+  // The diary page (ADR-0015): the start edge (right, in RTL) carries the binding holes.
+  padding: var(--space-5) var(--space-5) var(--space-6) var(--space-5);
+  padding-inline-start: 3.5rem;
 }
 
-// Printed week: a heavy rule over the header, like the top of a bill.
 .week__header {
   align-items: flex-start;
-  border-top: 4px solid var(--color-text);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
   justify-content: space-between;
-  padding-top: var(--space-3);
 }
 
+// The h1 stays "יומן" for screen readers; visually it is the small red label above the date.
 .week__title {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-tight);
+  color: var(--paper-stamp);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-lg);
+  font-weight: 400;
+  letter-spacing: 0.2em;
   line-height: var(--line-height-tight);
   margin: 0;
 }
@@ -49,20 +52,21 @@
 
 .week__status,
 .week__error {
-  border-radius: var(--radius-sm);
+  background: var(--paper-card);
+  border-inline-start: 4px solid var(--paper-ink);
   font-size: var(--font-size-sm);
   margin: 0;
   padding: var(--space-3);
 }
 
 .week__status {
-  background: var(--color-pastel-green-bg);
-  color: var(--color-pastel-green-text);
+  color: var(--paper-print);
 }
 
+// An error says so in words and in the stamp colour (4.7:1 or better on the card).
 .week__error {
-  background: var(--color-pastel-red-bg);
-  color: var(--color-pastel-red-text);
+  border-inline-start-color: var(--paper-stamp);
+  color: var(--paper-stamp);
 }
 
 .week__slot-picker {
@@ -73,12 +77,13 @@
 }
 
 .week__slot-label {
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
 }
 
 .week__slot-select {
-  background: var(--color-surface);
+  background: var(--paper-card);
   border: var(--border-width-thin) solid var(--color-border-strong);
   border-radius: var(--radius-md);
   color: var(--color-text);
@@ -93,9 +98,8 @@
 }
 
 .week__hint {
-  background: var(--color-pastel-yellow-bg);
-  border-radius: var(--radius-sm);
-  color: var(--color-pastel-yellow-text);
+  background: var(--paper-marker);
+  color: var(--paper-print);
   font-size: var(--font-size-sm);
   margin: 0;
   padding: var(--space-3);
@@ -127,13 +131,21 @@
 
 .week__nav {
   align-items: center;
+  border-bottom: 2px solid var(--paper-print);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  padding-bottom: var(--space-3);
 }
 
+// The week's date range is the big date at the top of the page.
 .week__range {
-  font-weight: var(--font-weight-medium);
+  flex: 1;
+  font-family: var(--font-family-display);
+  font-size: clamp(1.75rem, 5cqi, 3.25rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
   min-width: 12rem;
   text-align: center;
 }
@@ -141,7 +153,7 @@
 .week__message {
   align-items: center;
   border: var(--border-width-thin) dashed var(--color-border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   display: grid;
   gap: var(--space-3);
   justify-items: center;
@@ -158,8 +170,8 @@
 }
 
 .week__skeleton {
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-lg);
+  background: var(--color-action-soft);
+  border-radius: var(--radius-card);
   height: 28rem;
 }
 
@@ -176,8 +188,9 @@
 }
 
 .week__day-option {
-  border: var(--border-width-thin) solid var(--color-border);
-  border-radius: var(--radius-md);
+  background: var(--paper-card);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
   cursor: pointer;
   display: grid;
   justify-items: center;
@@ -203,8 +216,8 @@
 }
 
 .week__day-name {
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 
 .week__day-date {
@@ -213,6 +226,15 @@
 
 // Narrower than a readable 7-column grid: one day at a time.
 @container (max-width: 759px) {
+  // On a phone the page is a plain single sheet: no binding holes, and the full width for the day.
+  .week {
+    padding: var(--space-4);
+  }
+
+  .week::before {
+    display: none;
+  }
+
   .week__grid,
   .week__slot-picker {
     display: none;
