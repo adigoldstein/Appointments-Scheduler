@@ -145,7 +145,7 @@
 .notifications__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 3rem;
+  height: var(--size-skeleton-row);
 }
 
 .notifications__visually-hidden {

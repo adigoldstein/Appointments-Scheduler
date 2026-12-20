@@ -5,7 +5,7 @@
 // line on its start edge.
 .users-list__rows {
   background: var(--paper-card);
-  border-inline-start: 2px solid var(--paper-stamp);
+  border-inline-start: var(--border-width-thick) solid var(--paper-stamp);
   box-shadow: var(--shadow-paper);
   list-style: none;
   margin: 0;

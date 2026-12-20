@@ -40,7 +40,7 @@
   }
 
   .ui-card-header {
-    border-bottom: 2px solid var(--paper-stamp);
+    border-bottom: var(--border-width-thick) solid var(--paper-stamp);
   }
 
   .ui-card-title {

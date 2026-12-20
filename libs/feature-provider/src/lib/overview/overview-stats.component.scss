@@ -10,7 +10,7 @@
 
 // The calendar's colours: the regular appointment and the series.
 .stat {
-  border-inline-start: 3px solid currentcolor;
+  border-inline-start: var(--border-width-heavy) solid currentcolor;
   border-radius: var(--radius-sm);
   display: grid;
   gap: var(--space-1);

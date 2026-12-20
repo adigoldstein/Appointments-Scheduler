@@ -18,7 +18,7 @@
 
 // Today is stamped, as on the calendar.
 .upcoming__badge {
-  border: 2px solid var(--paper-stamp);
+  border: var(--border-width-thick) solid var(--paper-stamp);
   color: var(--paper-stamp);
   font-family: var(--font-family-label);
   font-size: var(--font-size-xs);
@@ -40,7 +40,7 @@
   align-items: baseline;
   background: var(--color-appointment-regular);
   border-radius: var(--radius-sm);
-  border-inline-start: 3px solid var(--color-appointment-regular-text);
+  border-inline-start: var(--border-width-heavy) solid var(--color-appointment-regular-text);
   color: var(--color-appointment-regular-text);
   display: grid;
   gap: var(--space-half) var(--space-3);
@@ -127,7 +127,7 @@
 .upcoming__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 3rem;
+  height: var(--size-skeleton-row);
 }
 
 .upcoming__visually-hidden {

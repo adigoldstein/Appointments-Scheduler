@@ -70,7 +70,7 @@
   opacity: var(--opacity-margin-line);
   pointer-events: none;
   position: absolute;
-  width: 2px;
+  width: var(--border-width-thick);
 }
 
 // A strip of tape across the top of a slip. Uses ::before.
@@ -96,7 +96,7 @@
 
 // A status stamp ("הושלם", "בוטל"). The word carries the status, not the colour (ADR-0015).
 .paper-stamp {
-  border: 3px solid var(--paper-stamp);
+  border: var(--border-width-heavy) solid var(--paper-stamp);
   color: var(--paper-stamp);
   display: inline-block;
   font-family: var(--font-family-label);
@@ -115,7 +115,7 @@
 // A strikethrough for done and cancelled entries. Text colour is not faded (ADR-0015).
 .paper-struck {
   text-decoration: line-through;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--border-width-thick);
 }
 
 // Closed time: diagonal hatching.

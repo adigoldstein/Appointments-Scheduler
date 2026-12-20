@@ -12,7 +12,7 @@
 }
 
 .mine__title {
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   padding-top: var(--space-3);
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
@@ -41,7 +41,7 @@
   cursor: pointer;
   font: inherit;
   font-family: var(--font-family-label);
-  min-height: 2.75rem;
+  min-height: var(--size-button-md);
   padding: var(--space-2) var(--space-4);
 }
 
@@ -74,7 +74,7 @@
 .mine__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 3rem;
+  height: var(--size-skeleton-row);
 }
 
 .mine__visually-hidden {

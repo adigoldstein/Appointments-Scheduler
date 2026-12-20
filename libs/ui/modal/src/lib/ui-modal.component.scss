@@ -83,7 +83,7 @@
   }
 
   .ui-modal-header {
-    border-bottom: 3px double var(--paper-print);
+    border-bottom: var(--border-width-heavy) double var(--paper-print);
   }
 
   .ui-modal-title {

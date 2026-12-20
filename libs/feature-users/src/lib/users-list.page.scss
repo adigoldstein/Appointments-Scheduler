@@ -18,7 +18,7 @@
 // Printed look, as on the other screens: a heavy rule over the header.
 .users-list__header {
   align-items: flex-start;
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);

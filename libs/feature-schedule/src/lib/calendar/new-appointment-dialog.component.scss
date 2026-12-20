@@ -32,8 +32,8 @@
 
   // A drawn chevron at the end edge: the native arrow sat on the edge with no room.
   &::after {
-    border-bottom: 2px solid var(--color-text-secondary);
-    border-right: 2px solid var(--color-text-secondary);
+    border-bottom: var(--border-width-thick) solid var(--color-text-secondary);
+    border-right: var(--border-width-thick) solid var(--color-text-secondary);
     content: '';
     height: 0.45rem;
     inset-inline-end: var(--space-4);

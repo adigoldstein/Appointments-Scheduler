@@ -22,7 +22,7 @@
 // drawer is closed. The z-index keeps it above the sticky header and below dialogs (--z-index-modal).
 .shell__nav {
   background: var(--paper-sheet);
-  border-inline-end: 2px solid var(--paper-stamp);
+  border-inline-end: var(--border-width-thick) solid var(--paper-stamp);
   overflow-y: auto;
   z-index: var(--z-index-nav);
 }

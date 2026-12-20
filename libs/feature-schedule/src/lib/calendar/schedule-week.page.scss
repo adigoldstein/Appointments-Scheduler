@@ -52,7 +52,7 @@
 
 .week__error {
   background: var(--paper-card);
-  border-inline-start: 4px solid var(--paper-ink);
+  border-inline-start: var(--border-width-bar) solid var(--paper-ink);
   font-size: var(--font-size-sm);
   margin: 0;
   padding: var(--space-3);
@@ -126,7 +126,7 @@
 
 .week__nav {
   align-items: center;
-  border-bottom: 2px solid var(--paper-print);
+  border-bottom: var(--border-width-thick) solid var(--paper-print);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);

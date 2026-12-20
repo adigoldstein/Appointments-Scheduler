@@ -12,7 +12,7 @@
 }
 
 .booking__title {
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   padding-top: var(--space-3);
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
@@ -46,7 +46,7 @@
   font: inherit;
   gap: var(--space-3);
   justify-content: space-between;
-  min-height: 2.75rem;
+  min-height: var(--size-button-md);
   padding: var(--space-2) var(--space-4);
   text-align: start;
   width: 100%;
@@ -99,7 +99,7 @@
   font: inherit;
   font-family: var(--font-family-label);
   font-variant-numeric: tabular-nums;
-  min-height: 2.75rem;
+  min-height: var(--size-button-md);
   min-width: 4.5rem;
   padding: var(--space-2) var(--space-3);
 }
@@ -137,7 +137,7 @@
 .booking__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 3rem;
+  height: var(--size-skeleton-row);
 }
 
 .booking__summary {

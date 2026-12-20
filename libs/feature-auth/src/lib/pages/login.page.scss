@@ -66,7 +66,7 @@
   .login-brand {
     align-content: center;
     background: var(--color-surface-muted);
-    border-top: 4px solid var(--paper-print);
+    border-top: var(--border-width-bar) solid var(--paper-print);
     border-radius: 2px;
     flex: 1 1 45%;
     gap: var(--space-3);

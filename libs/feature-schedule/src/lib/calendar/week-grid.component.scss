@@ -7,7 +7,7 @@
 
 // A printed week on a diary page: a heavy rule on top, ruled lines every hour.
 .grid {
-  border-top: 2px solid var(--color-text);
+  border-top: var(--border-width-thick) solid var(--color-text);
   display: grid;
   grid-template-columns: 3.5rem repeat(7, minmax(0, 1fr));
   overflow: hidden;
@@ -17,7 +17,7 @@
 // The head sits on the page itself, under one printed rule.
 .grid__corner,
 .grid__head {
-  border-bottom: 2px solid var(--color-text);
+  border-bottom: var(--border-width-thick) solid var(--color-text);
 }
 
 .grid__head {
@@ -65,7 +65,7 @@
 
 .grid__badge--today {
   background: none;
-  border: 2px solid var(--paper-stamp);
+  border: var(--border-width-thick) solid var(--paper-stamp);
   border-radius: 0;
   color: var(--paper-stamp);
   letter-spacing: var(--letter-spacing-label);
@@ -81,7 +81,7 @@
 
 // The hour labels sit in the margin, with the red margin line on their far side.
 .grid__times {
-  border-inline-end: 2px solid color-mix(in srgb, var(--paper-stamp) 65%, transparent);
+  border-inline-end: var(--border-width-thick) solid color-mix(in srgb, var(--paper-stamp) 65%, transparent);
 }
 
 .grid__time {

@@ -11,7 +11,7 @@
 }
 
 .page__title {
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   padding-top: var(--space-3);
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);

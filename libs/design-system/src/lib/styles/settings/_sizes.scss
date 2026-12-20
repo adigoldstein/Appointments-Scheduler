@@ -1,6 +1,9 @@
 :root {
   --border-width-none: 0;
   --border-width-thin: 1px;
+  --border-width-thick: 2px;
+  --border-width-heavy: 3px;
+  --border-width-bar: 4px;
   --outline-width-focus: 2px;
   --outline-width-focus-visible: 3px;
   --outline-offset-focus: var(--space-half);
@@ -11,6 +14,7 @@
   --size-button-lg: 3rem;
   --size-field-height: 2.75rem;
   --size-icon-button: 2.5rem;
+  --size-skeleton-row: 3rem;
 
   --modal-max-width: 35rem;
   --layout-content-max-width: 73.75rem;

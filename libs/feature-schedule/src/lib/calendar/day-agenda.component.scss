@@ -38,7 +38,7 @@
 // Today is stamped, in words and in red (same as the week grid).
 .agenda__badge--today {
   background: none;
-  border: 2px solid var(--paper-stamp);
+  border: var(--border-width-thick) solid var(--paper-stamp);
   border-radius: 0;
   color: var(--paper-stamp);
   letter-spacing: var(--letter-spacing-label);
@@ -93,7 +93,7 @@
   align-items: baseline;
   background: color-mix(in srgb, var(--paper-ink) 7%, transparent);
   border: 0;
-  border-inline-start: 3px solid var(--paper-ink);
+  border-inline-start: var(--border-width-heavy) solid var(--paper-ink);
   border-radius: var(--radius-sm);
   box-shadow: none;
   color: var(--paper-ink);

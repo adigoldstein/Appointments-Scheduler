@@ -22,7 +22,7 @@
   background: var(--color-surface-muted);
   border-radius: var(--radius-sm);
   display: block;
-  height: 2.75rem;
+  height: var(--size-field-height);
 }
 
 .meeting-types-section__alert {

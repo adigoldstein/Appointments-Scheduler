@@ -12,7 +12,7 @@
 
 // Printed look, as on the calendar and the overview: a heavy rule over the title.
 .page__header {
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   padding-top: var(--space-3);
 }
 

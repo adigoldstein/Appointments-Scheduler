@@ -59,7 +59,7 @@
 .recurring__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 3rem;
+  height: var(--size-skeleton-row);
 }
 
 .recurring__visually-hidden {
