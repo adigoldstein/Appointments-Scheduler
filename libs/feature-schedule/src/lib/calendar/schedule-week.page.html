@@ -25,10 +25,6 @@
     </div>
   </header>
 
-  @if (statusMessage()) {
-    <p class="week__status" role="status">{{ statusMessage() }}</p>
-  }
-
   <nav class="week__nav" aria-label="ניווט בין שבועות">
     <ui-button variant="secondary" size="sm" (click)="onPreviousWeek()">
       <ui-icon name="caret-right" />

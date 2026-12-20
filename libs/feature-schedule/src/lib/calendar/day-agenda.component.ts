@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { ScheduleAppointment, ScheduleDay, ScheduleWindow } from '@app/shared/types';
+import { UiEmptyComponent } from '@app/ui/empty';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiIconComponent } from '@app/ui/icons';
 import {
@@ -15,7 +16,7 @@ import {
 @Component({
   selector: 'feature-schedule-day-agenda',
   standalone: true,
-  imports: [UiButtonComponent, UiIconComponent],
+  imports: [UiEmptyComponent, UiButtonComponent, UiIconComponent],
   templateUrl: './day-agenda.component.html',
   styleUrl: './day-agenda.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

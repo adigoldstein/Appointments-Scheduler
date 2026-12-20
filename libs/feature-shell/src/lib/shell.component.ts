@@ -12,9 +12,11 @@ import {
   clearStoredHistory,
 } from '@app/shared/assistant-components';
 import { AuthApiService, SessionStore } from '@app/shared/auth';
+import { NoteStore } from '@app/shared/notes';
 import { Role } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiHeaderComponent } from '@app/ui/header';
+import { UiNoteComponent } from '@app/ui/note';
 import { ShellNavigationService } from './shell-navigation.service';
 
 const DESKTOP_BREAKPOINT = '(min-width: 900px)';
@@ -31,6 +33,7 @@ const DESKTOP_BREAKPOINT = '(min-width: 900px)';
     RouterOutlet,
     UiButtonComponent,
     UiHeaderComponent,
+    UiNoteComponent,
   ],
   host: { class: 'paper' },
   templateUrl: './shell.component.html',
@@ -46,6 +49,7 @@ export class ShellComponent {
   private readonly session = inject(SessionStore);
 
   protected readonly navigation = inject(ShellNavigationService);
+  protected readonly notes = inject(NoteStore);
 
   protected readonly sidenavOpen = signal(false);
 

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ScheduleApiService, israelToday } from '@app/shared/schedule';
 import { shortDate, timeRange, weekdayName } from '@app/shared/schedule-components';
 import { addDays } from '@app/shared/types';
+import { UiEmptyComponent } from '@app/ui/empty';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
 import { groupByDate, upcomingAppointments } from './upcoming';
@@ -20,7 +21,7 @@ const UPCOMING_LIMIT = 10;
 @Component({
   selector: 'feature-provider-upcoming-appointments',
   standalone: true,
-  imports: [RouterLink, UiButtonComponent, UiCardComponent],
+  imports: [UiEmptyComponent, RouterLink, UiButtonComponent, UiCardComponent],
   templateUrl: './upcoming-appointments.component.html',
   styleUrl: './upcoming-appointments.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -89,9 +89,21 @@ The shell's side menu is our own: a column on a desktop, a drawer over the page 
 
 Decided 2026-12-18 after a mockup. Inside `.paper`, `--radius-sm/md/lg/xl` are 2/3/4/4px and the `--radius-card` and `--radius-control` aliases are re-declared there (a `var()` alias resolves where it is declared, so remapping the base token alone leaves it at 6px). Buttons are 3px, fields 2px. The primary button sits on a red offset shadow (`-3px 3px`, `-2px 2px` for `sm`; falls on the trailing side because the app is RTL) and is pushed into it when pressed; `tone="danger"` swaps the red for the print colour. `secondary` has the same shape (card fill, print edge, print offset), so the two read as a pair; on hover it takes the marker. This is a look of `primary`, not a third variant, so ADR-0012's two variants hold; no change to the `ui-button` API. Badges are small sticky notes: 1px corners, soft shadow, tilted -1.2deg, label font, tint from the role tokens. The week-grid, day-agenda and client-row mini badges use `--radius-sm` instead of the pill. Pills remain only for the assistant launcher button.
 
+## Result notes
+
+The result of an action ("התור הוזז", "נשמר", an error) is a square sticky note with a folded corner, in the bottom corner of the content beside the menu (the opposite corner from the assistant button). `ui-note` is the look; `NoteStore` (`@app/shared/notes`) is how a page shows one, with `success(text)` or `error(text)`, and the shell renders them. A success note goes away after 6 seconds, an error stays until it is closed; at most 3 at once. An error is announced as an alert, a success politely. The body is set in the base font because the hand font draws digits and colons badly. The sheet is clipped to the folded corner, so the component draws its shadow on the host around the clip. Hints and empty states are not notes: a hint is quiet text that stays with its field.
+
+## Empty states
+
+`ui-empty` shows a small ink-blue line drawing with a marker-yellow stroke above the usual sentence (calendar, envelope, day, repeat). The drawing is decoration (`aria-hidden`); the sentence carries the meaning. Rubber-stamp and taped-sketch variants were mocked and not chosen.
+
+## Storybook
+
+Stories render in an RTL box with the `.paper` class; a toolbar switch shows the base look without it.
+
 ## Open
 
-- Sticky notes, back in two steps. First, UI only, no backend: transient messages, hints and empty states set as a small yellow note (marker tint, print text, AA). Second, real notes on an appointment or a client, which is a feature (column, migration, DTO, shared type) and a decision of its own.
+- Sticky notes: result messages are done (see Result notes); `NoteStore` is wired to the schedule page only, the other pages still show their inline status line and move over in a follow-up. Next, real notes on an appointment or a client, which is a feature (column, migration, DTO, shared type) and a decision of its own.
 
 
 - Values typed into a field are still set in the base font. Handwriting for them needs changes in `ui-input` and `ui-autocomplete`, and email, phone and password fields would stay in the base font.

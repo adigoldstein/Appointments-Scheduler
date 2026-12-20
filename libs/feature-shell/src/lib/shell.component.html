@@ -53,4 +53,13 @@
       <assistant-launcher [copy]="assistantCopy()" />
     }
   </div>
+
+  <!-- Results of actions as sticky notes (NoteStore); bottom start corner, opposite the assistant button. -->
+  <ul class="shell__notes" aria-label="הודעות">
+    @for (note of notes.notes(); track note.id) {
+      <li class="shell__note">
+        <ui-note [tone]="note.tone" (closed)="notes.dismiss(note.id)">{{ note.text }}</ui-note>
+      </li>
+    }
+  </ul>
 </div>

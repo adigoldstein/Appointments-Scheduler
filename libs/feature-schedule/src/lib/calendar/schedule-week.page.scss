@@ -50,17 +50,12 @@
   margin-inline-start: auto;
 }
 
-.week__status,
 .week__error {
   background: var(--paper-card);
   border-inline-start: 4px solid var(--paper-ink);
   font-size: var(--font-size-sm);
   margin: 0;
   padding: var(--space-3);
-}
-
-.week__status {
-  color: var(--paper-print);
 }
 
 // An error says so in words and in the stamp colour (4.7:1 or better on the card).

@@ -43,3 +43,20 @@ export const Secondary: Story = {
   render: Primary.render,
 };
 
+
+/** Both variants side by side, with the danger tone: in the paper theme they share one shape. */
+export const Pair: Story = {
+  render: () => ({
+    template: `
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center">
+        <ui-button>שמירה</ui-button>
+        <ui-button variant="secondary">ביטול</ui-button>
+        <ui-button tone="danger">מחיקה</ui-button>
+        <ui-button size="sm">קטן</ui-button>
+        <ui-button variant="secondary" size="sm">קטן</ui-button>
+        <ui-button [disabled]="true">מושבת</ui-button>
+        <ui-button [loading]="true">טוען</ui-button>
+      </div>
+    `,
+  }),
+};

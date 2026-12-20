@@ -1,0 +1,11 @@
+{
+  "name": "shared-notes",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/notes/src",
+  "tags": [
+    "scope:frontend",
+    "type:shared"
+  ],
+  "targets": {}
+}

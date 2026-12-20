@@ -176,3 +176,27 @@
 .shell__nav-link--active:hover {
   background: linear-gradient(transparent 55%, var(--paper-marker) 55% 92%, transparent 92%);
 }
+
+// Sticky notes with the results of actions. The corner opposite the assistant button (bottom start;
+// beside the menu on a desktop). The list ignores clicks, so it never blocks the page; each note takes them.
+.shell__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inset-block-end: var(--space-6);
+  inset-inline-start: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: calc(var(--z-index-modal) + 1);
+}
+
+.shell--desktop .shell__notes {
+  inset-inline-start: calc(15rem + var(--space-4));
+}
+
+.shell__note {
+  pointer-events: auto;
+}

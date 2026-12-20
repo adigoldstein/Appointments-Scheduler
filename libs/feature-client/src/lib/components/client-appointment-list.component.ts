@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { shortDate, timeRange, weekdayShortName } from '@app/shared/schedule-components';
 import type { ScheduleAppointment } from '@app/shared/types';
+import { UiEmptyComponent } from '@app/ui/empty';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiIconComponent } from '@app/ui/icons';
 
@@ -8,7 +9,7 @@ import { UiIconComponent } from '@app/ui/icons';
 @Component({
   selector: 'feature-client-appointment-list',
   standalone: true,
-  imports: [UiButtonComponent, UiIconComponent],
+  imports: [UiEmptyComponent, UiButtonComponent, UiIconComponent],
   templateUrl: './client-appointment-list.component.html',
   styleUrl: './client-appointment-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

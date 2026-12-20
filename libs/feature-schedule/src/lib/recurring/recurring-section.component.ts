@@ -16,6 +16,7 @@ import type {
   RecurringAppointment,
   WeeklyWindow,
 } from '@app/shared/types';
+import { UiEmptyComponent } from '@app/ui/empty';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
 import { UiModalComponent } from '@app/ui/modal';
@@ -31,7 +32,7 @@ import { RecurringRuleDialogComponent } from './recurring-rule-dialog.component'
 @Component({
   selector: 'feature-schedule-recurring-section',
   standalone: true,
-  imports: [RecurringRuleDialogComponent, UiButtonComponent, UiCardComponent, UiModalComponent],
+  imports: [UiEmptyComponent, RecurringRuleDialogComponent, UiButtonComponent, UiCardComponent, UiModalComponent],
   templateUrl: './recurring-section.component.html',
   styleUrl: './recurring-section.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

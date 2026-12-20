@@ -10,6 +10,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { NoteStore } from '@app/shared/notes';
 import { ScheduleApiService, ScheduleStore, israelToday } from '@app/shared/schedule';
 import {
   ExtraWindow,
@@ -75,6 +76,7 @@ import type { AppointmentMove } from './week-grid.types';
 })
 export class ScheduleWeekPageComponent {
   private readonly store = inject(ScheduleStore);
+  private readonly notes = inject(NoteStore);
   private readonly scheduleApi = inject(ScheduleApiService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -188,44 +190,39 @@ export class ScheduleWeekPageComponent {
   protected readonly pendingMove = signal<AppointmentMove | null>(null);
   /** Why the last click on an empty cell opened nothing (Hebrew); cleared by the next action. */
   protected readonly slotHint = signal<string | null>(null);
-  /** The result of the last change, announced politely; cleared by the next action. */
-  protected readonly statusMessage = signal<string | null>(null);
 
   protected readonly weekdayShortName = weekdayShortName;
   protected readonly shortDate = shortDate;
   protected readonly timeRange = timeRange;
 
   protected onPreviousWeek(): void {
-    this.statusMessage.set(null);
     this.weekStart.update((start) => addDays(start, -7));
   }
 
   protected onNextWeek(): void {
-    this.statusMessage.set(null);
     this.weekStart.update((start) => addDays(start, 7));
   }
 
   protected onThisWeek(): void {
-    this.statusMessage.set(null);
     this.today.set(israelToday());
     this.weekStart.set(weekStartOf(this.today()));
   }
 
   protected onOpenOpeningDialog(): void {
-    this.statusMessage.set(null);
     this.today.set(israelToday());
     this.openingDialogOpen.set(true);
   }
 
   protected onOpenExtraWindowDialog(): void {
-    this.statusMessage.set(null);
     this.today.set(israelToday());
     this.extraWindowDialogOpen.set(true);
   }
 
   protected onOpened(opening: OpeningResponse): void {
     this.openingDialogOpen.set(false);
-    this.statusMessage.set(opening.openUntil ? `התורים נפתחו להזמנה עד ${shortDate(opening.openUntil)}.` : null);
+    if (opening.openUntil) {
+      this.notes.success(`התורים נפתחו להזמנה עד ${shortDate(opening.openUntil)}.`);
+    }
     this.reloadAfterChange();
   }
 
@@ -237,7 +234,7 @@ export class ScheduleWeekPageComponent {
 
   protected onExtraWindowCreated(window: ExtraWindow): void {
     this.extraWindowDialogOpen.set(false);
-    this.statusMessage.set(
+    this.notes.success(
       `נוסף חלון ב-${shortDate(window.date)}, ${isolatedTimeRange(window.start, window.end)}.`,
     );
     // Show the week the new window is in.
@@ -246,7 +243,6 @@ export class ScheduleWeekPageComponent {
   }
 
   protected onAskRemove(target: ExtraWindowTarget): void {
-    this.statusMessage.set(null);
     this.removeError.set(null);
     this.removeTarget.set(target);
   }
@@ -303,7 +299,6 @@ export class ScheduleWeekPageComponent {
 
   /** A free slot in the grid, or the agenda's "תור חדש" (no start yet). */
   protected onNewAppointment(date: string, start: string): void {
-    this.statusMessage.set(null);
     this.slotHint.set(null);
     this.today.set(israelToday());
     this.editingAppointment.set(null);
@@ -312,7 +307,6 @@ export class ScheduleWeekPageComponent {
 
   /** "עריכה" in the details: the same form, filled with the appointment, in edit mode. */
   protected onEditAppointment(appointment: ScheduleAppointment): void {
-    this.statusMessage.set(null);
     this.slotHint.set(null);
     this.today.set(israelToday());
     this.selectedAppointment.set(null);
@@ -331,7 +325,7 @@ export class ScheduleWeekPageComponent {
 
   protected onAppointmentUpdated(appointment: ScheduleAppointment): void {
     this.onCloseAppointmentForm();
-    this.statusMessage.set(
+    this.notes.success(
       `התור של ${appointment.client.name} עודכן: ${shortDate(appointment.date)} בשעה ${appointment.start}.`,
     );
     this.weekStart.set(weekStartOf(appointment.date));
@@ -340,7 +334,6 @@ export class ScheduleWeekPageComponent {
 
   /** A block was dragged onto another free start: ask first (the Client is not told yet). */
   protected onMoveAppointment(move: AppointmentMove): void {
-    this.statusMessage.set(null);
     this.slotHint.set(null);
     this.today.set(israelToday());
     this.pendingMove.set(move);
@@ -348,7 +341,7 @@ export class ScheduleWeekPageComponent {
 
   protected onAppointmentMoved(appointment: ScheduleAppointment): void {
     this.pendingMove.set(null);
-    this.statusMessage.set(
+    this.notes.success(
       `התור של ${appointment.client.name} הוזז ל-${shortDate(appointment.date)} בשעה ${appointment.start}.`,
     );
     this.weekStart.set(weekStartOf(appointment.date));
@@ -357,7 +350,7 @@ export class ScheduleWeekPageComponent {
 
   protected onAppointmentBooked(appointment: ScheduleAppointment): void {
     this.newAppointmentPrefill.set(null);
-    this.statusMessage.set(
+    this.notes.success(
       `נקבע תור ל${appointment.client.name} ב-${shortDate(appointment.date)} בשעה ${appointment.start}.`,
     );
     // Show the week the new appointment is in.
@@ -366,14 +359,13 @@ export class ScheduleWeekPageComponent {
   }
 
   protected onSelectAppointment(appointment: ScheduleAppointment): void {
-    this.statusMessage.set(null);
     this.slotHint.set(null);
     this.selectedAppointment.set(appointment);
   }
 
   protected onAppointmentCancelled(appointment: ScheduleAppointment): void {
     this.selectedAppointment.set(null);
-    this.statusMessage.set(
+    this.notes.success(
       `התור של ${appointment.client.name} ב-${shortDate(appointment.date)} בוטל.`,
     );
     this.reloadAfterChange();
@@ -387,7 +379,6 @@ export class ScheduleWeekPageComponent {
 
   /** For changes made elsewhere (e.g. a Client booking): drop the cache and load again. */
   protected onRefresh(): void {
-    this.statusMessage.set(null);
     this.store.clear();
     this.reloadAfterChange();
   }
@@ -395,7 +386,7 @@ export class ScheduleWeekPageComponent {
   private removed(message: string): void {
     this.removing.set(false);
     this.removeTarget.set(null);
-    this.statusMessage.set(message);
+    this.notes.success(message);
     this.reloadAfterChange();
   }
 
