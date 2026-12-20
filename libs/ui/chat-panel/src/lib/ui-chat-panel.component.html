@@ -151,7 +151,9 @@
                   rows="3"
                   [attr.aria-label]="texts().commentLabel"
                   [attr.maxlength]="commentMaxLength()"
-                  [placeholder]="texts().commentPlaceholder"
+                  [placeholder]="
+                    rating.value === 'like' ? texts().commentPlaceholderLike : texts().commentPlaceholderDislike
+                  "
                   [value]="comment()"
                   (input)="onComment($event)"
                 ></textarea>

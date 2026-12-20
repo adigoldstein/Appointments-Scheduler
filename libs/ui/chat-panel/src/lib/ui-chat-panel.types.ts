@@ -91,7 +91,9 @@ export interface UiChatTexts {
   reasonsLabel: string;
   reasons: readonly UiChatReasonOption[];
   commentLabel: string;
-  commentPlaceholder: string;
+  /** The placeholder of the comment box, by the rating that is on: a like asks what worked, a dislike what was different. */
+  commentPlaceholderLike: string;
+  commentPlaceholderDislike: string;
   sendDetail: string;
   closeDetail: string;
 }

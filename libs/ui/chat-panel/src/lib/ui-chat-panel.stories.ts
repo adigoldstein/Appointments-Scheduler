@@ -35,7 +35,8 @@ const texts: UiChatTexts = {
     { id: 'other', label: 'אחר' },
   ],
   commentLabel: 'פירוט נוסף',
-  commentPlaceholder: 'מה קרה? למשל: ביקשתי את יוני וקיבלתי את יובל',
+  commentPlaceholderLike: 'מה עבד טוב? מה זה חסך לכם? למשל: מצא מיד שעה פנויה, בלי לחפש ביומן.',
+  commentPlaceholderDislike: 'מה היה שונה ממה שרציתם? למשל: ביקשתי תור ב-11:00 והוצע לי 12:00.',
   sendDetail: 'שליחה',
   closeDetail: 'סגירה',
 };
@@ -113,6 +114,11 @@ export const ReplyToRate: Story = {
 /** After a thumb was pressed: the thumb stays filled in, with thanks and a button for more detail. */
 export const Rated: Story = {
   args: { messages: [question, reply({ value: 'dislike', detailDone: false })] },
+};
+
+/** After a like: no reason chips, and a placeholder that asks what worked. Open the area with "הוספת פירוט". */
+export const RatedLike: Story = {
+  args: { messages: [question, reply({ value: 'like', detailDone: false })] },
 };
 
 /** After the reason and comment were sent. */

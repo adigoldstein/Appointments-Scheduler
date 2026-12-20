@@ -52,7 +52,8 @@ export const ASSISTANT_TEXT = {
     { id: 'other', label: 'אחר' },
   ],
   commentLabel: 'פירוט נוסף',
-  commentPlaceholder: 'מה קרה? למשל: ביקשתי את יוני וקיבלתי את יובל',
+  commentPlaceholderLike: 'מה עבד טוב? מה זה חסך לכם? למשל: מצא מיד שעה פנויה, בלי לחפש ביומן.',
+  commentPlaceholderDislike: 'מה היה שונה ממה שרציתם? למשל: ביקשתי תור ב-11:00 והוצע לי 12:00.',
   sendDetail: 'שליחה',
   closeDetail: 'סגירה',
 } as const;
