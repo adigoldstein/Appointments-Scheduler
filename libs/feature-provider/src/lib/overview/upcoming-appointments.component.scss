@@ -59,6 +59,7 @@
   background: var(--color-surface-raised);
   display: inline-flex;
   gap: var(--space-1);
+  margin-inline-start: var(--space-2);
   white-space: nowrap;
   border: var(--border-width-thin) solid var(--paper-print);
   border-radius: var(--radius-sm);
