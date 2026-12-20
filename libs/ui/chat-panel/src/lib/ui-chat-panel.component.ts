@@ -5,6 +5,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -75,10 +76,13 @@ export class UiChatPanelComponent {
 
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
 
+  /** How many messages there are. The log follows this, not the messages themselves: a rating or a card changing a message must not scroll. */
+  private readonly messageCount = computed(() => this.messages().length);
+
   constructor() {
-    // Keep the newest message in view.
+    // Keep the newest message in view: when a message is added, or the "thinking" dots come and go.
     effect(() => {
-      this.messages();
+      this.messageCount();
       this.sending();
       afterNextRender(
         () => {
@@ -88,6 +92,18 @@ export class UiChatPanelComponent {
             element.scrollTop = element.scrollHeight;
           }
         },
+        { injector: this.injector },
+      );
+    });
+
+    // The reason and comment area opens under an old reply: bring it into view (and nothing else moves).
+    effect(() => {
+      if (this.detailFor() === null) {
+        return;
+      }
+
+      afterNextRender(
+        () => this.log()?.nativeElement.querySelector('.ui-chat__detail')?.scrollIntoView({ block: 'nearest' }),
         { injector: this.injector },
       );
     });
