@@ -15,9 +15,7 @@
     </div>
     <p class="booking__visually-hidden" role="status">טוען…</p>
   } @else if (types.value().length === 0) {
-    <div class="booking__message">
-      <p>עדיין לא נפתחו עבורכם סוגי פגישות לקביעה. פנו למטפל כדי שיפתח אותם.</p>
-    </div>
+    <ui-empty icon="list">עדיין לא נפתחו עבורכם סוגי פגישות לקביעה. פנו למטפל כדי שיפתח אותם.</ui-empty>
   } @else {
     <ui-card title="סוג הפגישה">
       <ul class="booking__types" aria-label="סוג הפגישה">
@@ -55,7 +53,7 @@
           <p class="booking__visually-hidden" role="status">טוען שעות פנויות…</p>
         } @else {
           @if (openDays().length === 0) {
-            <p class="booking__empty">אין שעות פנויות בימים הקרובים.</p>
+            <ui-empty icon="clock">אין שעות פנויות בימים הקרובים.</ui-empty>
           } @else {
             <ul class="booking__days">
               @for (day of openDays(); track day.date) {

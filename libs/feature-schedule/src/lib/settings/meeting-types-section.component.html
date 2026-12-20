@@ -1,7 +1,7 @@
 <ui-card title="סוגי פגישות" subtitle="האורך כולל את הזמן שתרצו לעצמכם אחרי הפגישה.">
   <div class="types">
     @if (meetingTypes().length === 0 && editing() === null) {
-      <p class="notice">עדיין אין סוגי פגישות. בלי לפחות סוג אחד אי אפשר לפתוח תורים.</p>
+      <ui-empty icon="list">עדיין אין סוגי פגישות. בלי לפחות סוג אחד אי אפשר לפתוח תורים.</ui-empty>
     }
 
     @if (meetingTypes().length > 0) {

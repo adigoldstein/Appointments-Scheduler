@@ -26,6 +26,7 @@ import { GENERIC_ERROR_MESSAGE, fieldErrors } from '@app/shared/utils';
 import { UiBadgeComponent } from '@app/ui/badge';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
+import { UiEmptyComponent } from '@app/ui/empty';
 import { UiIconComponent } from '@app/ui/icons';
 import { UiInputComponent } from '@app/ui/input';
 import { UiModalComponent } from '@app/ui/modal';
@@ -42,6 +43,7 @@ import { formatLength } from './schedule-time';
     UiBadgeComponent,
     UiButtonComponent,
     UiCardComponent,
+    UiEmptyComponent,
     UiIconComponent,
     UiInputComponent,
     UiModalComponent,
