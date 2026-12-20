@@ -37,7 +37,7 @@
 .hours__name {
   font-family: var(--font-family-hand);
   font-size: var(--font-size-xl);
-  line-height: 1.15;
+  line-height: var(--line-height-heading);
 }
 
 .hours__day--off .hours__name,

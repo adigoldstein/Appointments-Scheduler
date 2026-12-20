@@ -32,7 +32,7 @@
 }
 
 .grid__appointment--dragging {
-  opacity: 0.4;
+  opacity: var(--opacity-dragging);
 }
 
 // A booking that belongs to a recurring series: the repeat icon and the word "חוזר" mark it, never colour alone.
@@ -76,8 +76,8 @@
   display: -webkit-box;
   font-family: var(--font-family-hand);
   font-size: var(--font-size-lg);
-  font-weight: 400;
-  line-height: 1.1;
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-compact);
   overflow: hidden;
   overflow-wrap: anywhere;
 }
@@ -86,7 +86,7 @@
   color: var(--paper-ink-soft);
   font-family: var(--font-family-hand);
   font-size: var(--font-size-md);
-  line-height: 1.1;
+  line-height: var(--line-height-compact);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

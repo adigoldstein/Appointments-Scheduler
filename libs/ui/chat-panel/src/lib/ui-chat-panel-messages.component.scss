@@ -137,7 +137,7 @@
   0%,
   80%,
   100% {
-    opacity: 0.3;
+    opacity: var(--opacity-faint);
     transform: translateY(0);
   }
 

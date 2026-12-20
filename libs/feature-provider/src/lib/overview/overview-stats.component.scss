@@ -32,8 +32,8 @@
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
   font-variant-numeric: tabular-nums;
-  font-weight: 900;
-  line-height: 1.1;
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-compact);
 }
 
 .stat__label {

@@ -31,7 +31,7 @@
 .recurring__client {
   font-family: var(--font-family-hand);
   font-size: var(--font-size-xl);
-  line-height: 1.15;
+  line-height: var(--line-height-heading);
 }
 
 .recurring__when,

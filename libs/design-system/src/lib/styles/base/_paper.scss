@@ -6,20 +6,20 @@
 
 .paper-display {
   font-family: var(--font-family-display);
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-display);
 }
 
 // Short handwritten text only: names, meeting types, field values (ADR-0015).
 .paper-hand {
   color: var(--paper-ink);
   font-family: var(--font-family-hand);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
 }
 
 .paper-label {
   font-family: var(--font-family-label);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
 }
 
 // Surfaces -----------------------------------------------------------------------------------
@@ -67,7 +67,7 @@
   content: '';
   inset-block: 0;
   inset-inline-start: var(--paper-margin-offset, 104px);
-  opacity: 0.65;
+  opacity: var(--opacity-margin-line);
   pointer-events: none;
   position: absolute;
   width: 2px;
@@ -100,8 +100,8 @@
   color: var(--paper-stamp);
   display: inline-block;
   font-family: var(--font-family-label);
-  letter-spacing: 0.06em;
-  line-height: 1.2;
+  letter-spacing: var(--letter-spacing-label);
+  line-height: var(--line-height-label);
   padding: 1px 10px;
   pointer-events: none;
   transform: rotate(-8deg);

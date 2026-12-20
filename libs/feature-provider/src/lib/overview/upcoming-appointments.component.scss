@@ -11,7 +11,7 @@
   display: flex;
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
 }
@@ -23,7 +23,7 @@
   font-family: var(--font-family-label);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--letter-spacing-label);
   padding: 0 var(--space-2);
   transform: rotate(-4deg);
 }
@@ -78,7 +78,7 @@
 .upcoming__name {
   font-family: var(--font-family-hand);
   font-size: var(--font-size-xl);
-  line-height: 1.15;
+  line-height: var(--line-height-heading);
   overflow-wrap: anywhere;
 }
 

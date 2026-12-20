@@ -39,7 +39,7 @@
 // sweeps along the bottom edge. The label stays and the button keeps its size.
 .ui-button--loading:disabled {
   cursor: progress;
-  opacity: 0.9;
+  opacity: var(--opacity-soft);
 }
 
 .ui-button__sweep {
@@ -103,7 +103,7 @@
 
 .ui-button--primary.ui-button--danger:hover:not(:disabled) {
   background: var(--color-danger);
-  opacity: 0.9;
+  opacity: var(--opacity-soft);
 }
 
 .ui-button--secondary {

@@ -75,6 +75,6 @@
 }
 
 :host-context(.paper) .ui-header__brand {
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-display);
 }

@@ -27,8 +27,8 @@
   color: var(--paper-stamp);
   font-family: var(--font-family-label);
   font-size: var(--font-size-lg);
-  font-weight: 400;
-  letter-spacing: 0.2em;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--letter-spacing-spread);
   line-height: var(--line-height-tight);
   margin: 0;
 }
@@ -74,7 +74,7 @@
 .week__slot-label {
   font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .week__slot-select {
@@ -138,9 +138,9 @@
   flex: 1;
   font-family: var(--font-family-display);
   font-size: clamp(1.75rem, 5cqi, 3.25rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 1;
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-display);
+  line-height: var(--line-height-none);
   min-width: 12rem;
   text-align: center;
 }

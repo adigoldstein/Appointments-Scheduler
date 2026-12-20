@@ -32,7 +32,7 @@
 .grid__weekday {
   font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .grid__date {
@@ -40,8 +40,8 @@
   font-family: var(--font-family-display);
   font-size: var(--font-size-xl);
   font-variant-numeric: tabular-nums;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-display);
 }
 
 // Today: a red day name and a marker over the date. The "היום" stamp below says it in words.
@@ -68,7 +68,7 @@
   border: 2px solid var(--paper-stamp);
   border-radius: 0;
   color: var(--paper-stamp);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--letter-spacing-label);
   transform: rotate(-4deg);
 }
 

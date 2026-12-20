@@ -30,7 +30,7 @@
 
 .ui-note__label {
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .ui-note__close {
@@ -39,7 +39,7 @@
   color: inherit;
   cursor: pointer;
   font: inherit;
-  line-height: 1;
+  line-height: var(--line-height-none);
   min-height: 1.5rem;
   min-width: 1.5rem;
   padding: 0;
@@ -47,7 +47,7 @@
 
 .ui-note__text {
   font-size: var(--font-size-sm);
-  line-height: 1.35;
+  line-height: var(--line-height-snug);
   margin: var(--space-2) 0 0;
   overflow-wrap: anywhere;
 }
@@ -79,7 +79,7 @@
 :host-context(.paper) .ui-note__label {
   color: var(--note-label);
   font-family: var(--font-family-label);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
 }
 
 // The folded corner: a triangle in a darker tone.

@@ -14,7 +14,7 @@
 }
 
 .users-list__rows--refreshing {
-  opacity: 0.6;
+  opacity: var(--opacity-refreshing);
 }
 
 .users-list__row {
@@ -54,7 +54,7 @@
 .users-list__name {
   font-family: var(--font-family-hand);
   font-size: var(--font-size-xl);
-  line-height: 1.15;
+  line-height: var(--line-height-heading);
 }
 
 .users-list__detail {
@@ -190,7 +190,7 @@
   color: var(--color-text);
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
 }
 
 .users-list__message--error {

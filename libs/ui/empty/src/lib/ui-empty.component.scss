@@ -37,7 +37,7 @@
 
 :host-context(.paper) .ui-empty__mark {
   fill: var(--paper-marker);
-  opacity: 0.9;
+  opacity: var(--opacity-soft);
 }
 
 :host-context(.paper) .ui-empty__text {
