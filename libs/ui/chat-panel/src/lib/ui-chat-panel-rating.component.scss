@@ -1,0 +1,131 @@
+// The rating under an assistant reply: two thumbs, then a small area for a reason and a comment.
+// Split out of ui-chat-panel.component.scss to keep each style file under the budget.
+
+.ui-chat__rating {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  gap: var(--space-2);
+}
+
+.ui-chat__rating-text {
+  margin: 0;
+}
+
+.ui-chat__rating-buttons {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.ui-chat__thumb {
+  align-items: center;
+  background: transparent;
+  border: var(--border-width-none);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--font-size-lg);
+  height: var(--size-icon-button);
+  justify-content: center;
+  width: var(--size-icon-button);
+}
+
+.ui-chat__thumb:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+// The thumb that was pressed stays filled in.
+.ui-chat__thumb--on {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+// A text-only button that looks like a link: "add detail".
+.ui-chat__link {
+  background: transparent;
+  border: var(--border-width-none);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  padding: var(--space-1);
+  text-decoration: underline;
+}
+
+.ui-chat__thumb:focus-visible,
+.ui-chat__link:focus-visible,
+.ui-chat__chip:focus-visible,
+.ui-chat__comment:focus-visible {
+  outline: var(--outline-width-focus-visible) solid var(--color-focus-ring);
+  outline-offset: var(--outline-offset-focus);
+}
+
+.ui-chat__detail {
+  background: var(--color-surface-raised);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-3);
+  width: 100%;
+}
+
+.ui-chat__reasons {
+  border: var(--border-width-none);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.ui-chat__reasons-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-block-end: var(--space-2);
+  padding: 0;
+  width: 100%;
+}
+
+.ui-chat__chip {
+  background: var(--color-surface-muted);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  padding: var(--space-1) var(--space-2);
+}
+
+.ui-chat__chip--on {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.ui-chat__comment {
+  background: var(--color-surface-raised);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+  width: 100%;
+}
+
+.ui-chat__comment::placeholder {
+  color: var(--color-text-muted);
+}
+
+.ui-chat__detail-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

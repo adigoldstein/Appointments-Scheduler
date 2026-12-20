@@ -35,6 +35,7 @@ export class AssistantLauncherComponent {
       role: message.role,
       text: message.text,
       tone: message.kind,
+      rating: message.rating ?? null,
       cards: message.cards.map((card) => ({
         id: card.preview.actionId,
         details: cardDetails(card.preview),

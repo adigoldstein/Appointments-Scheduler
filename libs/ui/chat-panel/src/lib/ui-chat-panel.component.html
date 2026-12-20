@@ -88,6 +88,80 @@
               }
             </div>
           }
+
+          @if (message.rating; as rating) {
+            <div class="ui-chat__rating">
+              @if (rating.value === null) {
+                <span class="ui-chat__rating-text">{{ texts().ratingQuestion }}</span>
+              }
+              <div class="ui-chat__rating-buttons" role="group" [attr.aria-label]="texts().ratingQuestion">
+                <button
+                  type="button"
+                  class="ui-chat__thumb"
+                  [class.ui-chat__thumb--on]="rating.value === 'like'"
+                  [attr.aria-pressed]="rating.value === 'like'"
+                  [attr.aria-label]="texts().like"
+                  (click)="onRate(message, 'like')"
+                >
+                  <ui-icon name="thumbs-up" />
+                </button>
+                <button
+                  type="button"
+                  class="ui-chat__thumb"
+                  [class.ui-chat__thumb--on]="rating.value === 'dislike'"
+                  [attr.aria-pressed]="rating.value === 'dislike'"
+                  [attr.aria-label]="texts().dislike"
+                  (click)="onRate(message, 'dislike')"
+                >
+                  <ui-icon name="thumbs-down" />
+                </button>
+              </div>
+              @if (rating.value !== null) {
+                <span class="ui-chat__rating-text">
+                  {{ rating.detailDone ? texts().detailThanks : texts().ratingThanks }}
+                </span>
+                @if (!rating.detailDone && detailFor() !== message.id) {
+                  <button type="button" class="ui-chat__link" (click)="openDetail(message.id)">
+                    {{ texts().addDetail }}
+                  </button>
+                }
+              }
+            </div>
+
+            @if (rating.value !== null && !rating.detailDone && detailFor() === message.id) {
+              <form class="ui-chat__detail" (submit)="onSendDetail($event, message)">
+                @if (rating.value === 'dislike') {
+                  <fieldset class="ui-chat__reasons">
+                    <legend class="ui-chat__reasons-label">{{ texts().reasonsLabel }}</legend>
+                    @for (option of texts().reasons; track option.id) {
+                      <button
+                        type="button"
+                        class="ui-chat__chip"
+                        [class.ui-chat__chip--on]="reason() === option.id"
+                        [attr.aria-pressed]="reason() === option.id"
+                        (click)="pickReason(option.id)"
+                      >
+                        {{ option.label }}
+                      </button>
+                    }
+                  </fieldset>
+                }
+                <textarea
+                  class="ui-chat__comment"
+                  rows="3"
+                  [attr.aria-label]="texts().commentLabel"
+                  [attr.maxlength]="commentMaxLength()"
+                  [placeholder]="texts().commentPlaceholder"
+                  [value]="comment()"
+                  (input)="onComment($event)"
+                ></textarea>
+                <div class="ui-chat__detail-buttons">
+                  <ui-button type="submit" size="sm" [disabled]="!canSendDetail()">{{ texts().sendDetail }}</ui-button>
+                  <ui-button variant="secondary" size="sm" (click)="closeDetail()">{{ texts().closeDetail }}</ui-button>
+                </div>
+              </form>
+            }
+          }
         </div>
       }
 
