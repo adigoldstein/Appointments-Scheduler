@@ -2,6 +2,7 @@ import {
   APPOINTMENT_LABEL_RULE,
   CHANGE_RULE,
   FORMAT_RULE,
+  MEETING_TYPE_LABEL_RULE,
   clientSystemPrompt,
   providerSystemPrompt,
 } from './assistant-prompt';
@@ -15,6 +16,13 @@ describe('system prompts formatting rule', () => {
   it('forbids showing appointment labels in replies, for the Client and the Provider', () => {
     expect(clientSystemPrompt('2026-12-03')).toContain(APPOINTMENT_LABEL_RULE);
     expect(providerSystemPrompt('2026-12-03')).toContain(APPOINTMENT_LABEL_RULE);
+  });
+});
+
+describe('system prompts meeting type label rule', () => {
+  it('forbids showing meeting type labels in replies, for the Client and the Provider', () => {
+    expect(clientSystemPrompt('2026-12-03')).toContain(MEETING_TYPE_LABEL_RULE);
+    expect(providerSystemPrompt('2026-12-03')).toContain(MEETING_TYPE_LABEL_RULE);
   });
 });
 

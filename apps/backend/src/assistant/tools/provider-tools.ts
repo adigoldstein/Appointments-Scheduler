@@ -107,7 +107,7 @@ export class ProviderAssistantTools {
 
         return {
           meetingTypes: settings.meetingTypes.map((type) => ({
-            label: labels.labelFor('meetingType', type.id),
+            label: labels.meetingTypeLabel(type.id, type.name),
             name: type.name,
             lengthMinutes: type.lengthMinutes,
           })),

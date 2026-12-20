@@ -22,6 +22,14 @@ export const FORMAT_RULE =
 export const APPOINTMENT_LABEL_RULE =
   'כלל תורים: התווית "תור N" משמשת רק לכלי הביטול. בתשובה אף פעם אל תכתוב "תור N". תאר תור לפי הפרטים שלו: שם הלקוח (אם יש), סוג הפגישה, היום והשעה.';
 
+/**
+ * Meeting types are labelled "סוג פגישה N" for the tools that take a meeting type. The reply names the type
+ * ("פגישה של 30 דקות"), never its label. The server also turns a label in a reply back into the name, so this
+ * rule only makes a slip less likely. Exported so a test can assert it.
+ */
+export const MEETING_TYPE_LABEL_RULE =
+  'כלל סוגי פגישה: התווית "סוג פגישה N" משמשת רק לכלים. בתשובה אף פעם אל תכתוב "סוג פגישה N". כתוב את שם סוג הפגישה (השדה name), למשל "פגישה של 30 דקות".';
+
 const OUTCOME_TEXT: Record<ConfirmedOutcome['result'], (o: ConfirmedOutcome) => string> = {
   booked: (o) => `התור ${o.meetingType} בתאריך ${o.date} בשעה ${o.start} נקבע בהצלחה (המשתמש אישר בלחיצה והשרת ביצע).`,
   cancelled: (o) => `התור ${o.meetingType} בתאריך ${o.date} בשעה ${o.start} בוטל בהצלחה (המשתמש אישר בלחיצה והשרת ביצע).`,
@@ -67,6 +75,7 @@ export function providerSystemPrompt(today: string): string {
     'כשהכלי מחזיר שגיאה, אמור לנותן השירות בקצרה מה הבעיה, ואל תמציא תשובה.',
     FORMAT_RULE,
     APPOINTMENT_LABEL_RULE,
+    MEETING_TYPE_LABEL_RULE,
   ].join('\n');
 }
 
@@ -92,5 +101,6 @@ export function clientSystemPrompt(today: string): string {
     '- התייחס ללקוח בגוף שני, ואל תזכיר תוויות פנימיות של לקוחות או תורים.',
     FORMAT_RULE,
     APPOINTMENT_LABEL_RULE,
+    MEETING_TYPE_LABEL_RULE,
   ].join('\n');
 }
