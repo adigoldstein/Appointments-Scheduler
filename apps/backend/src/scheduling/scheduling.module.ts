@@ -3,6 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProviderSettingsModule } from '../provider-settings/provider-settings.module';
 import { AppointmentsController } from './appointments/appointments.controller';
 import { AppointmentsService } from './appointments/appointments.service';
+import { DeactivationSummaryController } from './deactivation-summary/deactivation-summary.controller';
+import { DeactivationSummaryService } from './deactivation-summary/deactivation-summary.service';
 import { AvailabilityController } from './availability/availability.controller';
 import { AvailabilityService } from './availability/availability.service';
 import { ClientMeetingTypesController } from './client/client-meeting-types.controller';
@@ -49,8 +51,9 @@ import { ScheduleSettingsService } from './schedule-settings.service';
     ClientScheduleController,
     ClientMeetingTypesController,
     NotificationsController,
+    DeactivationSummaryController,
   ],
-  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService, AppointmentsService, ClientScheduleService, ClientMeetingTypesService, NotificationsService],
+  providers: [ScheduleSettingsService, AvailabilityService, RecurringAppointmentsService, AppointmentsService, ClientScheduleService, ClientMeetingTypesService, NotificationsService, DeactivationSummaryService],
   exports: [ScheduleSettingsService, ClientScheduleService, AvailabilityService, RecurringAppointmentsService, AppointmentsService],
 })
 export class SchedulingModule {}
