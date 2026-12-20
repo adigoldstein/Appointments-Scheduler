@@ -14,6 +14,7 @@ import { shortDate, weekdayName } from '@app/shared/schedule-components';
 import { SCHEDULE_RANGE_MAX_DAYS, addDays, type ClientMeetingType, type DayFreeTimes } from '@app/shared/types';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
+import { UiEmptyComponent } from '@app/ui/empty';
 import { UiModalComponent } from '@app/ui/modal';
 import { bookingErrorMessage } from '../booking/booking-error-messages';
 import type { PendingBooking } from '../booking/client-booking.types';
@@ -28,7 +29,7 @@ const DAYS_STEP = 14;
 @Component({
   selector: 'feature-client-booking-page',
   standalone: true,
-  imports: [UiButtonComponent, UiCardComponent, UiModalComponent],
+  imports: [UiButtonComponent, UiCardComponent, UiEmptyComponent, UiModalComponent],
   templateUrl: './client-booking.page.html',
   styleUrl: './client-booking.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

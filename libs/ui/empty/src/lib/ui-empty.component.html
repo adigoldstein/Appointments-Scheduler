@@ -21,6 +21,17 @@
       <path d="M48 24a18 18 0 1 0 2 14" />
       <path d="M50 14v12H38" />
     }
+    @case ('list') {
+      <rect class="ui-empty__mark" x="18" y="19" width="30" height="8" />
+      <rect x="10" y="8" width="44" height="48" rx="2" />
+      <path d="M18 23h2M24 23h22M18 34h2M24 34h22M18 45h2M24 45h14" />
+    }
+    @case ('clock') {
+      <rect class="ui-empty__mark" x="10" y="45" width="44" height="8" />
+      <circle cx="32" cy="32" r="22" />
+      <path d="M32 18v14l9 6" />
+      <path d="M32 10v3M32 51v3M10 32h3M51 32h3" />
+    }
   }
 </svg>
 <p class="ui-empty__text"><ng-content /></p>

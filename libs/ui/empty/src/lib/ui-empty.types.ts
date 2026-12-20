@@ -1,1 +1,1 @@
-export type UiEmptyIcon = 'calendar' | 'mail' | 'day' | 'repeat';
+export type UiEmptyIcon = 'calendar' | 'mail' | 'day' | 'repeat' | 'list' | 'clock';
