@@ -66,6 +66,9 @@ export class AssistantActionsService {
       role: action.data.kind.startsWith('provider') ? Role.PROVIDER : Role.CLIENT,
       kind,
       outcome,
+      requestId: action.requestId,
+      conversationId: action.conversationId,
+      actionId: action.id,
       httpStatus: error instanceof HttpException ? error.getStatus() : null,
       errorName: error === undefined ? null : error instanceof HttpException ? refusalName(error) : nameOf(error),
     });

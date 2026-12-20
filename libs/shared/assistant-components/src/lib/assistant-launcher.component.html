@@ -18,6 +18,8 @@
       (send)="store.send($event)"
       (confirm)="store.confirm($event)"
       (discard)="store.discard($event)"
+      (rate)="store.rate($event.messageId, $event.value)"
+      (rateDetail)="store.rateDetail($event.messageId, $event.reason, $event.comment)"
       (reset)="store.reset()"
       (closed)="onClosed()"
     />

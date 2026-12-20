@@ -15,6 +15,9 @@ export interface PendingAction {
   userId: string;
   data: PendingActionData;
   preview: PendingActionPreview;
+  /** The chat request that proposed it, and that request's chat. Null when the proposal had none (unit tests). */
+  requestId: string | null;
+  conversationId: string | null;
   createdAt: Date;
   expiresAt: Date;
   status: PendingActionStatus;

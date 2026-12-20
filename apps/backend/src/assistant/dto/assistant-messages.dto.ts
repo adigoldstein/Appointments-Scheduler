@@ -4,7 +4,9 @@ import {
   ArrayMinSize,
   IsArray,
   IsIn,
+  IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   ValidateNested,
@@ -33,4 +35,8 @@ export class AssistantMessagesDto implements AssistantMessagesRequest {
   @ValidateNested({ each: true })
   @Type(() => AssistantTurnDto)
   messages!: AssistantTurnDto[];
+
+  @IsOptional()
+  @IsUUID()
+  conversationId?: string;
 }

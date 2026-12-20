@@ -15,6 +15,7 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "admin:create": "cross-env TS_NODE_PROJECT=apps/backend/tsconfig.app.json node -r ts-node/register -r tsconfig-paths/register apps/backend/scripts/create-admin.ts",
+    "assistant:report": "cross-env TS_NODE_PROJECT=apps/backend/tsconfig.app.json node -r ts-node/register -r tsconfig-paths/register apps/backend/scripts/assistant-report.ts",
     "e2e:db": "node apps/backend-e2e/scripts/prepare-test-db.js",
     "storybook": "nx run frontend:storybook",
     "build:storybook": "nx run frontend:build-storybook"

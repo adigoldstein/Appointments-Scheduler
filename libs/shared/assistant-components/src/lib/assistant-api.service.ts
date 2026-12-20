@@ -5,6 +5,8 @@ import { API_BASE_URL } from '@app/shared/api';
 import type {
   AssistantConfirmResult,
   AssistantDiscardResult,
+  AssistantFeedbackRequest,
+  AssistantFeedbackResult,
   AssistantMessagesRequest,
   AssistantReply,
 } from '@app/shared/types';
@@ -25,5 +27,10 @@ export class AssistantApiService {
 
   discardAction(actionId: string): Observable<AssistantDiscardResult> {
     return this.http.post<AssistantDiscardResult>(`${this.apiBaseUrl}/assistant/actions/${actionId}/discard`, null);
+  }
+
+  /** Rates the reply of request `requestId`. Sending it again replaces the earlier rating. */
+  saveFeedback(requestId: string, body: AssistantFeedbackRequest): Observable<AssistantFeedbackResult> {
+    return this.http.put<AssistantFeedbackResult>(`${this.apiBaseUrl}/assistant/feedback/${requestId}`, body);
   }
 }

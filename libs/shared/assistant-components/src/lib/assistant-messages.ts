@@ -36,6 +36,26 @@ export const ASSISTANT_TEXT = {
   cannotCancel: 'אי אפשר לבטל את התור הזה.',
   gone: 'הבקשה פגה או כבר טופלה',
   notFound: 'הבקשה לא נמצאה',
+  ratingQuestion: 'האם התשובה עזרה?',
+  like: 'התשובה עזרה',
+  dislike: 'התשובה לא עזרה',
+  ratingThanks: 'תודה על המשוב',
+  addDetail: 'הוספת פירוט',
+  detailThanks: 'תודה, זה עוזר לנו להשתפר',
+  reasonsLabel: 'מה לא עבד?',
+  /** The ids are the reasons of `ASSISTANT_FEEDBACK_REASONS` (@app/shared/types). */
+  reasons: [
+    { id: 'wrong_result', label: 'תוצאה שגויה' },
+    { id: 'misunderstood', label: 'לא הבין אותי' },
+    { id: 'wrong_action', label: 'הציע פעולה לא נכונה' },
+    { id: 'slow', label: 'איטי מדי' },
+    { id: 'other', label: 'אחר' },
+  ],
+  commentLabel: 'פירוט נוסף',
+  commentPlaceholderLike: 'מה עבד טוב? מה זה חסך לכם? למשל: מצא מיד שעה פנויה, בלי לחפש ביומן.',
+  commentPlaceholderDislike: 'מה היה שונה ממה שרציתם? למשל: ביקשתי תור ב-11:00 והוצע לי 12:00.',
+  sendDetail: 'שליחה',
+  closeDetail: 'סגירה',
 } as const;
 
 /** The Provider's copy: the same keys, with the Provider's own intro and rules (no cancellation window for the Provider). */

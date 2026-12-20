@@ -30,6 +30,9 @@ export class AssistantEventLog {
         inputTokens: input.inputTokens ?? null,
         outputTokens: input.outputTokens ?? null,
         durationMs: input.durationMs ?? null,
+        requestId: input.requestId ?? null,
+        conversationId: input.conversationId ?? null,
+        actionId: input.actionId ?? null,
       });
     } catch (error) {
       this.logger.warn(`assistant event not saved: ${error instanceof Error ? error.name : 'unknown error'}`);

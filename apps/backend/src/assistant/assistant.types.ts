@@ -69,6 +69,9 @@ export interface ToolContext {
   labels: LabelMapper;
   /** The proposals this request created (returned to the browser as confirmation cards). */
   proposals: PendingActionPreview[];
+  /** This request's id and the chat's id, set by the service. A proposal carries them, so its confirm row joins the request. */
+  requestId?: string;
+  conversationId?: string | null;
 }
 
 export interface AssistantTool {

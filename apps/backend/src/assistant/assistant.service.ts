@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { BadRequestException, HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AssistantReply, AssistantTurn, Role } from '@app/shared/types';
@@ -7,6 +8,9 @@ import { AssistantEventLog } from './assistant-event-log.service';
 import type { AssistantRunTotals, AssistantToolRun } from './assistant-event.types';
 import { AssistantFailure } from './assistant-failure';
 import { clientSystemPrompt, providerSystemPrompt, systemUpdatesBlock } from './assistant-prompt';
+import { buildTrace, RunTrace } from './assistant-trace-build';
+import { AssistantTraceLog } from './assistant-trace-log.service';
+import type { TraceRound, TraceToolCall } from './assistant-trace.types';
 import {
   AssistantTool,
   ModelMessage,
@@ -24,10 +28,17 @@ import { ProviderAssistantTools } from './tools/provider-tools';
 import { validateToolInput } from './validate-tool-input';
 
 
-/** Who a model call or a tool call is made for. */
+/** Who a model call or a tool call is made for, and which chat request it belongs to. */
 interface Actor {
   userId: string;
   role: Role;
+  requestId: string;
+  conversationId: string | null;
+}
+
+/** The ids every log row of one request carries. */
+function idsOf(actor: Actor): { requestId: string; conversationId: string | null } {
+  return { requestId: actor.requestId, conversationId: actor.conversationId };
 }
 
 /**
@@ -50,13 +61,14 @@ export class AssistantService {
     private readonly providerTools: ProviderAssistantTools,
     private readonly outcomes: ConfirmedOutcomeStore,
     private readonly events: AssistantEventLog,
+    private readonly traces: AssistantTraceLog,
     config: ConfigService<EnvironmentVariables, true>,
   ) {
     this.maxToolCalls = config.getOrThrow('ASSISTANT_MAX_TOOL_CALLS', { infer: true });
     this.maxOutputTokens = config.getOrThrow('ASSISTANT_MAX_OUTPUT_TOKENS', { infer: true });
   }
 
-  async reply(userId: string, role: Role, turns: AssistantTurn[]): Promise<AssistantReply> {
+  async reply(userId: string, role: Role, turns: AssistantTurn[], conversationId: string | null = null): Promise<AssistantReply> {
     if (role !== Role.CLIENT && role !== Role.PROVIDER) {
       // Admin gets no assistant (docs/plans/assistant.md, decision 5 of ADR-0010).
       throw new BadRequestException('The assistant is not available for this role');
@@ -64,25 +76,69 @@ export class AssistantService {
 
     const started = Date.now();
     const totals: AssistantRunTotals = { toolCalls: 0, inputTokens: 0, outputTokens: 0 };
+    const actor: Actor = { userId, role, requestId: randomUUID(), conversationId };
+    const run: RunTrace = { rounds: [], labels: null, reply: null };
 
     try {
-      const reply = await this.converse({ userId, role }, turns, totals);
-      await this.events.record({ userId, role, kind: 'request', outcome: 'ok', ...totals, durationMs: elapsed(started) });
-      return reply;
+      const reply = await this.converse(actor, turns, totals, run);
+      run.reply = reply.reply;
+      await this.events.record({ userId, role, kind: 'request', outcome: 'ok', ...idsOf(actor), ...totals, durationMs: elapsed(started) });
+      await this.saveTrace(actor, turns, run, 'ok', totals, started);
+      return { ...reply, requestId: actor.requestId };
     } catch (error) {
       const outcome = error instanceof AssistantFailure ? error.reason : error instanceof HttpException ? 'rejected' : 'error';
-      await this.events.record({ userId, role, kind: 'request', outcome, ...totals, durationMs: elapsed(started) });
+      await this.events.record({ userId, role, kind: 'request', outcome, ...idsOf(actor), ...totals, durationMs: elapsed(started) });
+      await this.saveTrace(actor, turns, run, outcome, totals, started);
       throw error;
     }
   }
 
-  private async converse(actor: Actor, turns: AssistantTurn[], totals: AssistantRunTotals): Promise<AssistantReply> {
+  /** One trace row for the request, written whatever the outcome. Never throws: a trace must not fail a chat. */
+  private async saveTrace(
+    actor: Actor,
+    turns: AssistantTurn[],
+    run: RunTrace,
+    outcome: string,
+    totals: AssistantRunTotals,
+    started: number,
+  ): Promise<void> {
+    try {
+      const header = {
+        requestId: actor.requestId,
+        conversationId: actor.conversationId,
+        userId: actor.userId,
+        role: actor.role,
+        outcome,
+        inputTokens: totals.inputTokens,
+        outputTokens: totals.outputTokens,
+        durationMs: elapsed(started),
+      };
+      await this.traces.record(buildTrace(header, turns, run));
+    } catch (error) {
+      this.logger.warn(`assistant trace not built: ${nameOf(error)}`);
+    }
+  }
+
+  private async converse(
+    actor: Actor,
+    turns: AssistantTurn[],
+    totals: AssistantRunTotals,
+    run: RunTrace,
+  ): Promise<Omit<AssistantReply, 'requestId'>> {
     const { userId, role } = actor;
     const history = prepareHistory(turns);
     // Role-scoped tools: a Client never gets a Provider tool, and the other way round.
     const isProvider = role === Role.PROVIDER;
     const tools = isProvider ? this.providerTools.tools() : this.clientTools.tools();
-    const context: ToolContext = { userId, role, labels: new LabelMapper(), proposals: [] };
+    const context: ToolContext = {
+      userId,
+      role,
+      labels: new LabelMapper(),
+      proposals: [],
+      requestId: actor.requestId,
+      conversationId: actor.conversationId,
+    };
+    run.labels = context.labels;
     const prompt = isProvider ? providerSystemPrompt(israelNow().today) : clientSystemPrompt(israelNow().today);
     const system = prompt + systemUpdatesBlock(this.outcomes.recent(userId));
     if (isProvider) {
@@ -97,10 +153,22 @@ export class AssistantService {
 
     // Each round is one model call; after the budget is spent, one last call that must answer in text.
     for (let round = 0; round <= this.maxToolCalls + 1; round += 1) {
+      const roundStarted = Date.now();
       const response = await this.callModel(system, messages, tools, totals.toolCalls >= this.maxToolCalls, actor);
       totals.inputTokens += response.inputTokens;
       totals.outputTokens += response.outputTokens;
       const toolUses = response.content.filter((block): block is ModelToolUseBlock => block.type === 'tool_use');
+      // What this round said and did, for the request's trace (labels are turned into names when the row is built).
+      const traceRound: TraceRound = {
+        stopReason: response.stopReason ?? null,
+        blockTypes: response.blockTypes ?? [],
+        text: response.content.map((block) => (block.type === 'text' ? block.text : '')).join(''),
+        toolCalls: [],
+        inputTokens: response.inputTokens,
+        outputTokens: response.outputTokens,
+        durationMs: elapsed(roundStarted),
+      };
+      run.rounds.push(traceRound);
 
       if (toolUses.length === 0) {
         const reply = response.content
@@ -129,12 +197,16 @@ export class AssistantService {
 
       for (const use of toolUses) {
         if (totals.toolCalls >= this.maxToolCalls) {
-          results.push(errorResult(use.id, 'Tool call limit reached for this message. Answer with what you have.'));
+          const skipped = errorResult(use.id, 'Tool call limit reached for this message. Answer with what you have.');
+          results.push(skipped);
+          traceRound.toolCalls.push({ name: use.name, input: inputOf(use), result: skipped.content, outcome: 'skipped', durationMs: 0 });
           continue;
         }
 
         totals.toolCalls += 1;
-        results.push(await this.runTool(tools, use, context));
+        const { result, call } = await this.runTool(tools, use, context);
+        results.push(result);
+        traceRound.toolCalls.push(call);
       }
 
       messages.push({ role: 'assistant', content: response.content });
@@ -172,6 +244,7 @@ export class AssistantService {
         inputTokens: response.inputTokens,
         outputTokens: response.outputTokens,
         durationMs: elapsed(started),
+        ...idsOf(actor),
       });
       return response;
     } catch (error) {
@@ -183,6 +256,7 @@ export class AssistantService {
         httpStatus: statusOf(error),
         errorName: nameOf(error),
         durationMs: elapsed(started),
+        ...idsOf(actor),
       });
       // Never log the request (it holds the user's text) or anything that could carry the key.
       this.logger.error(`model call failed: ${nameOf(error)}`);
@@ -190,11 +264,19 @@ export class AssistantService {
     }
   }
 
-  /** Runs one tool call, logs it (name, outcome and reason only), and always answers with a tool_result the model can read. */
-  private async runTool(tools: AssistantTool[], use: ModelToolUseBlock, context: ToolContext): Promise<ModelToolResultBlock> {
+  /**
+   * Runs one tool call, logs it (name, outcome and reason only), and always answers with a tool_result the model can read.
+   * `call` is the same call with its input and result, for the request's trace.
+   */
+  private async runTool(
+    tools: AssistantTool[],
+    use: ModelToolUseBlock,
+    context: ToolContext,
+  ): Promise<{ result: ModelToolResultBlock; call: TraceToolCall }> {
     const started = Date.now();
     const run = await this.executeTool(tools, use, context);
     const known = tools.some((candidate) => candidate.definition.name === use.name);
+    const durationMs = elapsed(started);
 
     await this.events.record({
       userId: context.userId,
@@ -205,9 +287,14 @@ export class AssistantService {
       toolName: known ? use.name : null,
       httpStatus: run.httpStatus,
       errorName: run.errorName,
-      durationMs: elapsed(started),
+      durationMs,
+      requestId: context.requestId ?? null,
+      conversationId: context.conversationId ?? null,
     });
-    return run.result;
+    return {
+      result: run.result,
+      call: { name: use.name, input: inputOf(use), result: run.result.content, outcome: run.outcome, durationMs },
+    };
   }
 
   private async executeTool(tools: AssistantTool[], use: ModelToolUseBlock, context: ToolContext): Promise<AssistantToolRun> {
@@ -251,6 +338,13 @@ export class AssistantService {
       };
     }
   }
+}
+
+/** The input the model gave a tool, for the trace. A tool input that is not an object is stored as an empty one. */
+function inputOf(use: ModelToolUseBlock): Record<string, unknown> {
+  return typeof use.input === 'object' && use.input !== null && !Array.isArray(use.input)
+    ? (use.input as Record<string, unknown>)
+    : {};
 }
 
 function errorResult(toolUseId: string, message: string): ModelToolResultBlock {
