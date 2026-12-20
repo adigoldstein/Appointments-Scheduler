@@ -44,19 +44,19 @@ export const appRoutes: Route[] = [
         children: [
           {
             path: 'providers/new',
-            title: 'הוספת ספק | Schedula',
+            title: 'הוספת נותן שירות | Schedula',
             data: { mode: 'provider' },
             loadChildren: userFormPage,
           },
           {
             path: 'providers/:userId/edit',
-            title: 'עריכת ספק | Schedula',
+            title: 'עריכת נותן שירות | Schedula',
             data: { mode: 'edit-provider' },
             loadChildren: userFormPage,
           },
           {
             path: 'providers',
-            title: 'ספקים | Schedula',
+            title: 'נותני שירות | Schedula',
             data: { mode: 'providers' },
             loadChildren: usersListPage,
           },
