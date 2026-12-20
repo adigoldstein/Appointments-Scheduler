@@ -119,6 +119,7 @@ export class AppointmentsService {
           confirm: dto.confirm,
         },
         old.id,
+        old.clientId,
       );
 
       // Free the old time first, so the exclusion constraint sees only the new row.
@@ -225,12 +226,17 @@ export class AppointmentsService {
    * The checks for one booking, shared by `create` and `update`: the Client and meeting type, the
    * free start (windows, time grid, length, other bookings; `ignoreAppointmentId` is not counted)
    * and the series clashes unless confirmed. Throws the 404, 400 and 409 answers.
+   *
+   * A deactivated Client can't get a new booking, but the appointment they already have can still be
+   * moved or edited by the Provider: `existingClientId` is the Client of the appointment being
+   * edited, and for that Client the deactivation is not checked (ADR-0003: deactivating touches no data).
    */
   private async checkBooking(
     manager: EntityManager,
     settings: ProviderSettings,
     dto: CreateAppointmentRequest,
     ignoreAppointmentId?: string,
+    existingClientId?: string,
   ): Promise<CheckedBooking> {
     const providerId = settings.providerId;
     const { today, notBeforeMinute } = israelNow();
@@ -241,7 +247,7 @@ export class AppointmentsService {
       throw new NotFoundException('Client not found');
     }
 
-    if (client.deactivatedAt) {
+    if (client.deactivatedAt && client.id !== existingClientId) {
       throw new BadRequestException('The client is deactivated');
     }
 
