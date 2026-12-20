@@ -1,3 +1,4 @@
+import { NoteStore } from '@app/shared/notes';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -23,6 +24,7 @@ import { CLIENT_MEETING_TYPES_FAILURE_MESSAGES } from './client-meeting-types.co
 })
 export class ClientMeetingTypesSectionComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
+  private readonly notes = inject(NoteStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly clientId = input.required<string>();
@@ -40,12 +42,10 @@ export class ClientMeetingTypesSectionComponent {
   private readonly selectedIds = signal<string[] | null>(null);
 
   protected readonly saving = signal(false);
-  protected readonly successMessage = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
 
   protected onChanged(ids: string[]): void {
     this.selectedIds.set(ids);
-    this.successMessage.set(null);
     this.errorMessage.set(null);
   }
 
@@ -63,7 +63,6 @@ export class ClientMeetingTypesSectionComponent {
       this.selectedIds() ?? this.items().filter((item) => item.allowed).map((item) => item.id);
 
     this.saving.set(true);
-    this.successMessage.set(null);
     this.errorMessage.set(null);
     this.scheduleApi
       .replaceClientMeetingTypes(this.clientId(), { meetingTypeIds })
@@ -73,7 +72,7 @@ export class ClientMeetingTypesSectionComponent {
           this.saving.set(false);
           this.saved.set(list);
           this.selectedIds.set(null);
-          this.successMessage.set('סוגי הפגישות נשמרו.');
+          this.notes.success('סוגי הפגישות נשמרו.');
         },
         error: (error: unknown) => {
           this.saving.set(false);

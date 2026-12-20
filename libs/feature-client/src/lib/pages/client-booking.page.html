@@ -3,13 +3,6 @@
     <h1 class="booking__title">קביעת תור</h1>
   </header>
 
-  @if (successMessage()) {
-    <p class="booking__status" role="status">{{ successMessage() }}</p>
-  }
-  @if (errorMessage()) {
-    <p class="booking__error" role="alert">{{ errorMessage() }}</p>
-  }
-
   @if (types.error() && !types.hasValue()) {
     <div class="booking__message" role="alert">
       <p>לא הצלחנו לטעון את סוגי הפגישות.</p>

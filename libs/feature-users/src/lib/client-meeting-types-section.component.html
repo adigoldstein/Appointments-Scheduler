@@ -17,9 +17,6 @@
       @if (errorMessage()) {
         <p class="meeting-types-section__alert" role="alert">{{ errorMessage() }}</p>
       }
-      @if (successMessage()) {
-        <p class="meeting-types-section__success" role="status">{{ successMessage() }}</p>
-      }
 
       <div>
         <ui-button type="button" [loading]="saving()" (click)="onSave()">שמירה</ui-button>

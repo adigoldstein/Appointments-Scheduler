@@ -1,3 +1,4 @@
+import { NoteStore } from '@app/shared/notes';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -45,7 +46,6 @@ import {
 } from './create-user-error';
 import type { CreateUserFailure } from './create-user-error.types';
 import type { UserFormLoadState, UserFormMode } from './user-form.types';
-import type { UsersListNavigationState } from './users-list.types';
 
 const MODES: readonly UserFormMode[] = ['client', 'provider', 'edit-client', 'edit-provider'];
 
@@ -94,6 +94,7 @@ export class UserFormPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly notes = inject(NoteStore);
   private readonly usersApi = inject(UsersApiService);
   private readonly localitiesApi = inject(LocalitiesApiService);
 
@@ -209,7 +210,6 @@ export class UserFormPageComponent {
 
   private readonly submitted = signal(false);
   protected readonly submitting = signal(false);
-  protected readonly successMessage = signal<string | null>(null);
   protected readonly failure = signal<CreateUserFailure | null>(null);
   protected readonly reactivating = signal(false);
 
@@ -244,7 +244,6 @@ export class UserFormPageComponent {
   protected onSubmit(): void {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    this.successMessage.set(null);
     this.failure.set(null);
 
     if (this.form.invalid || this.submitting()) {
@@ -282,7 +281,7 @@ export class UserFormPageComponent {
         next: (user) => {
           this.reactivating.set(false);
           this.failure.set(null);
-          this.successMessage.set(`החשבון של ${user.firstName} ${user.lastName} הופעל מחדש.`);
+          this.notes.success(`החשבון של ${user.firstName} ${user.lastName} הופעל מחדש.`);
           this.resetForm();
         },
         error: () => {
@@ -315,7 +314,7 @@ export class UserFormPageComponent {
       .subscribe({
         next: (user) => {
           this.submitting.set(false);
-          this.successMessage.set(`${user.firstName} ${user.lastName} נוסף/ה בהצלחה.`);
+          this.notes.success(`${user.firstName} ${user.lastName} נוסף/ה בהצלחה.`);
           this.resetForm();
         },
         error: (error: unknown) => {
@@ -405,8 +404,10 @@ export class UserFormPageComponent {
   }
 
   private backToList(notice?: string): void {
-    const state: UsersListNavigationState = notice ? { notice } : {};
-    void this.router.navigateByUrl(this.listUrl, { state });
+    if (notice) {
+      this.notes.success(notice);
+    }
+    void this.router.navigateByUrl(this.listUrl);
   }
 
   /** Ready for the next user. */

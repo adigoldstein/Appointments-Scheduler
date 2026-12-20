@@ -28,7 +28,3 @@ export interface RowActionError {
   message: string;
 }
 
-/** Router navigation state the list reads on arrival, e.g. the notice after saving an edit. */
-export interface UsersListNavigationState {
-  notice?: string;
-}

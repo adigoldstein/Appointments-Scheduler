@@ -117,10 +117,6 @@
             <p class="user-form__alert" role="alert">{{ failureMessage() }}</p>
           }
 
-          @if (successMessage()) {
-            <p class="user-form__success" role="status">{{ successMessage() }}</p>
-          }
-
           <div class="user-form__actions">
             <ui-button type="submit" [loading]="submitting()">{{
               isEdit ? 'שמירה' : 'הוספה'

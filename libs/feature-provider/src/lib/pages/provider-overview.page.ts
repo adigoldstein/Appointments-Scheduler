@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { NoteStore } from '@app/shared/notes';
 import { ScheduleStore, israelToday } from '@app/shared/schedule';
 import { OpeningDialogComponent, shortDate, weekdayShortName } from '@app/shared/schedule-components';
 import { type OpeningResponse } from '@app/shared/types';
@@ -40,6 +41,7 @@ import { UpcomingAppointmentsComponent } from '../overview/upcoming-appointments
 })
 export class ProviderOverviewPageComponent {
   private readonly store = inject(ScheduleStore);
+  private readonly notes = inject(NoteStore);
 
   protected readonly today = signal(israelToday());
 
@@ -70,19 +72,19 @@ export class ProviderOverviewPageComponent {
 
   /** The dialog is `@defer`red: its code loads the first time it opens. */
   protected readonly openingDialogOpen = signal(false);
-  protected readonly statusMessage = signal<string | null>(null);
   /** Bumped after a change so the deferred cards load again. */
   protected readonly refresh = signal(0);
 
   protected onOpenDialog(): void {
-    this.statusMessage.set(null);
     this.today.set(israelToday());
     this.openingDialogOpen.set(true);
   }
 
   protected onOpened(opening: OpeningResponse): void {
     this.openingDialogOpen.set(false);
-    this.statusMessage.set(opening.openUntil ? `התורים נפתחו להזמנה עד ${shortDate(opening.openUntil)}.` : null);
+    if (opening.openUntil) {
+      this.notes.success(`התורים נפתחו להזמנה עד ${shortDate(opening.openUntil)}.`);
+    }
     this.reloadAfterChange();
   }
 

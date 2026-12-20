@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NoteStore } from '@app/shared/notes';
 import { ScheduleApiService, israelToday } from '@app/shared/schedule';
 import { shortDate } from '@app/shared/schedule-components';
 import type {
@@ -39,6 +40,7 @@ import { RecurringRuleDialogComponent } from './recurring-rule-dialog.component'
 })
 export class RecurringSectionComponent {
   private readonly scheduleApi = inject(ScheduleApiService);
+  private readonly notes = inject(NoteStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly meetingTypes = input.required<readonly MeetingType[]>();
@@ -58,7 +60,6 @@ export class RecurringSectionComponent {
 
   protected readonly today = signal(israelToday());
   protected readonly addOpen = signal(false);
-  protected readonly statusMessage = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
 
   /** The rule whose removal preview is loading (its button shows the spinner). */
@@ -77,7 +78,6 @@ export class RecurringSectionComponent {
   protected readonly shortDate = shortDate;
 
   protected onOpenAdd(): void {
-    this.statusMessage.set(null);
     this.actionError.set(null);
     this.today.set(israelToday());
     this.addOpen.set(true);
@@ -87,7 +87,7 @@ export class RecurringSectionComponent {
     const booked = result.dates.filter((date) => date.outcome === 'booked').length;
     const skipped = result.dates.filter((date) => date.outcome === 'skipped' && date.reason !== 'not_yet_open').length;
     this.addOpen.set(false);
-    this.statusMessage.set(
+    this.notes.success(
       `התור החוזר של ${result.rule.client.name} נשמר. נקבעו ${booked} תורים` +
         (skipped > 0 ? `, ולא נקבעו ${skipped} (התאריכים התפוסים או שמחוץ לשעות הפעילות).` : '.'),
     );
@@ -100,7 +100,6 @@ export class RecurringSectionComponent {
       return;
     }
 
-    this.statusMessage.set(null);
     this.actionError.set(null);
     this.deleteError.set(null);
     this.endFromDate.set('');
@@ -178,7 +177,7 @@ export class RecurringSectionComponent {
         next: (result) => {
           this.ending.set(false);
           this.deleteTarget.set(null);
-          this.statusMessage.set(
+          this.notes.success(
             `הסדרה של ${rule.client.name} מסתיימת לפני ${shortDate(preview.fromDate)}. ` +
               (result.cancelled === 0
                 ? 'לא בוטלו תורים עתידיים.'
@@ -220,7 +219,7 @@ export class RecurringSectionComponent {
         next: (result) => {
           this.deleting.set(false);
           this.deleteTarget.set(null);
-          this.statusMessage.set(
+          this.notes.success(
             result.cancelled === 0
               ? 'התור החוזר נמחק.'
               : `התור החוזר נמחק, ו${result.cancelled === 1 ? 'תור עתידי אחד בוטל' : `-${result.cancelled} תורים עתידיים בוטלו`}.`,
