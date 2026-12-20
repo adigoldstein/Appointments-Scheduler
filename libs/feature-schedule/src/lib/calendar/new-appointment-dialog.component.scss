@@ -40,14 +40,14 @@
     pointer-events: none;
     position: absolute;
     top: 50%;
-    transform: translateY(-70%) rotate(45deg);
+    transform: translateY(-70%) rotate(var(--rotate-chevron-down));
     transition: transform var(--duration-fast) var(--easing-standard);
     width: 0.45rem;
   }
 
   // While the list is open the chevron turns to point up (the class is set by the dialog).
   &--open::after {
-    transform: translateY(-30%) rotate(225deg);
+    transform: translateY(-30%) rotate(var(--rotate-chevron-up));
   }
 
   // Room for the chevron on the end side: only the select, not the date and time inputs.

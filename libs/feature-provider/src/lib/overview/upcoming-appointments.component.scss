@@ -25,7 +25,7 @@
   font-weight: var(--font-weight-regular);
   letter-spacing: var(--letter-spacing-label);
   padding: 0 var(--space-2);
-  transform: rotate(-4deg);
+  transform: rotate(var(--tilt-stamp));
 }
 
 .upcoming__list {

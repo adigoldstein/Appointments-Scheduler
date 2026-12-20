@@ -48,7 +48,7 @@
   border: var(--border-width-thin) solid color-mix(in srgb, var(--paper-stamp) 55%, transparent);
   box-shadow: none;
   color: var(--paper-stamp);
-  rotate: -2deg;
+  rotate: var(--tilt-note);
 }
 
 .users-list__name {

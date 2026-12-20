@@ -43,7 +43,7 @@
 }
 
 .ui-button__sweep {
-  animation: ui-button-sweep 1.1s ease-in-out infinite;
+  animation: ui-button-sweep var(--duration-loop) var(--easing-loop) infinite;
   background: var(--paper-marker, currentcolor);
   block-size: 4px;
   inset-block-end: 0;

@@ -69,7 +69,7 @@
   border-radius: 0;
   color: var(--paper-stamp);
   letter-spacing: var(--letter-spacing-label);
-  transform: rotate(-4deg);
+  transform: rotate(var(--tilt-stamp));
 }
 
 // The day columns and the hour labels share one height: the axis length.
@@ -105,7 +105,7 @@
 .grid__column {
   background:
     repeating-linear-gradient(
-      135deg,
+      var(--angle-sheen),
       transparent 0,
       transparent 9px,
       color-mix(in srgb, var(--paper-ink) 10%, transparent) 9px,
@@ -157,7 +157,7 @@
 // Hours exist but clients can't book yet: the working hours are hatched.
 .grid__column--not-open .grid__window {
   background: repeating-linear-gradient(
-    135deg,
+    var(--angle-sheen),
     var(--paper-sheet) 0,
     var(--paper-sheet) 6px,
     var(--color-surface-muted) 6px,

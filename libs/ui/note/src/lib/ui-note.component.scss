@@ -63,7 +63,7 @@
   box-shadow: none;
   filter: drop-shadow(var(--shadow-note-lift));
   padding: 0;
-  rotate: -2deg;
+  rotate: var(--tilt-note);
 }
 
 :host-context(.paper) .ui-note__sheet {
@@ -84,7 +84,7 @@
 
 // The folded corner: a triangle in a darker tone.
 :host-context(.paper) .ui-note__sheet::after {
-  background: linear-gradient(45deg, var(--note-fold) 50%, transparent 50%);
+  background: linear-gradient(var(--angle-fold), var(--note-fold) 50%, transparent 50%);
   bottom: 0;
   content: '';
   height: 1.5rem;

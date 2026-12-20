@@ -77,7 +77,7 @@
       inset-inline-start: 42%;
       position: absolute;
       top: -13px;
-      transform: rotate(-3deg);
+      transform: rotate(var(--tilt-tape));
       width: 90px;
     }
   }

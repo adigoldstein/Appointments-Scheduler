@@ -42,7 +42,7 @@
   border-radius: 0;
   color: var(--paper-stamp);
   letter-spacing: var(--letter-spacing-label);
-  transform: rotate(-4deg);
+  transform: rotate(var(--tilt-stamp));
 }
 
 .agenda__hours,

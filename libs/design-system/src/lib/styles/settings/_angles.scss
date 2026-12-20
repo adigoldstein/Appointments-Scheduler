@@ -1,0 +1,14 @@
+:root {
+  // Paper tilts: how far a stamp, note or tape sits off the straight.
+  --tilt-badge: -1.2deg;
+  --tilt-note: -2deg;
+  --tilt-tape: -3deg;
+  --tilt-stamp: -4deg;
+  --tilt-strong: -8deg;
+  // Gradient directions: the sheen across a surface, and the folded corner of a note.
+  --angle-sheen: 135deg;
+  --angle-fold: 45deg;
+  // The dialog chevron, pointing down and up.
+  --rotate-chevron-down: 45deg;
+  --rotate-chevron-up: 225deg;
+}

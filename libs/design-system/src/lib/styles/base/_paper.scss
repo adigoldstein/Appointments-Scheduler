@@ -82,7 +82,7 @@
   inset-inline-start: 42%;
   position: absolute;
   top: -13px;
-  transform: rotate(-3deg);
+  transform: rotate(var(--tilt-tape));
   width: 90px;
 }
 
@@ -104,7 +104,7 @@
   line-height: var(--line-height-label);
   padding: 1px 10px;
   pointer-events: none;
-  transform: rotate(-8deg);
+  transform: rotate(var(--tilt-strong));
 }
 
 // The highlight on the appointment happening now.
@@ -121,7 +121,7 @@
 // Closed time: diagonal hatching.
 .paper-hatch {
   background: repeating-linear-gradient(
-    135deg,
+    var(--angle-sheen),
     transparent 0 9px,
     color-mix(in srgb, var(--paper-ink) 12%, transparent) 9px 10px
   );
