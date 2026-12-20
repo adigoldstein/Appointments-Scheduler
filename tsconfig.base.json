@@ -49,6 +49,7 @@
       "@app/ui/icons": ["libs/ui/icons/src/index.ts"],
       "@app/ui/input": ["libs/ui/input/src/index.ts"],
       "@app/ui/modal": ["libs/ui/modal/src/index.ts"],
+      "@app/ui/logo": ["libs/ui/logo/src/index.ts"],
       "@app/ui/note": ["libs/ui/note/src/index.ts"],
       "@app/ui/pagination": ["libs/ui/pagination/src/index.ts"]
     }

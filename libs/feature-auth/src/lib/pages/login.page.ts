@@ -14,6 +14,7 @@ import { SessionStore, homeRouteForRole } from '@app/shared/auth';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
 import { UiInputComponent } from '@app/ui/input';
+import { UiLogoComponent } from '@app/ui/logo';
 import { AuthService } from '../login.service';
 
 const LOGIN_ERROR_MESSAGES: Readonly<Record<number, string>> = {
@@ -29,6 +30,7 @@ const LOGIN_ERROR_MESSAGES: Readonly<Record<number, string>> = {
     UiButtonComponent,
     UiCardComponent,
     UiInputComponent,
+    UiLogoComponent,
   ],
   host: { class: 'paper' },
   templateUrl: './login.page.html',

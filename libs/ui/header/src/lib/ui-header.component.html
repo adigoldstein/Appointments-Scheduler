@@ -14,7 +14,10 @@
     </button>
   }
 
-  <span class="ui-header__brand">{{ brand() }}</span>
+  <span class="ui-header__brand">
+    <ui-logo />
+    {{ brand() }}
+  </span>
 
   <div class="ui-header__actions">
     <ng-content />
