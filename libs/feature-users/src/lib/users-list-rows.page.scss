@@ -101,6 +101,46 @@
   margin-top: var(--space-3);
 }
 
+// What stays open for the user, in the deactivate dialog: information, never a gate.
+.users-list__open-items {
+  background: var(--color-surface-muted);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  max-width: 50ch;
+  padding: var(--space-3) var(--space-4);
+}
+
+.users-list__open-items li {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.users-list__open-items small {
+  color: var(--color-text-secondary);
+  display: block;
+  font-size: var(--font-size-sm);
+}
+
+.users-list__open-count {
+  font-family: var(--font-family-label, inherit);
+  background: linear-gradient(transparent 55%, var(--paper-marker, transparent) 55%);
+  font-size: var(--font-size-lg);
+  min-width: 1.5em;
+  text-align: center;
+}
+
+.users-list__open-note,
+.users-list__open-links {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  margin: 0 0 var(--space-4);
+}
+
 .users-list__confirm-actions {
   display: flex;
   gap: var(--space-3);

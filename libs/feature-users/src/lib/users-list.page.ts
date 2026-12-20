@@ -11,9 +11,10 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, map, of, tap } from 'rxjs';
 import { PaginatedUsersResponse, UserListItem } from '@app/shared/types';
+import { ScheduleApiService } from '@app/shared/schedule';
 import { UsersApiService } from '@app/shared/users';
 import { SEARCH_DEBOUNCE_MS } from '@app/shared/utils';
 import { UiBadgeComponent } from '@app/ui/badge';
@@ -30,6 +31,8 @@ import type {
 } from './users-list.types';
 
 const PAGE_SIZE = 20;
+
+const plural = (count: number, one: string, many: string): string => (count === 1 ? one : `${count} ${many}`);
 const SKELETON_ROWS = [1, 2, 3, 4, 5];
 
 export const STATUS_FILTER_OPTIONS: readonly { value: StatusFilter; label: string }[] = [
@@ -53,6 +56,12 @@ const TEXTS: Readonly<Record<UsersListMode, UsersListTexts>> = {
     noResultsBody: 'אין לקוחות שתואמים לחיפוש או לסינון שבחרתם.',
     paginationLabel: 'דפי רשימת הלקוחות',
     deactivateWarning: null,
+    openItems: {
+      appointments: (count) => plural(count, 'פגישה עתידית אחת', 'פגישות עתידיות'),
+      appointmentsNote: 'נשארות ביומן. אפשר להזיז או לבטל אותן ידנית.',
+      series: (count) => plural(count, 'סדרה פתוחה אחת', 'סדרות פתוחות'),
+      seriesNote: 'לא תקבע תורים חדשים כשייפתחו תאריכים. לסיום הסדרה: "תורים חוזרים".',
+    },
   },
   providers: {
     title: 'נותני שירות',
@@ -68,6 +77,12 @@ const TEXTS: Readonly<Record<UsersListMode, UsersListTexts>> = {
     paginationLabel: 'דפי רשימת נותני השירות',
     // Deactivating a Provider also blocks every one of their Clients (Epic 3).
     deactivateWarning: 'גם כל הלקוחות של נותן השירות הזה לא יוכלו להתחבר עד שתפעילו אותו מחדש.',
+    openItems: {
+      appointments: (count) => plural(count, 'פגישה עתידית אחת של הלקוחות', 'פגישות עתידיות של הלקוחות'),
+      appointmentsNote: 'נשארות כמו שהן. אף אחד לא יוכל להזיז או לבטל אותן עד שנותן השירות יופעל מחדש.',
+      series: (count) => plural(count, 'סדרה פתוחה אחת', 'סדרות פתוחות'),
+      seriesNote: 'לא יקבעו תורים חדשים בזמן ההשבתה.',
+    },
   },
 };
 
@@ -92,6 +107,7 @@ function formatPhone(phone: string | null): string | null {
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     UiBadgeComponent,
     UiButtonComponent,
     UiIconComponent,
@@ -105,6 +121,7 @@ function formatPhone(phone: string | null): string | null {
 })
 export class UsersListPageComponent {
   private readonly usersApi = inject(UsersApiService);
+  private readonly scheduleApi = inject(ScheduleApiService);
   private readonly router = inject(Router);
   private readonly notes = inject(NoteStore);
   private readonly route = inject(ActivatedRoute);
@@ -211,6 +228,18 @@ export class UsersListPageComponent {
 
   /** The user whose deactivation waits for confirmation; null when the dialog is closed. */
   protected readonly confirmTarget = signal<UserListItem | null>(null);
+  /**
+   * What stays open for the user in the dialog (appointments, series). It is information, not a
+   * gate: while it loads, or if it fails, deactivating stays possible.
+   */
+  protected readonly openItems = rxResource({
+    params: () => this.confirmTarget()?.id,
+    stream: ({ params }) => this.scheduleApi.getDeactivationSummary(params),
+  });
+  protected readonly hasOpenItems = computed(() => {
+    const summary = this.openItems.hasValue() ? this.openItems.value() : null;
+    return !!summary && (summary.futureAppointments > 0 || summary.openSeries > 0);
+  });
   protected readonly confirmTitle = computed(() => {
     const user = this.confirmTarget();
     return user ? `להשבית את ${this.fullName(user)}?` : '';

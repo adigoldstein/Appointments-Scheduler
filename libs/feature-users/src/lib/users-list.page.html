@@ -164,6 +164,41 @@
         <strong class="users-list__confirm-warning">{{ texts.deactivateWarning }}</strong>
       }
     </p>
+    @if (openItems.isLoading()) {
+      <div class="users-list__open-items" aria-hidden="true">
+        <span class="users-list__bar users-list__bar--short"></span>
+        <span class="users-list__bar"></span>
+      </div>
+    } @else if (openItems.error()) {
+      <p class="users-list__open-note">לא הצלחנו לבדוק פגישות פתוחות. אפשר להמשיך, והן יישארו.</p>
+    } @else if (hasOpenItems() && openItems.value(); as summary) {
+      <ul class="users-list__open-items" aria-label="מה נשאר פתוח">
+        @if (summary.futureAppointments > 0) {
+          <li>
+            <span class="users-list__open-count">{{ summary.futureAppointments }}</span>
+            <span>
+              {{ texts.openItems.appointments(summary.futureAppointments) }}
+              <small>{{ texts.openItems.appointmentsNote }}</small>
+            </span>
+          </li>
+        }
+        @if (summary.openSeries > 0) {
+          <li>
+            <span class="users-list__open-count">{{ summary.openSeries }}</span>
+            <span>
+              {{ texts.openItems.series(summary.openSeries) }}
+              <small>{{ texts.openItems.seriesNote }}</small>
+            </span>
+          </li>
+        }
+      </ul>
+      @if (mode === 'clients') {
+        <p class="users-list__open-links">
+          <a routerLink="/provider/schedule">לצפייה ביומן</a> ·
+          <a routerLink="/provider/recurring">לתורים חוזרים</a>
+        </p>
+      }
+    }
     <div class="users-list__confirm-actions">
       <ui-button [loading]="pendingUserId() !== null" tone="danger" (click)="onConfirmDeactivate()">
         <ui-icon name="prohibit" />
