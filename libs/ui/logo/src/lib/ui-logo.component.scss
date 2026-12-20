@@ -1,0 +1,25 @@
+:host {
+  display: inline-block;
+  flex: none;
+  block-size: var(--ui-logo-size, 1.75rem);
+  inline-size: var(--ui-logo-size, 1.75rem);
+}
+
+.ui-logo__svg {
+  block-size: 100%;
+  display: block;
+  fill: none;
+  inline-size: 100%;
+  stroke: var(--paper-ink, #1d2f6b);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.6;
+}
+
+.ui-logo__note {
+  fill: var(--paper-marker, #f6d84c);
+}
+
+.ui-logo__s {
+  stroke-width: 4.2;
+}
