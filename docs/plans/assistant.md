@@ -112,6 +112,14 @@ These came up in review. None is scheduled; each needs a decision before it beco
 - **Strict tool use.** The tools have `additionalProperties: false` but not `strict: true`, so tool input is checked only by `validateToolInput`. Adding `strict: true` would move part of that check to the API. Verify that the installed SDK supports the field first.
 - **Structured outputs.** Not used. The final reply is free text, and the tool inputs are checked by the server. Revisit only if a reply must be read by a program.
 - **Pending actions in memory.** Pending actions (5-minute TTL) live in `PendingActionStore`. A restart or a second server instance loses them. Acceptable for development. Before production, decide on shared storage.
+- **Two clients with the same full name (Provider).** Found while testing labels (PR 43). Each client has its own label and every action goes by id, so the system is correct once a label is chosen. The gap is a name the Provider *types*: `LabelMapper` maps name to label by name alone, two clients with one name share one entry, and the last one wins without a word. The confirmation card shows only the name, so the Provider cannot tell that the wrong client was picked. Probability is low (a Provider with a few dozen clients), but the result is a booking for the wrong person. Verified: with two "דנה כהן", `labelNames` returned the second label. Design agreed, kept simple, not built:
+  - A name that fits several clients becomes all their labels ("לקוח 6 או לקוח 7") before the model sees it, and a provider prompt rule says: do not propose anything, ask which one.
+  - The reply turns each label into the name plus what tells them apart, "דנה כהן (תל אביב, 050-…)", so the question reads: "דנה כהן מתל אביב, טלפון 123, או דנה כהן מרמת גן, טלפון 789?". Detail is the city and the phone, whichever exist; when missing or equal for two of them, the e-mail. Only clients who share a name get a detail. It is added at restore time only: the model never sees the city, phone or e-mail.
+  - The card shows the same "name (detail)", so the confirm click is informed.
+  - The history sent back by the browser holds "name (detail)": map it to the one label before the model sees it, longer text first (the one-pass swap already does that).
+  - In the trace and the report, keep the detail in the label's `name` so the report's name masking removes it as well (it holds a phone number).
+  - Size: about 50 lines in `label-mapper.ts`, `assistant.service.ts` and `assistant-prompt.ts`, a small helper for the detail, unit tests and one e2e with two same-name clients. `activeClients` already receives `city`, `phone` and `email` from `listUsers`.
+  - Related limit, separate: `activeClients` reads at most 50 clients.
 
 ## Model
 
