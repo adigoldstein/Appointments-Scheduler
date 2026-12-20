@@ -6,6 +6,9 @@ tmp
 out-tsc
 storybook-static
 
+# generated assistant reports (may hold real client names)
+/reports
+
 # dependencies
 node_modules
 
