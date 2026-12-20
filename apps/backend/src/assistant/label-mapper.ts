@@ -115,11 +115,33 @@ export class LabelMapper {
       result = result.replace(labelWord(label), (_match, lead: string, prefix: string) => `${lead}${prefix}${description}`);
     }
 
+    return this.restoreClientNames(result);
+  }
+
+  /** The text with every client label replaced by the client's name (appointment labels stay as they are). */
+  restoreClientNames(text: string): string {
+    let result = text;
+
     for (const [label, name] of [...this.nameByLabel.entries()].sort((a, b) => b[0].length - a[0].length)) {
       result = result.replace(labelWord(label), (_match, lead: string, prefix: string) => `${lead}${prefix}${name}`);
     }
 
     return result;
+  }
+
+  /** Every label this request issued and what it stood for (`name` for clients only). Written to the request's trace. */
+  snapshot(): Record<string, { kind: LabelKind; id: string; name?: string }> {
+    const labels: Record<string, { kind: LabelKind; id: string; name?: string }> = {};
+
+    for (const [key, id] of this.idByLabel) {
+      const separator = key.indexOf(':');
+      const kind = key.slice(0, separator) as LabelKind;
+      const label = key.slice(separator + 1);
+      const name = kind === 'client' ? this.nameByLabel.get(label) : undefined;
+      labels[label] = name === undefined ? { kind, id } : { kind, id, name };
+    }
+
+    return labels;
   }
 
   /** Replaces every remembered real name in a tool result with its label (a safety net: the tools never emit names). */

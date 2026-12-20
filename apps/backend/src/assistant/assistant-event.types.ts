@@ -35,6 +35,12 @@ export interface AssistantEventInput {
   inputTokens?: number | null;
   outputTokens?: number | null;
   durationMs?: number | null;
+  /** The chat request the row belongs to (the same id as its trace and its rating). */
+  requestId?: string | null;
+  /** The browser's id for the chat the request belongs to. */
+  conversationId?: string | null;
+  /** The pending action a confirm or discard row is about. */
+  actionId?: string | null;
 }
 
 /** What one tool call answered, and how it went (its row is written from this). */

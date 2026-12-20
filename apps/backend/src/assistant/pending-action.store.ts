@@ -35,6 +35,7 @@ export class PendingActionStore {
     data: PendingActionData,
     preview: Omit<PendingActionPreview, 'actionId'>,
     now: Date = new Date(),
+    origin: { requestId: string | null; conversationId: string | null } = { requestId: null, conversationId: null },
   ): PendingAction {
     this.dropStale(now);
     const id = randomUUID();
@@ -43,6 +44,8 @@ export class PendingActionStore {
       userId,
       data,
       preview: { actionId: id, ...preview },
+      requestId: origin.requestId,
+      conversationId: origin.conversationId,
       createdAt: now,
       expiresAt: new Date(now.getTime() + this.ttlMs),
       status: 'pending',

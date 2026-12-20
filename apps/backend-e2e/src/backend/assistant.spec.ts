@@ -188,7 +188,7 @@ describe('Assistant, Client read tools (step A1)', () => {
         ],
       }).expect(200);
 
-      expect(response.body).toEqual({ reply: 'יש לך תור אחד ויש זמנים פנויים.', pendingActions: [] });
+      expect(response.body).toEqual({ reply: 'יש לך תור אחד ויש זמנים פנויים.', pendingActions: [], requestId: expect.any(String) });
       expect(fake.requests).toHaveLength(4);
       expect(fake.requests[0].system).toContain(today);
       expect(fake.requests[0].tools.map((tool) => tool.name)).toEqual([
@@ -249,7 +249,7 @@ describe('Assistant, Client read tools (step A1)', () => {
 
       const response = await ask(a.client).expect(200);
 
-      expect(response.body).toEqual({ reply: 'סיימתי', pendingActions: [] });
+      expect(response.body).toEqual({ reply: 'סיימתי', pendingActions: [], requestId: expect.any(String) });
       expect(spy).toHaveBeenCalledTimes(DEFAULT_ASSISTANT_MAX_TOOL_CALLS);
       expect(fake.requests).toHaveLength(DEFAULT_ASSISTANT_MAX_TOOL_CALLS + 1);
       expect(fake.requests[DEFAULT_ASSISTANT_MAX_TOOL_CALLS].toolChoice).toBe('none');

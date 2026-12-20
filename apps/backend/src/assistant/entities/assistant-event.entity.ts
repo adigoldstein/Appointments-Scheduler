@@ -6,9 +6,23 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 
  */
 @Entity({ name: 'assistant_events' })
 @Index('IDX_assistant_events_created_at', ['createdAt'])
+@Index('IDX_assistant_events_request_id', ['requestId'])
+@Index('IDX_assistant_events_action_id', ['actionId'])
 export class AssistantEventEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
+
+  /** The chat request this row belongs to (the same id as its row in `assistant_traces`). Null on rows written before this column existed. */
+  @Column({ name: 'request_id', type: 'uuid', nullable: true })
+  requestId!: string | null;
+
+  /** The browser's id for one chat. Null when the request did not send one. */
+  @Column({ name: 'conversation_id', type: 'uuid', nullable: true })
+  conversationId!: string | null;
+
+  /** The pending action a confirm or discard row is about. Null for every other kind. */
+  @Column({ name: 'action_id', type: 'uuid', nullable: true })
+  actionId!: string | null;
 
   @Column({ name: 'user_id', type: 'uuid' })
   userId!: string;

@@ -22,6 +22,6 @@ export class AssistantController {
     @Body() dto: AssistantMessagesDto,
     @CurrentUser() actor: AuthenticatedUserPayload,
   ): Promise<AssistantReply> {
-    return this.assistantService.reply(actor.userId, actor.role, dto.messages);
+    return this.assistantService.reply(actor.userId, actor.role, dto.messages, dto.conversationId ?? null);
   }
 }

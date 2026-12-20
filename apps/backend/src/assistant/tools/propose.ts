@@ -21,7 +21,12 @@ export function proposeAction(
       known.start === preview.start &&
       known.client === preview.client,
   );
-  const stored = same ?? pending.create(context.userId, data, preview).preview;
+  const stored =
+    same ??
+    pending.create(context.userId, data, preview, new Date(), {
+      requestId: context.requestId ?? null,
+      conversationId: context.conversationId ?? null,
+    }).preview;
 
   if (!same) {
     context.proposals.push(stored);

@@ -7,6 +7,9 @@ import { DEFAULT_ASSISTANT_DAILY_LIMIT } from '../../../backend/src/config/assis
 import { ModelClient } from '../../../backend/src/assistant/model-client';
 import { TOOL_FIRST_RULE, clientSystemPrompt } from '../../../backend/src/assistant/assistant-prompt';
 import { PENDING_ACTION_TTL } from '../../../backend/src/assistant/pending-action.store';
+import { AssistantEventEntity } from '../../../backend/src/assistant/entities/assistant-event.entity';
+import { AssistantFeedbackEntity } from '../../../backend/src/assistant/entities/assistant-feedback.entity';
+import { AssistantTraceEntity } from '../../../backend/src/assistant/entities/assistant-trace.entity';
 import { fromIsraelTime, israelNow } from '../../../backend/src/scheduling/availability/israel-time';
 import { AppointmentEntity } from '../../../backend/src/scheduling/entities/appointment.entity';
 import { AppointmentEventEntity } from '../../../backend/src/scheduling/entities/appointment-event.entity';
@@ -165,9 +168,56 @@ describeActions('Assistant pending actions (step A2)', undefined, (ctx) => {
         },
       ]);
       // The server added no claim of its own: only the scripted reply and the cards.
-      expect(Object.keys(res.body).sort()).toEqual(['pendingActions', 'reply']);
+      expect(Object.keys(res.body).sort()).toEqual(['pendingActions', 'reply', 'requestId']);
       expect(await h.count(ctx.a.provider)).toBe(0);
       expect(h.toolContent(1)).toMatchObject({ status: 'awaiting_user_confirmation', kind: 'booking' });
+    });
+
+    it('writes one trace for the request, and its log rows and its confirm row carry the same ids', async () => {
+      h.scriptBookingProposal();
+      const conversationId = '11111111-1111-4111-8111-111111111111';
+
+      const res = await request(ctx.app.getHttpServer())
+        .post(MESSAGES)
+        .set('Authorization', `Bearer ${ctx.seed.token(ctx.a.client)}`)
+        .send({ messages: [{ role: 'user', text: 'בקשה' }], conversationId })
+        .expect(200);
+      const { requestId } = res.body as { requestId: string };
+      const { actionId } = res.body.pendingActions[0] as { actionId: string };
+      await h.confirm(actionId, ctx.a.client).expect(201);
+
+      const trace = await ctx.dataSource.manager.findOneByOrFail(AssistantTraceEntity, { requestId });
+      expect(trace).toMatchObject({
+        userId: ctx.a.client.id,
+        role: Role.CLIENT,
+        conversationId,
+        outcome: 'ok',
+        reply: SCRIPTED_REPLY,
+        messages: [{ role: 'user', text: 'בקשה' }],
+      });
+      expect(trace.promptHash).toMatch(/^[0-9a-f]{64}$/);
+      // Three model calls: list the types, propose, answer. The proposal is in the second round.
+      expect(trace.rounds.map((round) => round.toolCalls.map((call) => call.name))).toEqual([
+        ['list_meeting_types'],
+        ['propose_booking'],
+        [],
+      ]);
+      expect(trace.rounds[1].toolCalls[0]).toMatchObject({ outcome: 'ok', input: { date: ctx.day, start: '10:00' } });
+      expect(trace.labels['סוג פגישה 1']).toMatchObject({ kind: 'meetingType', id: ctx.a.meetingType.id });
+
+      const rows = await ctx.dataSource.manager.find(AssistantEventEntity, { where: { requestId } });
+      const kinds = rows.map((row) => row.kind).sort();
+      expect(kinds).toEqual(['confirm', 'model_call', 'model_call', 'model_call', 'request', 'tool_call', 'tool_call']);
+      expect(rows.every((row) => row.conversationId === conversationId)).toBe(true);
+      expect(rows.find((row) => row.kind === 'confirm')).toMatchObject({ actionId, outcome: 'booked' });
+    });
+
+    it('refuses a chat id that is not a UUID', async () => {
+      await request(ctx.app.getHttpServer())
+        .post(MESSAGES)
+        .set('Authorization', `Bearer ${ctx.seed.token(ctx.a.client)}`)
+        .send({ messages: [{ role: 'user', text: 'בקשה' }], conversationId: 'not-a-uuid' })
+        .expect(400);
     });
 
     it('confirm books it: 201, the BOOKED event actor is the Client, and the time is taken', async () => {
@@ -486,5 +536,97 @@ describeActions('Assistant pending actions: expiry (step A2)', 0, (ctx) => {
 
     expect(confirmed.body).toMatchObject({ reason: 'expired' });
     expect(await h.count(ctx.a.provider)).toBe(0);
+  });
+});
+
+describeActions('Assistant feedback (step 1c)', undefined, (ctx) => {
+  const h = helpers(ctx);
+  const rate = (requestId: string, body: object, user?: User) =>
+    h.auth(request(ctx.app.getHttpServer()).put(`/api/assistant/feedback/${requestId}`).send(body), user);
+  const rows = (requestId: string) => ctx.dataSource.manager.findBy(AssistantFeedbackEntity, { requestId });
+  const reply = async (user: User = ctx.a.client) => (await h.chat(user).expect(200)).body.requestId as string;
+
+  it('saves a like for the reply of the logged-in user', async () => {
+    const requestId = await reply();
+
+    const res = await rate(requestId, { rating: 'like' }, ctx.a.client).expect(200);
+
+    expect(res.body).toEqual({ status: 'saved' });
+    expect(await rows(requestId)).toEqual([
+      expect.objectContaining({ userId: ctx.a.client.id, rating: 'like', reason: null, comment: null }),
+    ]);
+  });
+
+  it('saves a dislike with a reason and a trimmed comment, and rating again replaces it (one row)', async () => {
+    const requestId = await reply();
+
+    await rate(requestId, { rating: 'dislike', reason: 'wrong_result', comment: '  ביקשתי יוני וקיבלתי יובל  ' }, ctx.a.client).expect(200);
+    expect(await rows(requestId)).toEqual([
+      expect.objectContaining({ rating: 'dislike', reason: 'wrong_result', comment: 'ביקשתי יוני וקיבלתי יובל' }),
+    ]);
+
+    await rate(requestId, { rating: 'like' }, ctx.a.client).expect(200);
+    expect(await rows(requestId)).toEqual([expect.objectContaining({ rating: 'like', reason: null, comment: null })]);
+  });
+
+  it('stores an empty comment as null', async () => {
+    const requestId = await reply();
+
+    await rate(requestId, { rating: 'dislike', comment: '   ' }, ctx.a.client).expect(200);
+
+    expect((await rows(requestId))[0].comment).toBeNull();
+  });
+
+  it('lets the Provider rate their own reply', async () => {
+    const requestId = await reply(ctx.a.provider);
+
+    await rate(requestId, { rating: 'dislike', reason: 'misunderstood' }, ctx.a.provider).expect(200);
+
+    expect(await rows(requestId)).toEqual([expect.objectContaining({ userId: ctx.a.provider.id, rating: 'dislike' })]);
+  });
+
+  it("answers 404 for another user's reply and for an unknown one, the same way, and writes nothing", async () => {
+    const requestId = await reply(ctx.a.client);
+
+    const foreign = await rate(requestId, { rating: 'like' }, ctx.otherClient).expect(404);
+    const unknown = await rate('00000000-0000-4000-8000-000000000000', { rating: 'like' }, ctx.a.client).expect(404);
+
+    expect(foreign.body).toEqual(unknown.body);
+    expect(await rows(requestId)).toEqual([]);
+  });
+
+  it.each([
+    ['an unknown rating', { rating: 'meh' }],
+    ['no rating', {}],
+    ['a reason that is not offered', { rating: 'dislike', reason: 'boring' }],
+    ['a reason with a like', { rating: 'like', reason: 'slow' }],
+    ['a comment over 500 characters', { rating: 'dislike', comment: 'א'.repeat(501) }],
+    ['a field that is not part of the request', { rating: 'like', userId: 'someone-else' }],
+  ])('refuses %s with 400', async (_name, body) => {
+    const requestId = await reply();
+
+    await rate(requestId, body, ctx.a.client).expect(400);
+
+    expect(await rows(requestId)).toEqual([]);
+  });
+
+  it('refuses a request id that is not a UUID with 400', async () => {
+    await rate('not-a-uuid', { rating: 'like' }, ctx.a.client).expect(400);
+  });
+
+  it('is for the Client and the Provider only, with a token', async () => {
+    const requestId = await reply();
+
+    await rate(requestId, { rating: 'like' }).expect(401);
+    await rate(requestId, { rating: 'like' }, ctx.admin).expect(403);
+  });
+
+  it('is not charged to the daily chat limit (no model call)', async () => {
+    const requestId = await reply();
+    const before = await ctx.dataSource.manager.countBy(AssistantEventEntity, { userId: ctx.a.client.id });
+
+    await rate(requestId, { rating: 'like' }, ctx.a.client).expect(200);
+
+    expect(await ctx.dataSource.manager.countBy(AssistantEventEntity, { userId: ctx.a.client.id })).toBe(before);
   });
 });
