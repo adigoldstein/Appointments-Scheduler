@@ -4,6 +4,8 @@
 
 .ui-button {
   align-items: center;
+  overflow: hidden;
+  position: relative;
   border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -31,6 +33,58 @@
 .ui-button:disabled {
   cursor: not-allowed;
   opacity: var(--opacity-disabled);
+}
+
+// Busy: still disabled (no second click), but less faded than "unavailable", with a bar that
+// sweeps along the bottom edge. The label stays and the button keeps its size.
+.ui-button--loading:disabled {
+  cursor: progress;
+  opacity: 0.9;
+}
+
+.ui-button__sweep {
+  animation: ui-button-sweep 1.1s ease-in-out infinite;
+  background: var(--paper-marker, currentcolor);
+  block-size: 4px;
+  inset-block-end: 0;
+  inset-inline: 0;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: right;
+}
+
+// A red button needs a bar that shows against its own fill.
+.ui-button--primary.ui-button--danger .ui-button__sweep {
+  background: var(--color-primary-contrast);
+}
+
+@keyframes ui-button-sweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+
+  49% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  100% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button__sweep {
+    animation: none;
+    transform: scaleX(1);
+  }
 }
 
 .ui-button--primary {
