@@ -1,0 +1,83 @@
+// Paper diary direction (ADR-0015).
+// Everything here is scoped to `.paper`, so no screen changes until a page puts that class on its root.
+// Inside `.paper` the shared role tokens are remapped, so a shared component (button, input, modal)
+// follows the paper palette without a change of its own.
+
+.paper {
+  // Paper palette. Contrast pairs are in ADR-0015.
+  --paper-sheet: #f5edd8;
+  --paper-card: #fbf6e6;
+  --paper-ink: #1d2f6b;
+  --paper-ink-soft: #4a5a94;
+  --paper-print: #2a2118;
+  --paper-stamp: #b3332a;
+  --paper-marker: #f6d84c;
+  --paper-muted: #6b5f48;
+  --paper-rule: #c9bfa3;
+
+  // Fonts. All three have Hebrew glyphs; Rubik is the fallback.
+  --font-family-display: "Frank Ruhl Libre", "Rubik", "Segoe UI", Tahoma, serif;
+  --font-family-hand: "Gveret Levin", "Rubik", "Segoe UI", Tahoma, cursive;
+  --font-family-label: "Secular One", "Rubik", "Segoe UI", Tahoma, sans-serif;
+
+  // The two objects that may lift off the surface: the diary sheet and the slips (ADR-0015).
+  --shadow-paper: 0 18px 40px rgba(26, 22, 16, 0.28), 0 2px 6px rgba(26, 22, 16, 0.2);
+
+  // Action role: print colour. `primary` is solid print with card-coloured text,
+  // `secondary` is the soft paper tint. Still two variants only (ADR-0012).
+  --color-primary: var(--paper-print);
+  --color-primary-hover: #44382a;
+  --color-primary-contrast: var(--paper-card);
+  --color-action: var(--paper-print);
+  --color-action-hover: #44382a;
+  --color-action-soft: #ebe3cc;
+  --color-action-soft-strong: #ded3b4;
+  --color-action-text: var(--paper-print);
+
+  // Accent (links, focus, the current page): ink blue.
+  --color-accent: var(--paper-ink);
+  --color-accent-hover: #15235a;
+  --color-accent-contrast: var(--paper-card);
+  --color-accent-soft: #e4e6f0;
+  --color-accent-soft-strong: #d3d7e8;
+
+  --color-danger: var(--paper-stamp);
+  // Shapes (ADR-0015): paper has corners, not curves. Pills stay only where the shape is the meaning.
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-card: var(--radius-sm); // re-declared here: a var() alias resolves where it is defined, not where it is used
+  --radius-control: var(--radius-sm);
+  --paper-header-height: 3.75rem; // the header's fixed height
+  --paper-desk: #efe8d6; // the table the sheets lie on; text AA on it: muted 5.12, ink-soft 5.4, stamp 5.02
+  --color-surface: var(--paper-desk);
+  --color-surface-raised: var(--paper-card);
+  --color-surface-muted: #ebe3cc; // closed time and past days: a darker sheet
+  --color-border: var(--paper-rule);
+  --color-border-strong: #8c8166; // 3.57:1 on the card, so a field edge reads (non-text, 3:1)
+
+  --color-text: var(--paper-print);
+  --color-text-muted: var(--paper-muted);
+  --color-text-secondary: var(--paper-muted);
+  --color-text-subtle: var(--paper-muted);
+  --color-focus-ring: var(--paper-ink);
+
+  // Appointment tints used outside the grid (overview, lists): a regular booking is ink on a faint ink
+  // tint; a series booking is print on a faint marker tint. The word "סדרה" and the repeat icon carry
+  // the meaning, never the colour alone. AA: 10.06:1 and 12.85:1 or better.
+  --color-appointment-regular: color-mix(in srgb, var(--paper-ink) 8%, var(--paper-card));
+  --color-appointment-regular-text: var(--paper-ink);
+  --color-appointment-series: color-mix(in srgb, var(--paper-marker) 25%, var(--paper-card));
+  --color-appointment-series-text: var(--paper-print);
+
+  // Notices inside dialogs and pages: tints of the paper palette, each text pair AA (4.87:1 or better).
+  --color-pastel-yellow-bg: color-mix(in srgb, var(--paper-marker) 45%, var(--paper-card));
+  --color-pastel-yellow-text: var(--paper-print);
+  --color-pastel-red-bg: color-mix(in srgb, var(--paper-stamp) 10%, var(--paper-card));
+  --color-pastel-red-text: var(--paper-stamp);
+  --color-pastel-green-bg: color-mix(in srgb, var(--color-success) 12%, var(--paper-card));
+  --color-pastel-green-text: var(--color-success);
+  --color-pastel-blue-bg: color-mix(in srgb, var(--paper-ink) 8%, var(--paper-card));
+  --color-pastel-blue-text: var(--paper-ink);
+}

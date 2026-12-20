@@ -1,5 +1,5 @@
 @if (appointments().length === 0) {
-  <p class="appointments__empty">{{ emptyText() }}</p>
+  <ui-empty icon="calendar">{{ emptyText() }}</ui-empty>
 } @else {
   <ul class="appointments">
     @for (appointment of visibleAppointments(); track appointment.id) {

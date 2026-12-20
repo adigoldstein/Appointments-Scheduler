@@ -1,24 +1,22 @@
 :host {
   display: block;
   --hour-height: 3.5rem;
-  // The printed week's accent (plum, ADR-0014). Calendar only: the rest of the app keeps its accent.
-  --grid-accent: var(--color-action);
+  // The paper diary (ADR-0015): dates in ink. The grid is only used inside the `.paper` schedule page.
+  --grid-accent: var(--paper-ink);
 }
 
-// Printed week: square corners, a heavy rule on top, hairlines between cells.
+// A printed week on a diary page: a heavy rule on top, ruled lines every hour.
 .grid {
-  user-select: none;
-  border: 0;
   border-top: 2px solid var(--color-text);
-  border-radius: 0;
   display: grid;
   grid-template-columns: 3.5rem repeat(7, minmax(0, 1fr));
   overflow: hidden;
+  user-select: none;
 }
 
+// The head sits on the page itself, under one printed rule.
 .grid__corner,
 .grid__head {
-  background: var(--color-surface-raised);
   border-bottom: 2px solid var(--color-text);
 }
 
@@ -32,33 +30,46 @@
 }
 
 .grid__weekday {
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
 }
 
 .grid__date {
   color: var(--grid-accent);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-xl);
   font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
-.grid__head--today .grid__weekday,
+// Today: a red day name and a marker over the date. The "היום" stamp below says it in words.
+.grid__head--today .grid__weekday {
+  color: var(--paper-stamp);
+}
+
 .grid__head--today .grid__date {
-  color: var(--grid-accent);
+  background: linear-gradient(transparent 56%, var(--paper-marker) 56% 94%, transparent 94%);
+  padding-inline: var(--space-1);
 }
 
 .grid__badge {
   background: var(--color-surface-muted);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
+  font-family: var(--font-family-label);
   font-size: var(--font-size-xs);
   padding: 0 var(--space-2);
 }
 
 .grid__badge--today {
-  background: var(--color-action-soft);
-  color: var(--color-action);
+  background: none;
+  border: 2px solid var(--paper-stamp);
+  border-radius: 0;
+  color: var(--paper-stamp);
+  letter-spacing: 0.06em;
+  transform: rotate(-4deg);
 }
 
 // The day columns and the hour labels share one height: the axis length.
@@ -68,9 +79,15 @@
   position: relative;
 }
 
+// The hour labels sit in the margin, with the red margin line on their far side.
+.grid__times {
+  border-inline-end: 2px solid color-mix(in srgb, var(--paper-stamp) 65%, transparent);
+}
+
 .grid__time {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  color: var(--paper-ink-soft);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   inset-inline: 0;
   padding-inline: var(--space-2);
@@ -83,22 +100,38 @@
   }
 }
 
-// Outside working hours: muted, with a faint line every hour.
+// Outside working hours the page is a darker, hatched sheet. Open hours (the windows) are the plain sheet.
+// The ruled lines are drawn once, over both, and never catch a click.
 .grid__column {
   background:
     repeating-linear-gradient(
-      to bottom,
+      135deg,
       transparent 0,
-      transparent calc(var(--hour-height) - 1px),
-      var(--color-border) calc(var(--hour-height) - 1px),
-      var(--color-border) var(--hour-height)
+      transparent 9px,
+      color-mix(in srgb, var(--paper-ink) 10%, transparent) 9px,
+      color-mix(in srgb, var(--paper-ink) 10%, transparent) 10px
     ),
     var(--color-surface-muted);
   border-inline-start: var(--border-width-thin) solid var(--color-border);
+
+  &::before {
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--hour-height) - 1px),
+      var(--paper-rule) calc(var(--hour-height) - 1px),
+      var(--paper-rule) var(--hour-height)
+    );
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+  }
 }
 
 .grid__window {
-  background: var(--color-surface-raised);
+  background: var(--paper-sheet);
   inset-inline: 0;
   position: absolute;
 }
@@ -109,22 +142,24 @@
 
 .grid__extra-label {
   color: var(--color-action);
+  font-family: var(--font-family-label);
   font-size: var(--font-size-xs);
   inset-inline-start: var(--space-1);
   position: absolute;
   top: var(--space-1);
 }
 
-.grid__column--past {
-  background: var(--color-surface-muted);
+// A day that has passed: its open hours are a little darker than a coming day's.
+.grid__column--past .grid__window {
+  background: color-mix(in srgb, var(--paper-sheet) 50%, var(--color-surface-muted));
 }
 
 // Hours exist but clients can't book yet: the working hours are hatched.
 .grid__column--not-open .grid__window {
   background: repeating-linear-gradient(
     135deg,
-    var(--color-surface-raised) 0,
-    var(--color-surface-raised) 6px,
+    var(--paper-sheet) 0,
+    var(--paper-sheet) 6px,
     var(--color-surface-muted) 6px,
     var(--color-surface-muted) 12px
   );

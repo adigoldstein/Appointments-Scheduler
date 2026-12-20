@@ -12,13 +12,14 @@
 
 // Printed look, as on the calendar and the overview: a heavy rule over the title.
 .page__header {
-  border-top: 4px solid var(--color-text);
+  border-top: 4px solid var(--paper-print);
   padding-top: var(--space-3);
 }
 
 .page__title {
+  font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-semibold);
+  font-weight: 900;
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);
   margin: 0;
@@ -47,7 +48,7 @@
 
 .page__link {
   color: var(--color-action);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-label);
 }
 
 .page__skeleton {

@@ -23,17 +23,18 @@
 }
 
 .appointments__date {
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-label);
 }
 
 .appointments__time {
+  font-family: var(--font-family-label);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-medium);
 }
 
 .appointments__type {
-  color: var(--color-appointment-blocked-text);
-  font-size: var(--font-size-sm);
+  color: inherit;
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-lg);
   grid-column: 1 / -1;
   overflow-wrap: anywhere;
 }
@@ -41,12 +42,13 @@
 // A booking that belongs to a recurring series: a labelled chip with the repeat icon.
 .appointments__series {
   align-items: center;
-  background: var(--color-appointment-series);
-  border-radius: var(--radius-pill);
-  color: var(--color-appointment-series-text);
+  background: var(--color-surface-raised);
+  border: var(--border-width-thin) solid var(--paper-print);
+  border-radius: var(--radius-sm);
+  color: var(--paper-print);
   display: inline-flex;
+  font-family: var(--font-family-label);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
   gap: var(--space-1);
   grid-column: 1 / -1;
   justify-self: start;
@@ -55,11 +57,6 @@
 .appointments__cancel {
   grid-column: 1 / -1;
   justify-self: start;
-}
-
-.appointments__empty {
-  color: var(--color-appointment-blocked-text);
-  margin: 0;
 }
 
 .appointments__more {

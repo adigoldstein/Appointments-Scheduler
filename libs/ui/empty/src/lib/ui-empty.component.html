@@ -1,0 +1,26 @@
+<svg class="ui-empty__icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  @switch (icon()) {
+    @case ('calendar') {
+      <rect class="ui-empty__mark" x="12" y="22" width="40" height="8" />
+      <rect x="10" y="12" width="44" height="42" rx="2" />
+      <path d="M10 24h44M20 8v8M44 8v8" />
+    }
+    @case ('mail') {
+      <rect class="ui-empty__mark" x="10" y="20" width="44" height="10" />
+      <rect x="8" y="16" width="48" height="34" rx="2" />
+      <path d="M8 18l24 18 24-18" />
+    }
+    @case ('day') {
+      <circle class="ui-empty__mark" cx="32" cy="34" r="10" />
+      <path d="M12 48c4-10 12-16 20-16s16 6 20 16" />
+      <path d="M10 52h44" />
+      <path d="M32 8v6M18 14l4 4M46 14l-4 4" />
+    }
+    @case ('repeat') {
+      <rect class="ui-empty__mark" x="14" y="30" width="36" height="8" />
+      <path d="M48 24a18 18 0 1 0 2 14" />
+      <path d="M50 14v12H38" />
+    }
+  }
+</svg>
+<p class="ui-empty__text"><ng-content /></p>

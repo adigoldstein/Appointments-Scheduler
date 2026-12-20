@@ -24,3 +24,17 @@ export const Default: Story = {
     `,
   }),
 };
+
+// Inside a `.paper` page (ADR-0015) the same modal becomes a slip: tape, paper shadow, printed double rule.
+export const Paper: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div class="paper">
+        <ui-modal [open]="open" [title]="title">
+          <p>The paper palette and the slip decoration come from the surrounding .paper class.</p>
+        </ui-modal>
+      </div>
+    `,
+  }),
+};

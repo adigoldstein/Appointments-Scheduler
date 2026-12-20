@@ -28,14 +28,14 @@
 }
 
 .rule__label {
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 
 .rule__input {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--color-text);
   font: inherit;
   max-width: 100%;
@@ -62,8 +62,8 @@
 }
 
 .rule__block-title {
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
   margin: 0;
 }
 
@@ -93,7 +93,7 @@ summary.rule__block-title {
 }
 
 .rule__reason {
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-label);
 }
 
 .rule__chips {
@@ -105,7 +105,8 @@ summary.rule__block-title {
 
 .rule__chip {
   background: var(--color-surface-muted);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
   padding: 0 var(--space-3);
 }

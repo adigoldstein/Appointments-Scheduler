@@ -23,9 +23,19 @@
   to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
 }
 
+// A new paper entry or slip drops onto the page (ADR-0015).
+@keyframes motion-paper-drop {
+  from { opacity: 0; transform: translateY(-0.5rem) scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+
 // Classes --------------------------------------------------------------------
 
 // Enter: plays once when the element is inserted.
+.motion-paper-in {
+  animation: motion-paper-drop var(--duration-enter) var(--easing-enter);
+}
+
 .motion-backdrop-in {
   animation: motion-fade-in var(--duration-enter) var(--easing-enter);
 }

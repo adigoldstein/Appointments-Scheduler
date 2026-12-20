@@ -24,3 +24,5 @@ Decided 2026-12-05.
 - Inputs, the autocomplete field, the date picker and pagination use a white surface with a stronger border (`--color-border-strong`), so every field shares one look.
 - Overlays (the modal and the autocomplete dropdown) keep their shadow, as before.
 - Helper text in fields uses `--color-text-secondary` (AA), not `--color-text-muted`.
+
+- Inside the `paper` theme (ADR-0015) `primary` also has a red offset shadow that disappears when pressed, and `tone="danger"` uses a print-coloured shadow. It is a look of `primary` in that theme, not a third variant. `secondary` has the same shape there (card fill, print edge, print offset shadow, marker on hover, pushed on press), so a pair reads as one family.

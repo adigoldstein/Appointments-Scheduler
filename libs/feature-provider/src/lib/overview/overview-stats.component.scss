@@ -10,7 +10,8 @@
 
 // The calendar's colours: the regular appointment and the series.
 .stat {
-  border-radius: var(--radius-lg);
+  border-inline-start: 3px solid currentcolor;
+  border-radius: var(--radius-sm);
   display: grid;
   gap: var(--space-1);
   padding: var(--space-4);
@@ -28,15 +29,16 @@
 }
 
 .stat__value {
+  font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-semibold);
+  font-weight: 900;
   line-height: 1.1;
 }
 
 .stat__label {
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 
 .stats__message {

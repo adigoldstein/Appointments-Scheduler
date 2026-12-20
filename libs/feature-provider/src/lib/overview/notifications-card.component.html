@@ -13,7 +13,7 @@
   } @else {
     @if (view(); as current) {
       @if (current.items.length === 0) {
-        <p class="notifications__empty">אין התראות חדשות.</p>
+        <ui-empty icon="mail">אין התראות חדשות.</ui-empty>
       } @else {
         <div class="notifications__toolbar">
           @if (unreadCount() > 0) {

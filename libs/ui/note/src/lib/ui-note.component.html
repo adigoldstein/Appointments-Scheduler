@@ -1,0 +1,7 @@
+<div class="ui-note__sheet">
+  <div class="ui-note__head">
+    <span class="ui-note__label">{{ shownLabel() }}</span>
+    <button type="button" class="ui-note__close" [attr.aria-label]="closeLabel()" (click)="closed.emit()">✕</button>
+  </div>
+  <p class="ui-note__text"><ng-content /></p>
+</div>

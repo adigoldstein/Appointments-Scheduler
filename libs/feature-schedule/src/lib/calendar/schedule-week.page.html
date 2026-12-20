@@ -1,4 +1,4 @@
-<section class="week">
+<section class="week paper-sheet paper-holes">
   <header class="week__header">
     <div>
       <h1 class="week__title">יומן</h1>
@@ -24,10 +24,6 @@
       </ui-button>
     </div>
   </header>
-
-  @if (statusMessage()) {
-    <p class="week__status" role="status">{{ statusMessage() }}</p>
-  }
 
   <nav class="week__nav" aria-label="ניווט בין שבועות">
     <ui-button variant="secondary" size="sm" (click)="onPreviousWeek()">

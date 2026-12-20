@@ -7,6 +7,7 @@ import {
   notificationDayLabel,
   notificationIcon,
 } from '@app/shared/schedule-components';
+import { UiEmptyComponent } from '@app/ui/empty';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiCardComponent } from '@app/ui/card';
 import { UiIconComponent } from '@app/ui/icons';
@@ -25,7 +26,7 @@ const COLLAPSED_COUNT = 5;
 @Component({
   selector: 'feature-provider-notifications-card',
   standalone: true,
-  imports: [UiButtonComponent, UiCardComponent, UiIconComponent],
+  imports: [UiEmptyComponent, UiButtonComponent, UiCardComponent, UiIconComponent],
   templateUrl: './notifications-card.component.html',
   styleUrl: './notifications-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

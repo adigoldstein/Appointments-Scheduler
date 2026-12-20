@@ -28,6 +28,8 @@ import type { AppointmentMove, DragPreview, GridDrag } from './week-grid.types';
 const HOUR_HEIGHT_PX = 56;
 /** Two lines (name + type) with their padding need about 46px; 48px leaves a little air. */
 const TWO_LINE_MIN_HEIGHT_PX = 48;
+/** Blocks shorter than this (px) are set in the label font, not the handwriting font (ADR-0015). */
+const HAND_MIN_HEIGHT_PX = 36;
 /** A press that moves less than this is a click, not a drag. */
 const DRAG_THRESHOLD_PX = 5;
 
@@ -222,6 +224,11 @@ export class WeekGridComponent {
   protected showMeetingType(start: string, end: string): boolean {
     const heightPx = ((toMinutes(end) - toMinutes(start)) / 60) * HOUR_HEIGHT_PX;
     return heightPx >= TWO_LINE_MIN_HEIGHT_PX;
+  }
+
+  /** A block too short for comfortable handwriting: its name is set in the label font (ADR-0015). */
+  protected isCompact(start: string, end: string): boolean {
+    return ((toMinutes(end) - toMinutes(start)) / 60) * HOUR_HEIGHT_PX < HAND_MIN_HEIGHT_PX;
   }
 
   protected hourLabel(hour: number): string {

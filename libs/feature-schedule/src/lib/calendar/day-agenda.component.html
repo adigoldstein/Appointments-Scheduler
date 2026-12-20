@@ -12,7 +12,7 @@
   </header>
 
   @if (day().windows.length === 0 && day().appointments.length === 0) {
-    <p class="agenda__empty">לא עובדים ביום הזה.</p>
+    <ui-empty icon="day">לא עובדים ביום הזה.</ui-empty>
   } @else {
     <ul class="agenda__hours">
       @for (window of day().windows; track $index) {
@@ -34,7 +34,7 @@
     </ul>
 
     @if (day().appointments.length === 0) {
-      <p class="agenda__empty">אין פגישות.</p>
+      <ui-empty icon="day">אין פגישות.</ui-empty>
     } @else {
       <ul class="agenda__appointments">
         @for (appointment of day().appointments; track appointment.id) {
@@ -53,7 +53,12 @@
                 }
                 {{ appointment.client.name }}
               </span>
-              <span class="agenda__type">{{ appointment.meetingType.name }}</span>
+              <span class="agenda__type">
+                {{ appointment.meetingType.name }}
+                @if (appointment.recurringRuleId) {
+                  · חוזר
+                }
+              </span>
             </button>
           </li>
         }

@@ -12,7 +12,7 @@
     </div>
     <p class="upcoming__visually-hidden" role="status">טוען את התורים הקרובים…</p>
   } @else if (groups().length === 0) {
-    <p class="upcoming__empty">אין תורים קרובים בשבועיים הקרובים.</p>
+    <ui-empty icon="calendar">אין תורים קרובים בשבועיים הקרובים.</ui-empty>
   } @else {
     @for (group of groups(); track group.date) {
       <section class="upcoming__day" [attr.aria-label]="weekdayName(group.date) + ' ' + shortDate(group.date)">

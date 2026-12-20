@@ -2,13 +2,10 @@
   display: block;
 }
 
+// The phone's page for one day (ADR-0015): the same diary language as the week grid.
 .agenda {
   display: grid;
   gap: var(--space-4);
-}
-
-.agenda--past {
-  opacity: 0.6;
 }
 
 .agenda__head {
@@ -22,27 +19,30 @@
 }
 
 .agenda__title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-xl);
+  font-weight: 900;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
 .agenda__badge {
   background: var(--color-surface-muted);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
+  font-family: var(--font-family-label);
   font-size: var(--font-size-xs);
   padding: 0 var(--space-2);
 }
 
+// Today is stamped, in words and in red (same as the week grid).
 .agenda__badge--today {
-  background: var(--color-action-soft);
-  color: var(--color-action);
-}
-
-.agenda__empty {
-  color: var(--color-text-secondary);
-  margin: 0;
+  background: none;
+  border: 2px solid var(--paper-stamp);
+  border-radius: 0;
+  color: var(--paper-stamp);
+  letter-spacing: 0.06em;
+  transform: rotate(-4deg);
 }
 
 .agenda__hours,
@@ -59,11 +59,13 @@
   flex-wrap: wrap;
 }
 
+// Working hours: small printed tags.
 .agenda__hour {
   background: var(--color-surface-raised);
-  border: var(--border-width-thin) solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
   padding: var(--space-1) var(--space-3);
 }
@@ -86,46 +88,50 @@
   color: var(--color-action);
 }
 
+// An entry on the page: ink on a faint tint, with the 3px edge the week grid uses.
 .agenda__appointment {
-  border-block: 0;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: start;
-  width: 100%;
   align-items: baseline;
-  background: var(--color-appointment-regular);
+  background: color-mix(in srgb, var(--paper-ink) 7%, transparent);
+  border: 0;
+  border-inline-start: 3px solid var(--paper-ink);
+  border-radius: var(--radius-sm);
   box-shadow: none;
-  color: var(--color-appointment-regular-text);
-  border-radius: var(--radius-lg);
+  color: var(--paper-ink);
+  cursor: pointer;
   display: grid;
+  font: inherit;
   gap: var(--space-half) var(--space-3);
   grid-template-columns: auto 1fr;
   padding: var(--space-3);
+  text-align: start;
+  width: 100%;
 }
 
 .agenda__time {
+  color: var(--paper-ink-soft);
+  font-family: var(--font-family-label);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-medium);
   grid-row: span 2;
 }
 
 .agenda__name {
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-xl);
+  line-height: 1.15;
 }
 
 .agenda__type {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  color: var(--paper-ink-soft);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-lg);
 }
 
-// A recurring-series booking: the same tint and repeat icon as on the week grid.
-.agenda__appointment--series {
-  background: var(--color-appointment-series);
-  color: var(--color-appointment-series-text);
+// A day that has passed: a darker sheet. Text keeps its colour (no opacity, ADR-0015).
+.agenda--past .agenda__appointment {
+  background: var(--color-surface-muted);
 }
 
+// A recurring-series booking: the repeat icon and the word "חוזר" mark it, never colour alone.
 .agenda__appointment--series .agenda__type {
   color: inherit;
 }

@@ -1,12 +1,17 @@
-<mat-sidenav-container class="shell">
-  <mat-sidenav
+<div class="shell" [class.shell--desktop]="isDesktop()">
+  <!-- Phone: the menu is a drawer over the page. The backdrop closes it; both stay in the DOM so they can fade. -->
+  <div class="shell__backdrop" [class.shell__backdrop--visible]="drawerOpen()" aria-hidden="true" (click)="closeNav()"></div>
+
+  <aside
     id="shell-nav"
     class="shell__nav"
-    [mode]="isDesktop() ? 'side' : 'over'"
-    [opened]="isDesktop() || sidenavOpen()"
-    (closed)="sidenavOpen.set(false)"
+    [class.shell__nav--open]="navVisible()"
+    [attr.inert]="navVisible() ? null : ''"
+    [cdkTrapFocus]="drawerOpen()"
+    [cdkTrapFocusAutoCapture]="drawerOpen()"
+    aria-label="תפריט"
+    (keydown.escape)="closeNav()"
   >
-    <aside class="shell__nav-aside" aria-label="תפריט">
     <div class="shell__nav-user">
       <span class="shell__nav-user-name">{{ navigation.userDisplayName() }}</span>
       @if (navigation.userSubtitle()) {
@@ -27,10 +32,9 @@
         </a>
       }
     </nav>
-    </aside>
-  </mat-sidenav>
+  </aside>
 
-  <mat-sidenav-content class="shell__content">
+  <div class="shell__content">
     <ui-header
       brand="Schedula"
       [showMenuToggle]="!isDesktop()"
@@ -48,5 +52,14 @@
     @if (hasAssistant()) {
       <assistant-launcher [copy]="assistantCopy()" />
     }
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </div>
+
+  <!-- Results of actions as sticky notes (NoteStore); bottom start corner, opposite the assistant button. -->
+  <ul class="shell__notes" aria-label="הודעות">
+    @for (note of notes.notes(); track note.id) {
+      <li class="shell__note">
+        <ui-note [tone]="note.tone" (closed)="notes.dismiss(note.id)">{{ note.text }}</ui-note>
+      </li>
+    }
+  </ul>
+</div>

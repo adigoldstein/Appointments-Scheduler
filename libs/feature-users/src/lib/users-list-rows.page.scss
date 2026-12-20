@@ -1,7 +1,12 @@
 // Rows, confirmations and messages: split out of users-list.page.scss to keep each style file under the budget.
 
 // Rows: one divider between rows only (taste: no border around every row).
+// The list is a notebook page (ADR-0015): a card on the desk, ruled between rows, with the red margin
+// line on its start edge.
 .users-list__rows {
+  background: var(--paper-card);
+  border-inline-start: 2px solid var(--paper-stamp);
+  box-shadow: var(--shadow-paper);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -20,17 +25,36 @@
   padding: var(--space-4) var(--space-3);
 
   & + & {
-    border-top: var(--border-width-thin) solid var(--color-border);
+    border-top: var(--border-width-thin) solid var(--paper-rule);
   }
 }
 
-// Muted by a background tint, not by fainter text, so it stays readable (WCAG AA).
+// A deactivated client keeps the row's own background: quiet changes only (ADR-0015). The name is muted,
+// the badge is a small tilted red stamp outline, and the buttons take a quiet shadow and edge.
 .users-list__row--inactive {
-  background: var(--color-surface-muted);
+  --ui-button-secondary-shadow: var(--paper-rule);
+  --ui-button-secondary-edge: var(--color-border-strong);
+}
+
+.users-list__row--inactive .users-list__name {
+  color: var(--paper-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-border-strong);
+  text-decoration-thickness: 1px;
+}
+
+.users-list__row--inactive ui-badge {
+  background: transparent;
+  border: var(--border-width-thin) solid color-mix(in srgb, var(--paper-stamp) 55%, transparent);
+  box-shadow: none;
+  color: var(--paper-stamp);
+  rotate: -2deg;
 }
 
 .users-list__name {
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-xl);
+  line-height: 1.15;
 }
 
 .users-list__detail {
@@ -108,7 +132,7 @@
 }
 
 .users-list__bar--badge {
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   height: 1.25rem;
   justify-self: end;
   width: 3.5rem;
@@ -133,8 +157,9 @@
 
 .users-list__message-title {
   color: var(--color-text);
+  font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-medium);
+  font-weight: 900;
 }
 
 .users-list__message--error {
@@ -142,3 +167,36 @@
   color: var(--color-pastel-red-text);
 }
 
+// Moved here from users-list.page.scss: component styles apply in `styleUrls` order, so the stacked layout
+// has to come after the base grid above or the base wins and the rows overflow (found in the paper pass).
+// Too narrow for the columns (about 900px with the actions): each row stacks, name and status on
+// top, details below. Measured on the list itself, not the window: next to the side nav a desktop
+// window can leave the list far less room than the window width suggests.
+@container (max-width: 899px) {
+  .users-list__row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .users-list__status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .users-list__detail {
+    grid-column: 1 / -1;
+  }
+
+  // The "-" placeholder keeps desktop columns aligned; stacked on a phone it is just noise.
+  .users-list__detail--empty {
+    display: none;
+  }
+
+  .users-list__actions {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .users-list__row--skeleton .users-list__bar:not(.users-list__bar--name, .users-list__bar--badge) {
+    display: none;
+  }
+}

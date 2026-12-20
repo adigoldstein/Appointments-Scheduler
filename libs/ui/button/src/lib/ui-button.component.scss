@@ -81,3 +81,63 @@
   display: inline-flex;
   gap: var(--space-2);
 }
+
+// Paper (ADR-0015): secondary has the same shape as primary (card fill, print edge, print offset), so a
+// pair side by side reads as one family. The primary button sits on a red offset, like a stamp lifted off the page. Pressing
+// pushes it down onto the page, so the shadow disappears. Danger swaps the red for the print colour.
+// The offset points to the left: the app is RTL, so the shadow falls on the trailing side.
+:host-context(.paper) .ui-button--primary {
+  box-shadow: -3px 3px 0 var(--color-danger);
+}
+
+:host-context(.paper) .ui-button--primary.ui-button--sm {
+  box-shadow: -2px 2px 0 var(--color-danger);
+}
+
+:host-context(.paper) .ui-button--primary.ui-button--danger {
+  box-shadow: -3px 3px 0 var(--paper-print);
+}
+
+:host-context(.paper) .ui-button--primary:hover:not(:disabled) {
+  transform: translate(1px, -1px);
+}
+
+:host-context(.paper) .ui-button--primary:active:not(:disabled) {
+  box-shadow: 0 0 0 transparent;
+  transform: translate(-3px, 3px);
+}
+
+:host-context(.paper) .ui-button--primary.ui-button--sm:active:not(:disabled) {
+  transform: translate(-2px, 2px);
+}
+
+:host-context(.paper) .ui-button--secondary {
+  background: var(--color-surface-raised);
+  border-color: var(--ui-button-secondary-edge, var(--paper-print));
+  box-shadow: -3px 3px 0 var(--ui-button-secondary-shadow, var(--paper-print));
+  color: var(--paper-print);
+}
+
+// A page can quiet a group of secondary buttons (e.g. a deactivated row) with these two properties.
+:host-context(.paper) .ui-button--secondary.ui-button--sm {
+  box-shadow: -2px 2px 0 var(--ui-button-secondary-shadow, var(--paper-print));
+}
+
+:host-context(.paper) .ui-button--secondary:hover:not(:disabled) {
+  background: var(--paper-marker);
+  transform: translate(1px, -1px);
+}
+
+:host-context(.paper) .ui-button--secondary:active:not(:disabled) {
+  box-shadow: 0 0 0 transparent;
+  transform: translate(-3px, 3px);
+}
+
+:host-context(.paper) .ui-button--secondary.ui-button--sm:active:not(:disabled) {
+  transform: translate(-2px, 2px);
+}
+
+:host-context(.paper) .ui-button {
+  font-family: var(--font-family-label);
+  font-weight: var(--font-weight-regular);
+}

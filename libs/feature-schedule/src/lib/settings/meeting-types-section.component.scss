@@ -13,7 +13,7 @@
 
 .types__row {
   align-items: center;
-  border-bottom: var(--border-width-thin) solid var(--color-border);
+  border-bottom: var(--border-width-thin) solid var(--paper-rule);
   display: grid;
   gap: var(--space-2) var(--space-4);
   grid-template-columns: minmax(8rem, 1fr) 6rem 8rem auto;
@@ -25,11 +25,14 @@
 }
 
 .types__name {
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-xl);
+  line-height: 1.15;
 }
 
 .types__length {
   color: var(--section-secondary);
+  font-family: var(--font-family-label);
 }
 
 .types__actions {
@@ -49,14 +52,14 @@
 }
 
 .types__label {
+  font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 
 .types__select {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--color-text);
   font: inherit;
   max-width: 14rem;

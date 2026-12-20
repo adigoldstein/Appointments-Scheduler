@@ -24,7 +24,7 @@
 }
 
 .ui-autocomplete__control {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   border: var(--border-width-thin) solid var(--color-border-strong);
   border-radius: var(--radius-control);
   color: var(--color-text);
@@ -130,4 +130,10 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   padding: var(--space-2) var(--space-3);
+}
+
+// Inside a `.paper` page the label matches ui-input (ADR-0015).
+:host-context(.paper) .ui-autocomplete__label {
+  font-family: var(--font-family-label);
+  font-weight: var(--font-weight-regular);
 }

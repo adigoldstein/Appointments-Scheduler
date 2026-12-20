@@ -30,6 +30,7 @@ const LOGIN_ERROR_MESSAGES: Readonly<Record<number, string>> = {
     UiCardComponent,
     UiInputComponent,
   ],
+  host: { class: 'paper' },
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

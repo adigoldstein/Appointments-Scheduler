@@ -20,7 +20,7 @@
       </div>
       <p class="recurring__visually-hidden" role="status">טוען את התורים החוזרים…</p>
     } @else if (list().length === 0) {
-      <p class="hint">אין תורים חוזרים.</p>
+      <ui-empty icon="repeat">אין תורים חוזרים.</ui-empty>
     } @else {
       <ul class="recurring__list">
         @for (rule of list(); track rule.id) {
