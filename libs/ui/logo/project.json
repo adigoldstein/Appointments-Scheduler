@@ -1,0 +1,11 @@
+{
+  "name": "ui-logo",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ui/logo/src",
+  "tags": [
+    "scope:frontend",
+    "type:ui"
+  ],
+  "targets": {}
+}
