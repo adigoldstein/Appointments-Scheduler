@@ -17,20 +17,25 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/**
- * A name as a whole word, with at most one Hebrew prefix letter in front of it ("ודנה", "לדנה"). The
- * match may not be part of a longer word. Groups: the character before the word, and the prefix.
- */
-function nameWithPrefix(name: string): RegExp {
-  return new RegExp(`(^|[^\\p{L}\\p{N}])([ולבהמשכ]?)${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'gu');
-}
+/** What may not follow a match: a digit after a label ("לקוח 1" is not the start of "לקוח 10"), any letter or digit after a name. */
+const LABEL_FOLLOWER = '\\p{N}';
+const NAME_FOLLOWER = '\\p{L}\\p{N}';
 
 /**
- * A label as a whole word, with at most one Hebrew prefix letter ("ולקוח 1", "לתור 2"). "לקוח 1" is not
- * the start of "לקוח 10". Groups: the character before the word, and the prefix.
+ * Every key of `replacements` in the text replaced in ONE pass, each as a whole word with at most one Hebrew
+ * prefix letter in front ("ולקוח 1", "לדנה"); longer keys go first. One pass matters: what a replacement
+ * inserts is never searched again, so a name that looks like a label ("לקוח 2 של עדי", "לקוח") is not
+ * changed a second time. `follower` is what may not come right after the match.
  */
-function labelWord(label: string): RegExp {
-  return new RegExp(`(^|[^\\p{L}\\p{N}])([ולבהמשכ]?)${escapeRegExp(label)}(?![\\p{N}])`, 'gu');
+function replaceWords(text: string, replacements: Map<string, string>, follower: string): string {
+  if (replacements.size === 0) {
+    return text;
+  }
+
+  const keys = [...replacements.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp);
+  const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])([ולבהמשכ]?)(${keys.join('|')})(?![${follower}])`, 'gu');
+
+  return text.replace(pattern, (_match, lead: string, prefix: string, key: string) => `${lead}${prefix}${replacements.get(key)}`);
 }
 
 /**
@@ -51,6 +56,8 @@ export class LabelMapper {
   private readonly nameByLabel = new Map<string, string>();
   /** Appointment label -> its description, to turn an appointment label in a reply into the appointment. */
   private readonly descriptionByLabel = new Map<string, string>();
+  /** Meeting type label -> its name, to turn a meeting type label in a reply into the name. */
+  private readonly meetingTypeNameByLabel = new Map<string, string>();
 
   /** The label for a real id: the same id always gets the same label within this request. */
   labelFor(kind: LabelKind, id: string): string {
@@ -88,45 +95,36 @@ export class LabelMapper {
     return label;
   }
 
+  /** A meeting type's label; remembers its name, which a reply shows in place of the label. */
+  meetingTypeLabel(id: string, name: string): string {
+    const label = this.labelFor('meetingType', id);
+    this.meetingTypeNameByLabel.set(label, name);
+    return label;
+  }
+
   /** The real id behind a label, or null when this request never issued the label. */
   resolve(kind: LabelKind, label: string): string | null {
     return this.idByLabel.get(`${kind}:${label.trim()}`) ?? null;
   }
 
-  /** The user's text with every known client name replaced by its label (longest names first). */
+  /** The user's text with every known client name replaced by its label (longest names first, in one pass). */
   labelNames(text: string): string {
-    let result = text;
-
-    for (const [name, label] of [...this.labelByName.entries()].sort((a, b) => b[0].length - a[0].length)) {
-      result = result.replace(nameWithPrefix(name), (_match, lead: string, prefix: string) => `${lead}${prefix}${label}`);
-    }
-
-    return result;
+    return replaceWords(text, this.labelByName, NAME_FOLLOWER);
   }
 
   /**
-   * The reply's text for the browser: appointment labels become their descriptions, then client labels
-   * become names (a description can contain a client label, so the appointments go first).
+   * The reply's text for the browser: appointment labels become their descriptions, then client and meeting
+   * type labels become names (a description can contain a client label, so the appointments go first).
    */
   restoreNames(text: string): string {
-    let result = text;
+    const names = new Map([...this.nameByLabel, ...this.meetingTypeNameByLabel]);
 
-    for (const [label, description] of this.descriptionByLabel) {
-      result = result.replace(labelWord(label), (_match, lead: string, prefix: string) => `${lead}${prefix}${description}`);
-    }
-
-    return this.restoreClientNames(result);
+    return replaceWords(replaceWords(text, this.descriptionByLabel, LABEL_FOLLOWER), names, LABEL_FOLLOWER);
   }
 
   /** The text with every client label replaced by the client's name (appointment labels stay as they are). */
   restoreClientNames(text: string): string {
-    let result = text;
-
-    for (const [label, name] of [...this.nameByLabel.entries()].sort((a, b) => b[0].length - a[0].length)) {
-      result = result.replace(labelWord(label), (_match, lead: string, prefix: string) => `${lead}${prefix}${name}`);
-    }
-
-    return result;
+    return replaceWords(text, this.nameByLabel, LABEL_FOLLOWER);
   }
 
   /** Every label this request issued and what it stood for (`name` for clients only). Written to the request's trace. */
@@ -144,8 +142,19 @@ export class LabelMapper {
     return labels;
   }
 
-  /** Replaces every remembered real name in a tool result with its label (a safety net: the tools never emit names). */
+  /**
+   * Replaces every remembered real name in a tool result with its label (a safety net: the tools never emit
+   * names). A label this request issued stays as it is even when a client's name is the same text ("תור 1"):
+   * in a tool result that text IS the label, and rewriting it would hand the model another client's label.
+   */
   redact(text: string): string {
-    return this.labelNames(text);
+    const replacements = new Map(this.labelByName);
+
+    for (const key of this.idByLabel.keys()) {
+      const label = key.slice(key.indexOf(':') + 1);
+      replacements.set(label, label);
+    }
+
+    return replaceWords(text, replacements, NAME_FOLLOWER);
   }
 }

@@ -50,4 +50,13 @@ describe('LabelMapper: client names in both directions', () => {
 
     expect(mapper.restoreNames('נמצאו 2 תורים')).toBe('נמצאו 2 תורים');
   });
+
+  it('restores each label once, even when a name contains text that looks like another label', () => {
+    const mapper = new LabelMapper();
+    mapper.clientLabel('id-a', 'לקוח 2 של עדי');
+    mapper.clientLabel('id-b', 'לקוח של עדי');
+
+    expect(mapper.restoreClientNames('לקוח 1, לקוח 2')).toBe('לקוח 2 של עדי, לקוח של עדי');
+    expect(mapper.restoreNames('לקוח 1, לקוח 2')).toBe('לקוח 2 של עדי, לקוח של עדי');
+  });
 });

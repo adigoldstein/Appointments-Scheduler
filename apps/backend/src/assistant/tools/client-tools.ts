@@ -98,7 +98,7 @@ export class ClientAssistantTools {
 
         return {
           meetingTypes: types.map((type) => ({
-            label: labels.labelFor('meetingType', type.id),
+            label: labels.meetingTypeLabel(type.id, type.name),
             name: type.name,
             lengthMinutes: type.lengthMinutes,
           })),
