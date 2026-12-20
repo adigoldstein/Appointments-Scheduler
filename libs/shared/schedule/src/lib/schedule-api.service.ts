@@ -7,6 +7,7 @@ import {
   ClientCreateAppointmentRequest,
   ClientMeetingType,
   ClientMeetingTypeOption,
+  DeactivationSummary,
   DayFreeTimes,
   CreateAppointmentRequest,
   CreateExtraWindowRequest,
@@ -106,6 +107,11 @@ export class ScheduleApiService {
     return this.http.get<ScheduleDay[]>(this.url('days'), {
       params: new HttpParams().set('from', from).set('to', to),
     });
+  }
+
+  /** What stays open when this user is deactivated (the deactivate dialog); counts only. */
+  getDeactivationSummary(userId: string): Observable<DeactivationSummary> {
+    return this.http.get<DeactivationSummary>(this.url(`deactivation-summary/${userId}`));
   }
 
   getOpening(): Observable<OpeningResponse> {
