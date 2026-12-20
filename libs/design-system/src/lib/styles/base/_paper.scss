@@ -75,8 +75,8 @@
 
 // A strip of tape across the top of a slip. Uses ::before.
 .paper-tape::before {
-  background: rgba(233, 227, 205, 0.8);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: var(--paper-tape);
+  box-shadow: var(--shadow-tape);
   content: '';
   height: 26px;
   inset-inline-start: 42%;
@@ -88,8 +88,8 @@
 
 // A torn top edge: a row of half circles cut out of the sheet.
 .paper-torn {
-  -webkit-mask: radial-gradient(circle at 8px 0, transparent 5px, #000 5.5px) 0 0 / 16px 100% repeat-x;
-  mask: radial-gradient(circle at 8px 0, transparent 5px, #000 5.5px) 0 0 / 16px 100% repeat-x;
+  -webkit-mask: radial-gradient(circle at 8px 0, transparent 5px, currentcolor 5.5px) 0 0 / 16px 100% repeat-x;
+  mask: radial-gradient(circle at 8px 0, transparent 5px, currentcolor 5.5px) 0 0 / 16px 100% repeat-x;
 }
 
 // Marks ------------------------------------------------------------------------------------

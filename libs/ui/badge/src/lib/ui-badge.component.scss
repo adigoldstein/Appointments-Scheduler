@@ -43,7 +43,7 @@
 // meaning and comes from the role tokens, which `.paper` already remaps (AA checked there).
 :host-context(.paper) {
   border-radius: 1px;
-  box-shadow: 0 2px 3px rgba(26, 22, 16, 0.25);
+  box-shadow: var(--shadow-badge);
   font-family: var(--font-family-label);
   font-weight: var(--font-weight-regular);
   rotate: -1.2deg;

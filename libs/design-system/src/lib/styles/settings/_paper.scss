@@ -80,4 +80,18 @@
   --color-pastel-green-text: var(--color-success);
   --color-pastel-blue-bg: color-mix(in srgb, var(--paper-ink) 8%, var(--paper-card));
   --color-pastel-blue-text: var(--paper-ink);
+
+  // Washi tape on a slip, and the sticky-note tones (success is yellow, error is pink; each has a darker
+  // fold). The sheen is the soft light across the top of a note.
+  --paper-tape: rgba(233, 227, 205, 0.8);
+  --paper-note-success: #fbe98c;
+  --paper-note-success-fold: #e6cc58;
+  --paper-note-error: #f6c9bf;
+  --paper-note-error-fold: #e0a396;
+  --paper-note-sheen: rgb(255 255 255 / 35%);
+
+  // Small shadows of paper objects: the tape, a badge (a small sticky note) and a lifted note.
+  --shadow-tape: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-badge: 0 2px 3px rgba(26, 22, 16, 0.25);
+  --shadow-note-lift: 0 10px 8px rgb(26 22 16 / 35%);
 }

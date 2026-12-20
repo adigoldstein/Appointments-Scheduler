@@ -12,4 +12,7 @@
   --radius-card: var(--radius-sm);
   --radius-control: var(--radius-sm);
   --shadow-card: none;
+
+  // A plain raised sheet (a note outside the paper theme).
+  --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.18);
 }

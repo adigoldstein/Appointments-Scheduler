@@ -1,13 +1,13 @@
 // Base look: a plain raised card. The sticky-note look is the paper theme's (below).
 :host {
   // Tones for the paper look; an error note is pink with a red label.
-  --note-paper: #fbe98c;
-  --note-fold: #e6cc58;
+  --note-paper: var(--paper-note-success);
+  --note-fold: var(--paper-note-success-fold);
   --note-label: var(--paper-muted, currentcolor);
   background: var(--color-surface);
   border: var(--border-width-thin) solid var(--color-border-strong);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-paper, 0 4px 12px rgba(0, 0, 0, 0.18));
+  box-shadow: var(--shadow-paper, var(--shadow-raised));
   color: var(--color-text);
   display: block;
   padding: var(--space-3);
@@ -16,8 +16,8 @@
 }
 
 :host(.ui-note--error) {
-  --note-paper: #f6c9bf;
-  --note-fold: #e0a396;
+  --note-paper: var(--paper-note-error);
+  --note-fold: var(--paper-note-error-fold);
   --note-label: var(--paper-stamp, currentcolor);
   border-color: var(--color-danger);
 }
@@ -61,7 +61,7 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  filter: drop-shadow(0 10px 8px rgb(26 22 16 / 35%));
+  filter: drop-shadow(var(--shadow-note-lift));
   padding: 0;
   rotate: -2deg;
 }
@@ -69,7 +69,7 @@
 :host-context(.paper) .ui-note__sheet {
   aspect-ratio: 1;
   background-color: var(--note-paper);
-  background-image: linear-gradient(to bottom, rgb(255 255 255 / 35%), transparent 30%);
+  background-image: linear-gradient(to bottom, var(--paper-note-sheen), transparent 30%);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 1.5rem 100%, 0 calc(100% - 1.5rem));
   color: var(--paper-print);
   padding: 0.875rem 1rem 1.25rem;
