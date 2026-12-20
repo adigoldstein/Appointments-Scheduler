@@ -57,7 +57,7 @@ The taste skill excludes data tables from its scope, so only its transferable ru
 - **Rows, not a heavy table**: one divider between rows only (taste: no border on every side of every row). On desktop the fields sit in aligned columns; on mobile each row stacks (name and status on top, details below, actions at the end).
 - **Status badge**: small pastel pill (minimalist-ui). Active = pale green, inactive = neutral grey. No decorative dots.
 - **Inactive rows** are muted (lower text contrast), but still readable (WCAG AA).
-- **Actions**: "השבתה" opens a confirmation (existing `ui-modal`) that says what happens; "הפעלה מחדש" acts directly. For a Provider, the deactivate confirmation also says their Clients will be blocked too.
+- **Actions**: "השבתה" opens a confirmation (existing `ui-modal`) that says what happens; "הפעלה מחדש" acts directly. For a Provider, the deactivate confirmation also says their Clients will be blocked too. The confirmation also shows how many future appointments and open series stay, and that they stay (ADR-0016).
 
 ### States
 
