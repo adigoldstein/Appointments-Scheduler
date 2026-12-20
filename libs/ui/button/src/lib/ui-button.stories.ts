@@ -56,6 +56,9 @@ export const Pair: Story = {
         <ui-button variant="secondary" size="sm">קטן</ui-button>
         <ui-button [disabled]="true">מושבת</ui-button>
         <ui-button [loading]="true">טוען</ui-button>
+        <ui-button variant="secondary" [loading]="true">טוען</ui-button>
+        <ui-button tone="danger" [loading]="true">טוען</ui-button>
+        <ui-button size="sm" [loading]="true">טוען</ui-button>
       </div>
     `,
   }),
