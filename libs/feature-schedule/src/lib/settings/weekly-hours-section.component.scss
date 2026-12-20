@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 @use 'section';
 
 .hours {
@@ -16,7 +18,7 @@
   border-bottom: var(--border-width-thin) solid var(--paper-rule);
   display: grid;
   gap: var(--space-3) var(--space-4);
-  grid-template-columns: 7rem 1fr;
+  grid-template-columns: 1fr;
   padding: var(--space-3) 0;
 }
 
@@ -104,8 +106,8 @@
 }
 
 // Phones: the day's name above its hours.
-@media (max-width: 599px) {
+@include respond(sm) {
   .hours__day {
-    grid-template-columns: 1fr;
+    grid-template-columns: 7rem 1fr;
   }
 }

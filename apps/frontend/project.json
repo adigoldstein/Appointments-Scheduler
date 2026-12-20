@@ -19,6 +19,9 @@
         "browser": "apps/frontend/src/main.ts",
         "tsConfig": "apps/frontend/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
+        "stylePreprocessorOptions": {
+          "includePaths": ["libs/design-system/src/lib/styles"]
+        },
         "assets": [
           {
             "glob": "**/*",

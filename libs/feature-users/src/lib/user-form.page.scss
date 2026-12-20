@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   display: block;
   width: 100%;
@@ -22,12 +24,12 @@
 .user-form__row {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
 }
 
-@media (max-width: 599px) {
+@include respond(sm) {
   .user-form__row {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
   }
 }
 

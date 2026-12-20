@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   align-items: center;
   background: var(--color-surface);
@@ -49,7 +51,7 @@
   padding: var(--space-3);
 }
 
-@media (min-width: 900px) {
+@include respond(md) {
   .login-layout {
     align-items: stretch;
     flex-direction: row;

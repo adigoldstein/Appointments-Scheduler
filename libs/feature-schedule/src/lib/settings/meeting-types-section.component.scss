@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 @use 'section';
 
 .types {
@@ -16,7 +18,7 @@
   border-bottom: var(--border-width-thin) solid var(--paper-rule);
   display: grid;
   gap: var(--space-2) var(--space-4);
-  grid-template-columns: minmax(8rem, 1fr) 6rem 8rem auto;
+  grid-template-columns: 1fr auto;
   padding: var(--space-3) 0;
 }
 
@@ -38,7 +40,6 @@
 .types__actions {
   display: flex;
   gap: var(--space-1);
-  justify-self: end;
 }
 
 .types__form {
@@ -101,15 +102,28 @@
   width: 1px;
 }
 
-// Phones: name and length on top, badge and actions below.
-@media (max-width: 599px) {
+// Phones: name and length on top, badge and actions below. From `sm` they share one row.
+.types__badge,
+.types__actions {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@include respond(sm) {
   .types__row {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(8rem, 1fr) 6rem 8rem auto;
   }
 
   .types__badge,
   .types__actions {
-    grid-column: 1 / -1;
-    justify-self: start;
+    grid-column: auto;
+  }
+
+  .types__badge {
+    justify-self: auto;
+  }
+
+  .types__actions {
+    justify-self: end;
   }
 }

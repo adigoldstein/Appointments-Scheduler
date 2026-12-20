@@ -1,7 +1,10 @@
+@use "sass:map";
 @use "../settings/breakpoints" as breakpoints;
 
+// From this width and up. The only direction we use (mobile first): the base style is the phone, and
+// `respond` adds what a wider screen changes.
 @mixin respond($size) {
-  $breakpoint: map-get(breakpoints.$breakpoints, $size);
+  $breakpoint: map.get(breakpoints.$breakpoints, $size);
 
   @if $breakpoint == null {
     @error "Unknown breakpoint `#{$size}`.";
