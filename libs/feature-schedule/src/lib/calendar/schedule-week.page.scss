@@ -8,7 +8,7 @@
   display: grid;
   gap: var(--space-5);
   margin: 0 auto;
-  max-width: 72rem;
+  max-width: var(--width-page);
   // The diary page (ADR-0015): the start edge (right, in RTL) carries the binding holes.
   padding: var(--space-5) var(--space-5) var(--space-6) var(--space-5);
   padding-inline-start: 3.5rem;

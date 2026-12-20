@@ -51,7 +51,7 @@
 
 .users-list__search {
   flex: 1 1 16rem;
-  max-width: 24rem;
+  max-width: var(--width-sm);
 }
 
 // Segmented status filter: native radios, visually a single control.

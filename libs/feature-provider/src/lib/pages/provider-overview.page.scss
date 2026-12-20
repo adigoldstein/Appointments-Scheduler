@@ -9,7 +9,7 @@
   display: grid;
   gap: var(--space-6);
   margin: 0 auto;
-  max-width: 72rem;
+  max-width: var(--width-page);
   min-width: 0;
 }
 

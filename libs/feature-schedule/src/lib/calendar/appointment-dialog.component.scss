@@ -1,7 +1,7 @@
 .appointment {
   display: grid;
   gap: var(--space-4);
-  min-width: min(24rem, 100%);
+  min-width: min(var(--width-sm), 100%);
 }
 
 .appointment__details {

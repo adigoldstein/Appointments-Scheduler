@@ -1,7 +1,7 @@
 .blocked {
   display: grid;
   gap: var(--space-4);
-  min-width: min(28rem, 100%);
+  min-width: min(var(--width-md), 100%);
 }
 
 .blocked__intro {

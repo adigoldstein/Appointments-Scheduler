@@ -177,6 +177,6 @@
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lg);
     height: min(36rem, 100%);
-    width: 24rem;
+    width: var(--width-sm);
   }
 }
