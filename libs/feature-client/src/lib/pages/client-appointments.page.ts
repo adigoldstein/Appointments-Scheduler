@@ -1,9 +1,7 @@
+import { NoteStore } from '@app/shared/notes';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  Injector,
-  afterNextRender,
   computed,
   inject,
   signal,
@@ -35,8 +33,7 @@ const PAGE_SIZE = 20;
 })
 export class ClientAppointmentsPageComponent {
   private readonly api = inject(ScheduleApiService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
+  private readonly notes = inject(NoteStore);
 
   protected readonly weekdayName = weekdayName;
   protected readonly shortDate = shortDate;
@@ -57,23 +54,14 @@ export class ClientAppointmentsPageComponent {
   /** The meeting whose "ביטול" was pressed, waiting for the Client's confirmation. */
   protected readonly pendingCancel = signal<ScheduleAppointment | null>(null);
   protected readonly cancelling = signal(false);
-  protected readonly successMessage = signal<string | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
 
   constructor() {
     // A change made elsewhere (the assistant confirms a booking or a cancel): load the list again.
     this.api.scheduleChanged$.pipe(takeUntilDestroyed()).subscribe(() => this.appointments.reload());
 
-    // Set by the booking page after a successful booking (router state, read once on arrival).
-    const message: unknown = history.state?.message;
-    if (typeof message === 'string' && message.trim() !== '') {
-      this.successMessage.set(message);
-    }
   }
 
   protected onCancelRequested(appointment: ScheduleAppointment): void {
-    this.successMessage.set(null);
-    this.errorMessage.set(null);
     this.pendingCancel.set(appointment);
   }
 
@@ -95,27 +83,17 @@ export class ClientAppointmentsPageComponent {
       next: () => {
         this.cancelling.set(false);
         this.pendingCancel.set(null);
-        this.successMessage.set('התור בוטל.');
-        this.showFeedback();
+        this.notes.success('התור בוטל.');
         this.appointments.reload();
       },
       error: (error: unknown) => {
         this.cancelling.set(false);
         this.pendingCancel.set(null);
-        this.errorMessage.set(cancelErrorMessage(error));
-        this.showFeedback();
+        this.notes.error(cancelErrorMessage(error));
         // The list may be out of date (already cancelled, started): load it again.
         this.appointments.reload();
       },
     });
-  }
-
-  /** The status line sits above a long list: bring it into view after the next render. */
-  private showFeedback(): void {
-    afterNextRender(
-      () => this.host.nativeElement.querySelector('.mine__status, .mine__error')?.scrollIntoView({ block: 'center' }),
-      { injector: this.injector },
-    );
   }
 
   protected loadMore(): void {

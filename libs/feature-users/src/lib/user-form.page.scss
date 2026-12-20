@@ -32,7 +32,6 @@
 }
 
 .user-form__alert,
-.user-form__success,
 .user-form__reactivate {
   border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
@@ -43,11 +42,6 @@
 .user-form__alert {
   background: var(--color-pastel-red-bg);
   color: var(--color-pastel-red-text);
-}
-
-.user-form__success {
-  background: var(--color-pastel-green-bg);
-  color: var(--color-pastel-green-text);
 }
 
 .user-form__reactivate {

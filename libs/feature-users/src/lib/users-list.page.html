@@ -44,10 +44,6 @@
     </fieldset>
   </div>
 
-  @if (statusMessage()) {
-    <p class="users-list__notice" role="status">{{ statusMessage() }}</p>
-  }
-
   @switch (view()) {
     @case ('loading') {
       <ul class="users-list__rows" aria-hidden="true">

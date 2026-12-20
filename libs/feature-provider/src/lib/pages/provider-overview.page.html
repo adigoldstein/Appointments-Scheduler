@@ -3,10 +3,6 @@
     <h1 class="overview__title">סקירה כללית</h1>
   </header>
 
-  @if (statusMessage()) {
-    <p class="overview__status" role="status">{{ statusMessage() }}</p>
-  }
-
   <feature-provider-overview-stats [refresh]="refresh()" />
 
   <div class="overview__columns">

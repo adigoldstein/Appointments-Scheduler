@@ -1,9 +1,7 @@
+import { NoteStore } from '@app/shared/notes';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  Injector,
-  afterNextRender,
   computed,
   inject,
   linkedSignal,
@@ -37,8 +35,7 @@ const DAYS_STEP = 14;
 })
 export class ClientBookingPageComponent {
   private readonly api = inject(ScheduleApiService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
+  private readonly notes = inject(NoteStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -90,14 +87,10 @@ export class ClientBookingPageComponent {
 
   protected readonly pending = signal<PendingBooking | null>(null);
   protected readonly submitting = signal(false);
-  protected readonly successMessage = signal<string | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
 
   protected onChooseType(type: ClientMeetingType): void {
     this.chosenTypeId.set(type.id);
     this.dayCount.set(DAYS_STEP);
-    this.successMessage.set(null);
-    this.errorMessage.set(null);
   }
 
   protected onMoreDays(): void {
@@ -105,8 +98,6 @@ export class ClientBookingPageComponent {
   }
 
   protected onPick(date: string, start: string): void {
-    this.successMessage.set(null);
-    this.errorMessage.set(null);
     this.pending.set({ date, start });
   }
 
@@ -130,29 +121,18 @@ export class ClientBookingPageComponent {
         this.submitting.set(false);
         this.pending.set(null);
         this.refresh();
-        void this.router.navigate(['../appointments'], {
-          relativeTo: this.route,
-          state: { message: 'התור נקבע.' },
-        });
+        this.notes.success('התור נקבע.');
+        void this.router.navigate(['../appointments'], { relativeTo: this.route });
       },
       error: (error: unknown) => {
         this.submitting.set(false);
         this.pending.set(null);
-        this.errorMessage.set(bookingErrorMessage(error));
-        this.showFeedback();
+        this.notes.error(bookingErrorMessage(error));
         // The picture is out of date (taken start, type removed, closed day): load it again.
         this.refresh();
         this.types.reload();
       },
     });
-  }
-
-  /** The list is long: bring the success or error message into view, it sits above the start the Client pressed. */
-  private showFeedback(): void {
-    afterNextRender(
-      () => this.host.nativeElement.querySelector('.booking__status, .booking__error')?.scrollIntoView({ block: 'center' }),
-      { injector: this.injector },
-    );
   }
 
   private refresh(): void {

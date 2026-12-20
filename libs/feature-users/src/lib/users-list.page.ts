@@ -1,3 +1,4 @@
+import { NoteStore } from '@app/shared/notes';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +26,6 @@ import type {
   RowActionError,
   StatusFilter,
   UsersListMode,
-  UsersListNavigationState,
   UsersListTexts,
 } from './users-list.types';
 
@@ -106,6 +106,7 @@ function formatPhone(phone: string | null): string | null {
 export class UsersListPageComponent {
   private readonly usersApi = inject(UsersApiService);
   private readonly router = inject(Router);
+  private readonly notes = inject(NoteStore);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -217,26 +218,8 @@ export class UsersListPageComponent {
   /** The row whose action is running (its button shows a loading state). */
   protected readonly pendingUserId = signal<string | null>(null);
   protected readonly rowError = signal<RowActionError | null>(null);
-  /** Result of the last action, announced politely to screen readers. */
-  protected readonly statusMessage = signal<string | null>(this.arrivalNotice());
-
   protected fullName(user: UserListItem): string {
     return `${user.firstName} ${user.lastName}`;
-  }
-
-  /**
-   * The notice this page was opened with (e.g. "saved" from the edit page). Only for an in-app
-   * navigation: the router replays history state on Back/Forward and on a reload, and the notice
-   * must not come back then.
-   */
-  private arrivalNotice(): string | null {
-    const navigation = this.router.currentNavigation();
-
-    if (navigation?.trigger !== 'imperative' || !navigation.previousNavigation) {
-      return null;
-    }
-
-    return (navigation.extras.state as UsersListNavigationState | undefined)?.notice ?? null;
   }
 
   /** Opens the edit page; saving or cancelling there comes back to this list. */
@@ -273,7 +256,6 @@ export class UsersListPageComponent {
 
     this.pendingUserId.set(user.id);
     this.rowError.set(null);
-    this.statusMessage.set(null);
 
     this.usersApi
       .setDeactivated(user.id, !active)
@@ -282,7 +264,7 @@ export class UsersListPageComponent {
         next: () => {
           this.pendingUserId.set(null);
           this.confirmTarget.set(null);
-          this.statusMessage.set(
+          this.notes.success(
             active
               ? `החשבון של ${this.fullName(user)} הופעל מחדש.`
               : `החשבון של ${this.fullName(user)} הושבת.`,

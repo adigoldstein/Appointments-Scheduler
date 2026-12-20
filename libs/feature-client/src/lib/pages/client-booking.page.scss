@@ -22,23 +22,6 @@
   margin: 0;
 }
 
-.booking__status,
-.booking__error {
-  border-radius: var(--radius-sm);
-  margin: 0;
-  padding: var(--space-3);
-}
-
-.booking__status {
-  background: var(--color-pastel-green-bg);
-  color: var(--color-pastel-green-text);
-}
-
-.booking__error {
-  background: var(--color-pastel-red-bg);
-  color: var(--color-pastel-red-text);
-}
-
 .booking__types,
 .booking__days,
 .booking__starts {

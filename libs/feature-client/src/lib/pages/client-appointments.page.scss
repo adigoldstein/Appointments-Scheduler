@@ -87,23 +87,6 @@
   width: 1px;
 }
 
-.mine__status,
-.mine__error {
-  border-radius: var(--radius-sm);
-  margin: 0;
-  padding: var(--space-3);
-}
-
-.mine__status {
-  background: var(--color-pastel-green-bg);
-  color: var(--color-pastel-green-text);
-}
-
-.mine__error {
-  background: var(--color-pastel-red-bg);
-  color: var(--color-pastel-red-text);
-}
-
 .mine__question {
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);

@@ -18,6 +18,7 @@ import {
   CLIENT_LABEL_MIN_LENGTH,
 } from '@app/shared/types';
 import { GENERIC_ERROR_MESSAGE, fieldErrors } from '@app/shared/utils';
+import { NoteStore } from '@app/shared/notes';
 import { SessionStore } from '@app/shared/auth';
 import { UiButtonComponent } from '@app/ui/button';
 import { UiInputComponent } from '@app/ui/input';
@@ -41,6 +42,7 @@ export class ProviderSettingsPageComponent implements OnInit {
   private readonly providerSettingsService = inject(ProviderSettingsService);
   private readonly sessionStore = inject(SessionStore);
   private readonly router = inject(Router);
+  private readonly notes = inject(NoteStore);
 
   private readonly submitted = signal(false);
 
@@ -49,7 +51,6 @@ export class ProviderSettingsPageComponent implements OnInit {
   protected readonly loadFailed = signal(false);
   readonly submitting = signal(false);
   readonly submitError = signal<string | null>(null);
-  readonly submitSuccess = signal(false);
 
   protected readonly title = computed(() => {
     if (this.isEditing()) {
@@ -122,7 +123,6 @@ export class ProviderSettingsPageComponent implements OnInit {
     }
 
     this.submitError.set(null);
-    this.submitSuccess.set(false);
     this.submitting.set(true);
 
     const payload = this.form.getRawValue();
@@ -141,7 +141,7 @@ export class ProviderSettingsPageComponent implements OnInit {
 
         if (wasEditing) {
           this.submitting.set(false);
-          this.submitSuccess.set(true);
+          this.notes.success('נשמר בהצלחה.');
           return;
         }
 

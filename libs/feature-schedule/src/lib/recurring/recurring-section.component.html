@@ -1,9 +1,6 @@
 <ui-card>
   <div class="recurring">
     <p class="hint">תור שחוזר כל שבוע באותו יום ובאותה שעה. נקבע ביומן לכל התאריכים הפתוחים, ובכל פעם שנפתחים תורים נוספים.</p>
-    @if (statusMessage()) {
-      <p class="success" role="status">{{ statusMessage() }}</p>
-    }
     @if (actionError()) {
       <p class="error" role="alert">{{ actionError() }}</p>
     }

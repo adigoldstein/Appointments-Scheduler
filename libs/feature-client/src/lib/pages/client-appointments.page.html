@@ -25,13 +25,6 @@
     </button>
   </div>
 
-  @if (successMessage()) {
-    <p class="mine__status" role="status">{{ successMessage() }}</p>
-  }
-  @if (errorMessage()) {
-    <p class="mine__error" role="alert">{{ errorMessage() }}</p>
-  }
-
   <ui-card [title]="scope() === 'upcoming' ? 'תורים קרובים' : 'תורים מהעבר'">
     @if (appointments.error()) {
       <div class="mine__message" role="alert">

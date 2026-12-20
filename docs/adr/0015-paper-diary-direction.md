@@ -103,7 +103,7 @@ Stories render in an RTL box with the `.paper` class; a toolbar switch shows the
 
 ## Open
 
-- Sticky notes: result messages are done (see Result notes); `NoteStore` is wired to the schedule page only, the other pages still show their inline status line and move over in a follow-up. Next, real notes on an appointment or a client, which is a feature (column, migration, DTO, shared type) and a decision of its own.
+- Sticky notes: result messages are done on every page (see Result notes). Form submit errors and row errors stay inline next to the action. Next, real notes on an appointment or a client, which is a feature (column, migration, DTO, shared type) and a decision of its own.
 
 
 - Values typed into a field are still set in the base font. Handwriting for them needs changes in `ui-input` and `ui-autocomplete`, and email, phone and password fields would stay in the base font.

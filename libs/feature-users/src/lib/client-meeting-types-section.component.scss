@@ -25,8 +25,7 @@
   height: 2.75rem;
 }
 
-.meeting-types-section__alert,
-.meeting-types-section__success {
+.meeting-types-section__alert {
   border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
   margin: 0;
@@ -36,11 +35,6 @@
 .meeting-types-section__alert {
   background: var(--color-pastel-red-bg);
   color: var(--color-pastel-red-text);
-}
-
-.meeting-types-section__success {
-  background: var(--color-pastel-green-bg);
-  color: var(--color-pastel-green-text);
 }
 
 .meeting-types-section__visually-hidden {
