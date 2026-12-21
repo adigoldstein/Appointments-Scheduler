@@ -45,28 +45,37 @@
   --paper-line: 72px;
   background-image: repeating-linear-gradient(
     to bottom,
-    transparent 0 calc(var(--paper-line) - 1px),
-    var(--paper-rule) calc(var(--paper-line) - 1px) var(--paper-line)
+    transparent 0 calc(var(--paper-line) - var(--border-width-thin)),
+    var(--paper-rule) calc(var(--paper-line) - var(--border-width-thin)) var(--paper-line)
   );
 }
 
 // Binding holes on the start edge (the right, in RTL). Uses ::before.
 .paper-holes::before {
-  background: radial-gradient(circle at 17px 50%, var(--color-surface) 0 7px, transparent 8px) 0 0 / 34px 120px repeat-y;
+  --hole-size: 34px;
+  --hole-radius: 7px;
+  --hole-pitch: 120px;
+  background: radial-gradient(
+      circle at calc(var(--hole-size) / 2) 50%,
+      var(--color-surface) 0 var(--hole-radius),
+      transparent calc(var(--hole-radius) + var(--border-width-thin))
+    )
+    0 0 / var(--hole-size) var(--hole-pitch) repeat-y;
   content: '';
   inset-block: 0;
   inset-inline-start: 0;
   pointer-events: none;
   position: absolute;
-  width: 34px;
+  width: var(--hole-size);
 }
 
 // The red margin line, `--paper-margin-offset` from the start edge. Uses ::after.
 .paper-margin::after {
+  --margin-offset-default: 104px;
   background: var(--paper-stamp);
   content: '';
   inset-block: 0;
-  inset-inline-start: var(--paper-margin-offset, 104px);
+  inset-inline-start: var(--paper-margin-offset, var(--margin-offset-default));
   opacity: var(--opacity-margin-line);
   pointer-events: none;
   position: absolute;
@@ -75,34 +84,50 @@
 
 // A strip of tape across the top of a slip. Uses ::before.
 .paper-tape::before {
+  --tape-height: 26px;
+  --tape-width: 90px;
   background: var(--paper-tape);
   box-shadow: var(--shadow-tape);
   content: '';
-  height: 26px;
+  height: var(--tape-height);
   inset-inline-start: 42%;
   position: absolute;
-  top: -13px;
+  top: calc(var(--tape-height) / -2);
   transform: rotate(var(--tilt-tape));
-  width: 90px;
+  width: var(--tape-width);
 }
 
 // A torn top edge: a row of half circles cut out of the sheet.
 .paper-torn {
-  -webkit-mask: radial-gradient(circle at 8px 0, transparent 5px, currentcolor 5.5px) 0 0 / 16px 100% repeat-x;
-  mask: radial-gradient(circle at 8px 0, transparent 5px, currentcolor 5.5px) 0 0 / 16px 100% repeat-x;
+  --torn-cell: 16px;
+  --torn-radius: 5px;
+  --torn-soft: 0.5px;
+  -webkit-mask: radial-gradient(
+      circle at calc(var(--torn-cell) / 2) 0,
+      transparent var(--torn-radius),
+      currentcolor calc(var(--torn-radius) + var(--torn-soft))
+    )
+    0 0 / var(--torn-cell) 100% repeat-x;
+  mask: radial-gradient(
+      circle at calc(var(--torn-cell) / 2) 0,
+      transparent var(--torn-radius),
+      currentcolor calc(var(--torn-radius) + var(--torn-soft))
+    )
+    0 0 / var(--torn-cell) 100% repeat-x;
 }
 
 // Marks ------------------------------------------------------------------------------------
 
 // A status stamp ("הושלם", "בוטל"). The word carries the status, not the colour (ADR-0015).
 .paper-stamp {
+  --stamp-padding: 1px 10px;
   border: var(--border-width-heavy) solid var(--paper-stamp);
   color: var(--paper-stamp);
   display: inline-block;
   font-family: var(--font-family-label);
   letter-spacing: var(--letter-spacing-label);
   line-height: var(--line-height-label);
-  padding: 1px 10px;
+  padding: var(--stamp-padding);
   pointer-events: none;
   transform: rotate(var(--tilt-strong));
 }
@@ -120,9 +145,10 @@
 
 // Closed time: diagonal hatching.
 .paper-hatch {
+  --hatch-gap: 9px;
   background: repeating-linear-gradient(
     var(--angle-sheen),
-    transparent 0 9px,
-    color-mix(in srgb, var(--paper-ink) 12%, transparent) 9px 10px
+    transparent 0 var(--hatch-gap),
+    color-mix(in srgb, var(--paper-ink) 12%, transparent) var(--hatch-gap) calc(var(--hatch-gap) + var(--border-width-thin))
   );
 }
