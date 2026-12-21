@@ -13,8 +13,9 @@
 .users-list {
   display: grid;
   gap: var(--space-6);
+  --page-max-width: 64rem;
   margin: 0 auto;
-  max-width: 64rem;
+  max-width: var(--page-max-width);
 }
 
 // Printed look, as on the other screens: a heavy rule over the header.
@@ -52,7 +53,8 @@
 }
 
 .users-list__search {
-  flex: 1 1 16rem;
+  --search-basis: 16rem;
+  flex: 1 1 var(--search-basis);
   max-width: var(--width-sm);
 }
 

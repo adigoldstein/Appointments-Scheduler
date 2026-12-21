@@ -21,7 +21,13 @@
   align-items: center;
   display: grid;
   gap: var(--space-2) var(--space-4);
-  grid-template-columns: minmax(8rem, 1.2fr) minmax(10rem, 1.6fr) minmax(7rem, 1fr) minmax(6rem, 1fr) auto 14rem;
+  --col-name: minmax(8rem, 1.2fr);
+  --col-email: minmax(10rem, 1.6fr);
+  --col-phone: minmax(7rem, 1fr);
+  --col-city: minmax(6rem, 1fr);
+  --col-status: auto;
+  --col-actions: 14rem;
+  grid-template-columns: var(--col-name) var(--col-email) var(--col-phone) var(--col-city) var(--col-status) var(--col-actions);
   padding: var(--space-4) var(--space-3);
 
   & + & {
@@ -150,7 +156,8 @@
 .users-list__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-sm);
-  height: 0.75rem;
+  --bar-height: 0.75rem;
+  height: var(--bar-height);
   width: 70%;
 }
 
@@ -164,9 +171,11 @@
 
 .users-list__bar--badge {
   border-radius: var(--radius-sm);
-  height: 1.25rem;
+  --badge-bar-height: 1.25rem;
+  --badge-bar-width: 3.5rem;
+  height: var(--badge-bar-height);
   justify-self: end;
-  width: 3.5rem;
+  width: var(--badge-bar-width);
 }
 
 .users-list__message {
@@ -182,7 +191,8 @@
 
   p {
     margin: 0;
-    max-width: 40ch;
+    --text-measure: 40ch;
+    max-width: var(--text-measure);
   }
 }
 

@@ -7,7 +7,8 @@
 .stats {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  --stat-min-width: 14rem;
+  grid-template-columns: repeat(auto-fit, minmax(var(--stat-min-width), 1fr));
 }
 
 // The calendar's colours: the regular appointment and the series.
