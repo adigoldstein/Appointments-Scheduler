@@ -64,19 +64,23 @@
 .overview__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 2.5rem;
-  width: 12rem;
+  --bar-height: 2.5rem;
+  --bar-width: 12rem;
+  height: var(--bar-height);
+  width: var(--bar-width);
 }
 
 // Stands in for a deferred card until it scrolls into view.
 .overview__placeholder {
   background: var(--color-surface-muted);
   border-radius: var(--radius-lg);
-  height: 9rem;
+  --placeholder-height: 9rem;
+  height: var(--placeholder-height);
 }
 
 .overview__placeholder--tall {
-  height: 16rem;
+  --placeholder-height: 16rem;
+  height: var(--placeholder-height);
 }
 
 .overview__visually-hidden {

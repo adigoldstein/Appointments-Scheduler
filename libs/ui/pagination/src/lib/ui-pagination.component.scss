@@ -29,7 +29,8 @@
 }
 
 .ui-pagination__button:active:not(:disabled) {
-  transform: translateY(1px);
+  --press-offset: 1px;
+  transform: translateY(var(--press-offset));
 }
 
 .ui-pagination__button:disabled {

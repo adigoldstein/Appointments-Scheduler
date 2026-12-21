@@ -89,7 +89,8 @@
   inset-inline: 0;
   list-style: none;
   margin: var(--space-1) 0 0;
-  max-height: 16rem;
+  --list-max-height: 16rem;
+  max-height: var(--list-max-height);
   overflow-y: auto;
   padding: var(--space-1);
   position: absolute;

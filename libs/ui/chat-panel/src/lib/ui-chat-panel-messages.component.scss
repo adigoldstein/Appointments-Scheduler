@@ -102,7 +102,8 @@
   color: var(--color-text-muted);
   display: flex;
   margin: 0;
-  min-height: 1rem;
+  --thinking-min-height: 1rem;
+  min-height: var(--thinking-min-height);
 }
 
 // Three dots that move in turn while the reply is on its way. Replaces the text, which stays for screen readers.
@@ -113,8 +114,10 @@
   i {
     background: var(--color-accent);
     border-radius: 50%;
-    height: 0.45rem;
-    width: 0.45rem;
+    --dot-size: 0.45rem;
+    --dot-lift: -0.25rem;
+    height: var(--dot-size);
+    width: var(--dot-size);
     animation: ui-chat-dot var(--duration-loop) var(--easing-loop) infinite;
   }
 
@@ -137,7 +140,7 @@
 
   40% {
     opacity: 1;
-    transform: translateY(-0.25rem);
+    transform: translateY(var(--dot-lift));
   }
 }
 

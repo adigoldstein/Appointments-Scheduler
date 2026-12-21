@@ -72,13 +72,16 @@
     &::before {
       background: var(--paper-tape);
       box-shadow: var(--shadow-tape);
+      --tape-height: 26px;
+      --tape-width: 90px;
+      --tape-top: -13px;
       content: '';
-      height: 26px;
+      height: var(--tape-height);
       inset-inline-start: 42%;
       position: absolute;
-      top: -13px;
+      top: var(--tape-top);
       transform: rotate(var(--tilt-tape));
-      width: 90px;
+      width: var(--tape-width);
     }
   }
 

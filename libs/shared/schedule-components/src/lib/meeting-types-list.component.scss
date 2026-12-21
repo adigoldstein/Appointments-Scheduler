@@ -28,9 +28,10 @@
 .meeting-types__checkbox {
   accent-color: var(--color-accent);
   flex-shrink: 0;
-  height: 1.125rem;
+  --checkbox-size: 1.125rem;
+  height: var(--checkbox-size);
   margin: 0;
-  width: 1.125rem;
+  width: var(--checkbox-size);
 }
 
 .meeting-types__name {

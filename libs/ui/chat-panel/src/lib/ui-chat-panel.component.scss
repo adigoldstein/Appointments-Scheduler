@@ -170,7 +170,8 @@
     border: var(--border-width-thin) solid var(--color-border);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lg);
-    height: min(36rem, 100%);
+    --chat-height: 36rem;
+    height: min(var(--chat-height), 100%);
     width: var(--width-sm);
   }
 }

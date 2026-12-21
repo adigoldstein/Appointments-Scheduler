@@ -39,8 +39,10 @@
 .recurring__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 1.75rem;
-  width: 10rem;
+  --bar-height: 1.75rem;
+  --bar-width: 10rem;
+  height: var(--bar-height);
+  width: var(--bar-width);
 }
 
 .recurring__visually-hidden {

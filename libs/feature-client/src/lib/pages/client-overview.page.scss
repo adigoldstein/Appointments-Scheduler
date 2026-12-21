@@ -53,7 +53,8 @@
 .overview__placeholder {
   background: var(--color-surface-muted);
   border-radius: var(--radius-lg);
-  height: 9rem;
+  --placeholder-height: 9rem;
+  height: var(--placeholder-height);
 }
 
 .overview__visually-hidden {

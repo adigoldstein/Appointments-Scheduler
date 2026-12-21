@@ -56,8 +56,9 @@
   background: var(--color-text);
   border-radius: var(--radius-pill);
   display: block;
-  height: 2px;
-  width: 1.25rem;
+  --line-width: 1.25rem;
+  height: var(--border-width-thick);
+  width: var(--line-width);
 }
 
 .ui-header__actions {

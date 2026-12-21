@@ -65,9 +65,10 @@
   border-radius: var(--radius-sm);
   color: var(--paper-ink);
   display: inline-grid;
-  height: 2rem;
+  --mark-size: 2rem;
+  height: var(--mark-size);
   justify-items: center;
-  width: 2rem;
+  width: var(--mark-size);
 }
 
 .notifications__tile--cancelled {
