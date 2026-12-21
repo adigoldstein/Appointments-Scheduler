@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 // Messages and the thinking state: split out of ui-chat-panel.component.scss to keep each style file under the budget.
 
 .ui-chat__turn {
@@ -56,15 +58,7 @@
 }
 
 .ui-chat__sr {
-  border: 0;
-  clip: rect(0 0 0 0);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }
 
 .ui-chat__card {

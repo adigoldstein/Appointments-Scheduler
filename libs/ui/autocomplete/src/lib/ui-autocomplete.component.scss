@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 .ui-autocomplete {
   color: var(--color-text);
   display: grid;
@@ -11,12 +13,7 @@
 
 // Visually hidden but still announced by screen readers.
 .ui-autocomplete__label--hidden {
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }
 
 .ui-autocomplete__field {

@@ -19,3 +19,16 @@
   outline: var(--outline-width-focus-visible) solid var(--color-focus-ring);
   outline-offset: var(--outline-offset-focus);
 }
+
+// Hidden from the eye, still read by screen readers.
+@mixin visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
