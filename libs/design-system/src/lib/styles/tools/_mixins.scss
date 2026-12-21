@@ -32,3 +32,23 @@
   white-space: nowrap;
   width: 1px;
 }
+
+// The shadow of a sticker lifted off the page. It falls to the start side (the left, in RTL).
+@mixin paper-lift-shadow($color, $lift: var(--paper-lift)) {
+  box-shadow: calc(-1 * #{$lift}) $lift 0 $color;
+}
+
+// Hover raises the sticker a little; pressing pushes it down onto the page and the shadow disappears.
+// Nest it inside the element's rule. A size variant that only changes the distance passes $hover: false.
+@mixin paper-lift-motion($lift: var(--paper-lift), $hover: true) {
+  @if $hover {
+    &:hover:not(:disabled) {
+      transform: translate(var(--paper-hover-nudge), calc(-1 * var(--paper-hover-nudge)));
+    }
+  }
+
+  &:active:not(:disabled) {
+    box-shadow: 0 0 0 transparent;
+    transform: translate(calc(-1 * #{$lift}), $lift);
+  }
+}

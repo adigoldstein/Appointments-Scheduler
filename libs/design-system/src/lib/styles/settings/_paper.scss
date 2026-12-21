@@ -94,4 +94,10 @@
   --shadow-tape: 0 1px 3px rgba(0, 0, 0, 0.25);
   --shadow-badge: 0 2px 3px rgba(26, 22, 16, 0.25);
   --shadow-note-lift: 0 10px 8px rgb(26 22 16 / 35%);
+
+  // A sticker lifted off the page (the paper button): how far its shadow falls, a small one, and how far
+  // it rises on hover. Pressing pushes it down by the same distance as the shadow.
+  --paper-lift: 3px;
+  --paper-lift-sm: 2px;
+  --paper-hover-nudge: 1px;
 }
