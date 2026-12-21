@@ -1,7 +1,7 @@
 .appointment {
   display: grid;
   gap: var(--space-4);
-  min-width: min(24rem, 100%);
+  min-width: min(var(--width-sm), 100%);
 }
 
 .appointment__details {
@@ -17,7 +17,8 @@
   dt {
     // AA-safe secondary grey (see the redesign audit on --color-text-muted).
     color: var(--color-text-secondary);
-    flex: 0 0 6rem;
+    --label-width: 6rem;
+    flex: 0 0 var(--label-width);
   }
 
   dd {

@@ -1,7 +1,7 @@
 .rule {
   display: grid;
   gap: var(--space-4);
-  min-width: min(28rem, 100%);
+  min-width: min(var(--width-md), 100%);
 }
 
 .rule__intro,
@@ -23,7 +23,8 @@
 
 .rule__field {
   display: grid;
-  flex: 1 1 10rem;
+  --field-basis: 10rem;
+  flex: 1 1 var(--field-basis);
   gap: var(--space-2);
 }
 

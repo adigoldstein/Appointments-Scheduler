@@ -3,7 +3,14 @@
   --duration-enter: 500ms;
   --duration-exit: 300ms;
   --duration-route: 240ms;
+  --duration-instant: 0.01ms;
+  --duration-loop: 1.1s;
+  --duration-glow: 3.2s;
+  --duration-stagger: 0.15s;
+  --duration-stagger-double: 0.3s;
+  --scale-press: 0.98;
   --easing-standard: ease;
+  --easing-loop: ease-in-out;
   --easing-enter: cubic-bezier(0.2, 0, 0, 1);
   --easing-exit: cubic-bezier(0.4, 0, 1, 1);
 }

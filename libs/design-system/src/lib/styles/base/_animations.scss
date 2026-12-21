@@ -3,6 +3,13 @@
 
 // Keyframes ------------------------------------------------------------------
 
+// How far a dialog or a paper entry travels while it appears or leaves.
+:root {
+  --motion-rise: 0.75rem;
+  --motion-sink: 0.5rem;
+  --motion-drop: -0.5rem;
+}
+
 @keyframes motion-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -14,18 +21,18 @@
 }
 
 @keyframes motion-dialog-rise {
-  from { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
+  from { opacity: 0; transform: translateY(var(--motion-rise)) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes motion-dialog-sink {
   from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
+  to { opacity: 0; transform: translateY(var(--motion-sink)) scale(0.98); }
 }
 
 // A new paper entry or slip drops onto the page (ADR-0015).
 @keyframes motion-paper-drop {
-  from { opacity: 0; transform: translateY(-0.5rem) scale(1.04); }
+  from { opacity: 0; transform: translateY(var(--motion-drop)) scale(1.04); }
   to { opacity: 1; transform: none; }
 }
 
@@ -74,8 +81,8 @@
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--duration-instant) !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: var(--duration-instant) !important;
   }
 }

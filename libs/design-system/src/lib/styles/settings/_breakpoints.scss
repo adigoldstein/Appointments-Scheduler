@@ -1,7 +1,9 @@
 $breakpoints: (
   xs:  360px,   // small phones (iPhone SE..)
   sm:  600px,   // phones
-  md:  900px,   // tablets
+  sm-plus: 640px, // in-between: a row that needs more room than a phone gives it
+  md:  900px,   // tablets: the main layout switch (menu drawer to column, login in two columns)
+  md-plus: 1024px, // in-between: two columns of cards
   lg:  1200px,  // small desktop
   xl:  1440px,  // desktop
   2xl: 1920px,  // large desktop / wide monitors

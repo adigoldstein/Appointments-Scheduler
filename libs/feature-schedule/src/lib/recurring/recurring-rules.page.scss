@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   display: block;
   width: 100%;
@@ -7,15 +9,15 @@
   display: grid;
   gap: var(--space-6);
   margin: 0 auto;
-  max-width: 48rem;
+  max-width: var(--width-xl);
 }
 
 .page__title {
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   padding-top: var(--space-3);
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);
   margin: 0;
@@ -49,19 +51,15 @@
 .page__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-lg);
-  height: 9rem;
+  --bar-height: 9rem;
+  height: var(--bar-height);
 }
 
 .page__bar--tall {
-  height: 22rem;
+  --bar-height: 22rem;
+  height: var(--bar-height);
 }
 
 .page__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }

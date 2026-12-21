@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   display: block;
   width: 100%;
@@ -7,16 +9,16 @@
   display: grid;
   gap: var(--space-5);
   margin: 0 auto;
-  max-width: 40rem;
+  max-width: var(--width-lg);
   min-width: 0;
 }
 
 .mine__title {
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   padding-top: var(--space-3);
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);
   margin: 0;
@@ -41,7 +43,7 @@
   cursor: pointer;
   font: inherit;
   font-family: var(--font-family-label);
-  min-height: 2.75rem;
+  min-height: var(--size-button-md);
   padding: var(--space-2) var(--space-4);
 }
 
@@ -74,23 +76,17 @@
 .mine__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 3rem;
+  height: var(--size-skeleton-row);
 }
 
 .mine__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }
 
 .mine__question {
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
   margin: 0 0 var(--space-3);
 }
 

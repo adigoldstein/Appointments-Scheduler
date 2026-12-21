@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 @use '../settings/section';
 
 .recurring {
@@ -31,7 +33,7 @@
 .recurring__client {
   font-family: var(--font-family-hand);
   font-size: var(--font-size-xl);
-  line-height: 1.15;
+  line-height: var(--line-height-heading);
 }
 
 .recurring__when,
@@ -59,23 +61,17 @@
 .recurring__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 3rem;
+  height: var(--size-skeleton-row);
 }
 
 .recurring__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }
 
 .confirm {
   display: grid;
   gap: var(--space-4);
-  min-width: min(24rem, 100%);
+  min-width: min(var(--width-sm), 100%);
 }
 
 .confirm__text {

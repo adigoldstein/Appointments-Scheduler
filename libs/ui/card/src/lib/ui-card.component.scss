@@ -35,15 +35,15 @@
 :host-context(.paper) {
   .ui-card {
     border: 0;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-paper);
   }
 
   .ui-card-header {
-    border-bottom: 2px solid var(--paper-stamp);
+    border-bottom: var(--border-width-thick) solid var(--paper-stamp);
   }
 
   .ui-card-title {
-    font-weight: 900;
+    font-weight: var(--font-weight-black);
   }
 }

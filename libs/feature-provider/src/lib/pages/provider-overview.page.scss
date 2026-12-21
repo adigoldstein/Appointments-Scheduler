@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   display: block;
   width: 100%;
@@ -7,20 +9,20 @@
   display: grid;
   gap: var(--space-6);
   margin: 0 auto;
-  max-width: 72rem;
+  max-width: var(--width-page);
   min-width: 0;
 }
 
 // Printed look, as on the calendar: a heavy rule over the title.
 .overview__header {
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   padding-top: var(--space-3);
 }
 
 .overview__title {
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);
   margin: 0;
@@ -62,29 +64,27 @@
 .overview__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 2.5rem;
-  width: 12rem;
+  --bar-height: 2.5rem;
+  --bar-width: 12rem;
+  height: var(--bar-height);
+  width: var(--bar-width);
 }
 
 // Stands in for a deferred card until it scrolls into view.
 .overview__placeholder {
   background: var(--color-surface-muted);
   border-radius: var(--radius-lg);
-  height: 9rem;
+  --placeholder-height: 9rem;
+  height: var(--placeholder-height);
 }
 
 .overview__placeholder--tall {
-  height: 16rem;
+  --placeholder-height: 16rem;
+  height: var(--placeholder-height);
 }
 
 .overview__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }
 
 // Desktop: the day's list on the start side, the secondary cards beside it. One column on a phone.
@@ -101,7 +101,7 @@
   min-width: 0;
 }
 
-@media (min-width: 64rem) {
+@include respond(md-plus) {
   .overview__columns {
     align-items: start;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

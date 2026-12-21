@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   display: block;
   width: 100%;
@@ -5,7 +7,7 @@
 
 .user-form-layout {
   margin: var(--space-4) auto 0;
-  max-width: 34rem;
+  max-width: var(--width-form);
   width: 100%;
 }
 
@@ -22,12 +24,12 @@
 .user-form__row {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
 }
 
-@media (max-width: 599px) {
+@include respond(sm) {
   .user-form__row {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -91,7 +93,7 @@
   background: var(--color-surface-muted);
   border-radius: var(--radius-sm);
   display: block;
-  height: 2.75rem;
+  height: var(--size-field-height);
 }
 
 .user-form__message {
@@ -109,13 +111,5 @@
 }
 
 .user-form__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }

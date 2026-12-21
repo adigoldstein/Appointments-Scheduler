@@ -1,15 +1,18 @@
+@use "tools/mixins" as *;
+
 :host {
   display: block;
   --hour-height: 3.5rem;
+  --time-gutter: 3.5rem;
   // The paper diary (ADR-0015): dates in ink. The grid is only used inside the `.paper` schedule page.
   --grid-accent: var(--paper-ink);
 }
 
 // A printed week on a diary page: a heavy rule on top, ruled lines every hour.
 .grid {
-  border-top: 2px solid var(--color-text);
+  border-top: var(--border-width-thick) solid var(--color-text);
   display: grid;
-  grid-template-columns: 3.5rem repeat(7, minmax(0, 1fr));
+  grid-template-columns: var(--time-gutter) repeat(7, minmax(0, 1fr));
   overflow: hidden;
   user-select: none;
 }
@@ -17,7 +20,7 @@
 // The head sits on the page itself, under one printed rule.
 .grid__corner,
 .grid__head {
-  border-bottom: 2px solid var(--color-text);
+  border-bottom: var(--border-width-thick) solid var(--color-text);
 }
 
 .grid__head {
@@ -32,7 +35,7 @@
 .grid__weekday {
   font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .grid__date {
@@ -40,8 +43,8 @@
   font-family: var(--font-family-display);
   font-size: var(--font-size-xl);
   font-variant-numeric: tabular-nums;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-display);
 }
 
 // Today: a red day name and a marker over the date. The "היום" stamp below says it in words.
@@ -65,11 +68,11 @@
 
 .grid__badge--today {
   background: none;
-  border: 2px solid var(--paper-stamp);
+  border: var(--border-width-thick) solid var(--paper-stamp);
   border-radius: 0;
   color: var(--paper-stamp);
-  letter-spacing: 0.06em;
-  transform: rotate(-4deg);
+  letter-spacing: var(--letter-spacing-label);
+  transform: rotate(var(--tilt-stamp));
 }
 
 // The day columns and the hour labels share one height: the axis length.
@@ -81,7 +84,7 @@
 
 // The hour labels sit in the margin, with the red margin line on their far side.
 .grid__times {
-  border-inline-end: 2px solid color-mix(in srgb, var(--paper-stamp) 65%, transparent);
+  border-inline-end: var(--border-width-thick) solid color-mix(in srgb, var(--paper-stamp) 65%, transparent);
 }
 
 .grid__time {
@@ -103,30 +106,33 @@
 // Outside working hours the page is a darker, hatched sheet. Open hours (the windows) are the plain sheet.
 // The ruled lines are drawn once, over both, and never catch a click.
 .grid__column {
+  --hatch-gap: 9px;
+  --hatch-end: 10px;
   background:
     repeating-linear-gradient(
-      135deg,
+      var(--angle-sheen),
       transparent 0,
-      transparent 9px,
-      color-mix(in srgb, var(--paper-ink) 10%, transparent) 9px,
-      color-mix(in srgb, var(--paper-ink) 10%, transparent) 10px
+      transparent var(--hatch-gap),
+      color-mix(in srgb, var(--paper-ink) 10%, transparent) var(--hatch-gap),
+      color-mix(in srgb, var(--paper-ink) 10%, transparent) var(--hatch-end)
     ),
     var(--color-surface-muted);
   border-inline-start: var(--border-width-thin) solid var(--color-border);
 
   &::before {
+    --layer-hatch: 1;
     background: repeating-linear-gradient(
       to bottom,
       transparent 0,
-      transparent calc(var(--hour-height) - 1px),
-      var(--paper-rule) calc(var(--hour-height) - 1px),
+      transparent calc(var(--hour-height) - var(--border-width-thin)),
+      var(--paper-rule) calc(var(--hour-height) - var(--border-width-thin)),
       var(--paper-rule) var(--hour-height)
     );
     content: '';
     inset: 0;
     pointer-events: none;
     position: absolute;
-    z-index: 1;
+    z-index: var(--layer-hatch);
   }
 }
 
@@ -156,21 +162,17 @@
 
 // Hours exist but clients can't book yet: the working hours are hatched.
 .grid__column--not-open .grid__window {
+  --stripe-width: 6px;
+  --stripe-period: 12px;
   background: repeating-linear-gradient(
-    135deg,
+    var(--angle-sheen),
     var(--paper-sheet) 0,
-    var(--paper-sheet) 6px,
-    var(--color-surface-muted) 6px,
-    var(--color-surface-muted) 12px
+    var(--paper-sheet) var(--stripe-width),
+    var(--color-surface-muted) var(--stripe-width),
+    var(--color-surface-muted) var(--stripe-period)
   );
 }
 
 .grid__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }

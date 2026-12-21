@@ -5,7 +5,7 @@
 // line on its start edge.
 .users-list__rows {
   background: var(--paper-card);
-  border-inline-start: 2px solid var(--paper-stamp);
+  border-inline-start: var(--border-width-thick) solid var(--paper-stamp);
   box-shadow: var(--shadow-paper);
   list-style: none;
   margin: 0;
@@ -14,14 +14,20 @@
 }
 
 .users-list__rows--refreshing {
-  opacity: 0.6;
+  opacity: var(--opacity-refreshing);
 }
 
 .users-list__row {
   align-items: center;
   display: grid;
   gap: var(--space-2) var(--space-4);
-  grid-template-columns: minmax(8rem, 1.2fr) minmax(10rem, 1.6fr) minmax(7rem, 1fr) minmax(6rem, 1fr) auto 14rem;
+  --col-name: minmax(8rem, 1.2fr);
+  --col-email: minmax(10rem, 1.6fr);
+  --col-phone: minmax(7rem, 1fr);
+  --col-city: minmax(6rem, 1fr);
+  --col-status: auto;
+  --col-actions: 14rem;
+  grid-template-columns: var(--col-name) var(--col-email) var(--col-phone) var(--col-city) var(--col-status) var(--col-actions);
   padding: var(--space-4) var(--space-3);
 
   & + & {
@@ -40,7 +46,7 @@
   color: var(--paper-muted);
   text-decoration: line-through;
   text-decoration-color: var(--color-border-strong);
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: var(--border-width-thin);
 }
 
 .users-list__row--inactive ui-badge {
@@ -48,13 +54,13 @@
   border: var(--border-width-thin) solid color-mix(in srgb, var(--paper-stamp) 55%, transparent);
   box-shadow: none;
   color: var(--paper-stamp);
-  rotate: -2deg;
+  rotate: var(--tilt-note);
 }
 
 .users-list__name {
   font-family: var(--font-family-hand);
   font-size: var(--font-size-xl);
-  line-height: 1.15;
+  line-height: var(--line-height-heading);
 }
 
 .users-list__detail {
@@ -91,7 +97,7 @@
 
 .users-list__confirm-text {
   margin: 0 0 var(--space-6);
-  max-width: 50ch;
+  max-width: var(--measure);
 }
 
 .users-list__confirm-warning {
@@ -110,7 +116,7 @@
   gap: var(--space-3);
   list-style: none;
   margin: 0 0 var(--space-3);
-  max-width: 50ch;
+  max-width: var(--measure);
   padding: var(--space-3) var(--space-4);
 }
 
@@ -150,7 +156,8 @@
 .users-list__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-sm);
-  height: 0.75rem;
+  --bar-height: 0.75rem;
+  height: var(--bar-height);
   width: 70%;
 }
 
@@ -164,9 +171,11 @@
 
 .users-list__bar--badge {
   border-radius: var(--radius-sm);
-  height: 1.25rem;
+  --badge-bar-height: 1.25rem;
+  --badge-bar-width: 3.5rem;
+  height: var(--badge-bar-height);
   justify-self: end;
-  width: 3.5rem;
+  width: var(--badge-bar-width);
 }
 
 .users-list__message {
@@ -182,7 +191,8 @@
 
   p {
     margin: 0;
-    max-width: 40ch;
+    --text-measure: 40ch;
+    max-width: var(--text-measure);
   }
 }
 
@@ -190,7 +200,7 @@
   color: var(--color-text);
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
 }
 
 .users-list__message--error {

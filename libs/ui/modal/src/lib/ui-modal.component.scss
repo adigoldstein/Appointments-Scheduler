@@ -65,28 +65,31 @@
 :host-context(.paper) {
   .ui-modal {
     border: 0;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-paper);
     position: relative;
 
     &::before {
-      background: rgba(233, 227, 205, 0.8);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      background: var(--paper-tape);
+      box-shadow: var(--shadow-tape);
+      --tape-height: 26px;
+      --tape-width: 90px;
+      --tape-top: -13px;
       content: '';
-      height: 26px;
+      height: var(--tape-height);
       inset-inline-start: 42%;
       position: absolute;
-      top: -13px;
-      transform: rotate(-3deg);
-      width: 90px;
+      top: var(--tape-top);
+      transform: rotate(var(--tilt-tape));
+      width: var(--tape-width);
     }
   }
 
   .ui-modal-header {
-    border-bottom: 3px double var(--paper-print);
+    border-bottom: var(--border-width-heavy) double var(--paper-print);
   }
 
   .ui-modal-title {
-    font-weight: 900;
+    font-weight: var(--font-weight-black);
   }
 }

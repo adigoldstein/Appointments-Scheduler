@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 @use 'section';
 
 .types {
@@ -16,7 +18,7 @@
   border-bottom: var(--border-width-thin) solid var(--paper-rule);
   display: grid;
   gap: var(--space-2) var(--space-4);
-  grid-template-columns: minmax(8rem, 1fr) 6rem 8rem auto;
+  grid-template-columns: 1fr auto;
   padding: var(--space-3) 0;
 }
 
@@ -27,7 +29,7 @@
 .types__name {
   font-family: var(--font-family-hand);
   font-size: var(--font-size-xl);
-  line-height: 1.15;
+  line-height: var(--line-height-heading);
 }
 
 .types__length {
@@ -38,7 +40,6 @@
 .types__actions {
   display: flex;
   gap: var(--space-1);
-  justify-self: end;
 }
 
 .types__form {
@@ -62,7 +63,8 @@
   border-radius: var(--radius-control);
   color: var(--color-text);
   font: inherit;
-  max-width: 14rem;
+  --select-max-width: 14rem;
+  max-width: var(--select-max-width);
   padding: var(--space-2) var(--space-3);
 }
 
@@ -92,24 +94,35 @@
 }
 
 .types__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }
 
-// Phones: name and length on top, badge and actions below.
-@media (max-width: 599px) {
+// Phones: name and length on top, badge and actions below. From `sm` they share one row.
+.types__badge,
+.types__actions {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@include respond(sm) {
   .types__row {
-    grid-template-columns: 1fr auto;
+    --col-name: minmax(8rem, 1fr);
+    --col-length: 6rem;
+    --col-badge: 8rem;
+    --col-actions: auto;
+    grid-template-columns: var(--col-name) var(--col-length) var(--col-badge) var(--col-actions);
   }
 
   .types__badge,
   .types__actions {
-    grid-column: 1 / -1;
-    justify-self: start;
+    grid-column: auto;
+  }
+
+  .types__badge {
+    justify-self: auto;
+  }
+
+  .types__actions {
+    justify-self: end;
   }
 }

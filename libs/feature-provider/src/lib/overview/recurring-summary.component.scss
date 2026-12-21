@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   display: block;
 }
@@ -37,16 +39,12 @@
 .recurring__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 1.75rem;
-  width: 10rem;
+  --bar-height: 1.75rem;
+  --bar-width: 10rem;
+  height: var(--bar-height);
+  width: var(--bar-width);
 }
 
 .recurring__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }

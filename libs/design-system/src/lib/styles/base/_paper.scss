@@ -6,20 +6,20 @@
 
 .paper-display {
   font-family: var(--font-family-display);
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-display);
 }
 
 // Short handwritten text only: names, meeting types, field values (ADR-0015).
 .paper-hand {
   color: var(--paper-ink);
   font-family: var(--font-family-hand);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
 }
 
 .paper-label {
   font-family: var(--font-family-label);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
 }
 
 // Surfaces -----------------------------------------------------------------------------------
@@ -27,7 +27,7 @@
 // The diary page. It sits on the normal page surface and casts the one paper shadow.
 .paper-sheet {
   background: var(--paper-sheet);
-  border-radius: 2px var(--radius-card) var(--radius-card) 2px;
+  border-radius: var(--radius-sm) var(--radius-card) var(--radius-card) var(--radius-sm);
   box-shadow: var(--shadow-paper);
   position: relative;
 }
@@ -35,7 +35,7 @@
 // A slip: a dialog or a card laid on the page.
 .paper-slip {
   background: var(--paper-card);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-paper);
   position: relative;
 }
@@ -45,66 +45,91 @@
   --paper-line: 72px;
   background-image: repeating-linear-gradient(
     to bottom,
-    transparent 0 calc(var(--paper-line) - 1px),
-    var(--paper-rule) calc(var(--paper-line) - 1px) var(--paper-line)
+    transparent 0 calc(var(--paper-line) - var(--border-width-thin)),
+    var(--paper-rule) calc(var(--paper-line) - var(--border-width-thin)) var(--paper-line)
   );
 }
 
 // Binding holes on the start edge (the right, in RTL). Uses ::before.
 .paper-holes::before {
-  background: radial-gradient(circle at 17px 50%, var(--color-surface) 0 7px, transparent 8px) 0 0 / 34px 120px repeat-y;
+  --hole-size: 34px;
+  --hole-radius: 7px;
+  --hole-pitch: 120px;
+  background: radial-gradient(
+      circle at calc(var(--hole-size) / 2) 50%,
+      var(--color-surface) 0 var(--hole-radius),
+      transparent calc(var(--hole-radius) + var(--border-width-thin))
+    )
+    0 0 / var(--hole-size) var(--hole-pitch) repeat-y;
   content: '';
   inset-block: 0;
   inset-inline-start: 0;
   pointer-events: none;
   position: absolute;
-  width: 34px;
+  width: var(--hole-size);
 }
 
 // The red margin line, `--paper-margin-offset` from the start edge. Uses ::after.
 .paper-margin::after {
+  --margin-offset-default: 104px;
   background: var(--paper-stamp);
   content: '';
   inset-block: 0;
-  inset-inline-start: var(--paper-margin-offset, 104px);
-  opacity: 0.65;
+  inset-inline-start: var(--paper-margin-offset, var(--margin-offset-default));
+  opacity: var(--opacity-margin-line);
   pointer-events: none;
   position: absolute;
-  width: 2px;
+  width: var(--border-width-thick);
 }
 
 // A strip of tape across the top of a slip. Uses ::before.
 .paper-tape::before {
-  background: rgba(233, 227, 205, 0.8);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --tape-height: 26px;
+  --tape-width: 90px;
+  background: var(--paper-tape);
+  box-shadow: var(--shadow-tape);
   content: '';
-  height: 26px;
+  height: var(--tape-height);
   inset-inline-start: 42%;
   position: absolute;
-  top: -13px;
-  transform: rotate(-3deg);
-  width: 90px;
+  top: calc(var(--tape-height) / -2);
+  transform: rotate(var(--tilt-tape));
+  width: var(--tape-width);
 }
 
 // A torn top edge: a row of half circles cut out of the sheet.
 .paper-torn {
-  -webkit-mask: radial-gradient(circle at 8px 0, transparent 5px, #000 5.5px) 0 0 / 16px 100% repeat-x;
-  mask: radial-gradient(circle at 8px 0, transparent 5px, #000 5.5px) 0 0 / 16px 100% repeat-x;
+  --torn-cell: 16px;
+  --torn-radius: 5px;
+  --torn-soft: 0.5px;
+  -webkit-mask: radial-gradient(
+      circle at calc(var(--torn-cell) / 2) 0,
+      transparent var(--torn-radius),
+      currentcolor calc(var(--torn-radius) + var(--torn-soft))
+    )
+    0 0 / var(--torn-cell) 100% repeat-x;
+  mask: radial-gradient(
+      circle at calc(var(--torn-cell) / 2) 0,
+      transparent var(--torn-radius),
+      currentcolor calc(var(--torn-radius) + var(--torn-soft))
+    )
+    0 0 / var(--torn-cell) 100% repeat-x;
 }
 
 // Marks ------------------------------------------------------------------------------------
 
 // A status stamp ("הושלם", "בוטל"). The word carries the status, not the colour (ADR-0015).
 .paper-stamp {
-  border: 3px solid var(--paper-stamp);
+  --stamp-padding: 1px 10px;
+  border: var(--border-width-heavy) solid var(--paper-stamp);
   color: var(--paper-stamp);
   display: inline-block;
   font-family: var(--font-family-label);
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-  padding: 1px 10px;
+  letter-spacing: var(--letter-spacing-label);
+  line-height: var(--line-height-label);
+  padding: var(--stamp-padding);
   pointer-events: none;
-  transform: rotate(-8deg);
+  transform: rotate(var(--tilt-strong));
 }
 
 // The highlight on the appointment happening now.
@@ -115,14 +140,15 @@
 // A strikethrough for done and cancelled entries. Text colour is not faded (ADR-0015).
 .paper-struck {
   text-decoration: line-through;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--border-width-thick);
 }
 
 // Closed time: diagonal hatching.
 .paper-hatch {
+  --hatch-gap: 9px;
   background: repeating-linear-gradient(
-    135deg,
-    transparent 0 9px,
-    color-mix(in srgb, var(--paper-ink) 12%, transparent) 9px 10px
+    var(--angle-sheen),
+    transparent 0 var(--hatch-gap),
+    color-mix(in srgb, var(--paper-ink) 12%, transparent) var(--hatch-gap) calc(var(--hatch-gap) + var(--border-width-thin))
   );
 }

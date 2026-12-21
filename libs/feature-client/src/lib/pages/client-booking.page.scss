@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   display: block;
   width: 100%;
@@ -7,16 +9,16 @@
   display: grid;
   gap: var(--space-5);
   margin: 0 auto;
-  max-width: 40rem;
+  max-width: var(--width-lg);
   min-width: 0;
 }
 
 .booking__title {
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   padding-top: var(--space-3);
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);
   margin: 0;
@@ -46,7 +48,7 @@
   font: inherit;
   gap: var(--space-3);
   justify-content: space-between;
-  min-height: 2.75rem;
+  min-height: var(--size-button-md);
   padding: var(--space-2) var(--space-4);
   text-align: start;
   width: 100%;
@@ -80,7 +82,7 @@
 .booking__date {
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
   margin: 0 0 var(--space-2);
 }
 
@@ -99,8 +101,9 @@
   font: inherit;
   font-family: var(--font-family-label);
   font-variant-numeric: tabular-nums;
-  min-height: 2.75rem;
-  min-width: 4.5rem;
+  min-height: var(--size-button-md);
+  --slot-min-width: 4.5rem;
+  min-width: var(--slot-min-width);
   padding: var(--space-2) var(--space-3);
 }
 
@@ -137,7 +140,7 @@
 .booking__bar {
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  height: 3rem;
+  height: var(--size-skeleton-row);
 }
 
 .booking__summary {
@@ -168,11 +171,5 @@
 }
 
 .booking__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }

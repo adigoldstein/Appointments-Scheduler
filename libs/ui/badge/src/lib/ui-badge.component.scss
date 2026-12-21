@@ -42,9 +42,9 @@
 // Paper (ADR-0015): a small sticky note, slightly tilted, with a soft shadow. The tint still carries the
 // meaning and comes from the role tokens, which `.paper` already remaps (AA checked there).
 :host-context(.paper) {
-  border-radius: 1px;
-  box-shadow: 0 2px 3px rgba(26, 22, 16, 0.25);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-badge);
   font-family: var(--font-family-label);
   font-weight: var(--font-weight-regular);
-  rotate: -1.2deg;
+  rotate: var(--tilt-badge);
 }

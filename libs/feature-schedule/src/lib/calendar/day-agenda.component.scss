@@ -21,8 +21,8 @@
 .agenda__title {
   font-family: var(--font-family-display);
   font-size: var(--font-size-xl);
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-display);
   margin: 0;
 }
 
@@ -38,11 +38,11 @@
 // Today is stamped, in words and in red (same as the week grid).
 .agenda__badge--today {
   background: none;
-  border: 2px solid var(--paper-stamp);
+  border: var(--border-width-thick) solid var(--paper-stamp);
   border-radius: 0;
   color: var(--paper-stamp);
-  letter-spacing: 0.06em;
-  transform: rotate(-4deg);
+  letter-spacing: var(--letter-spacing-label);
+  transform: rotate(var(--tilt-stamp));
 }
 
 .agenda__hours,
@@ -93,7 +93,7 @@
   align-items: baseline;
   background: color-mix(in srgb, var(--paper-ink) 7%, transparent);
   border: 0;
-  border-inline-start: 3px solid var(--paper-ink);
+  border-inline-start: var(--border-width-heavy) solid var(--paper-ink);
   border-radius: var(--radius-sm);
   box-shadow: none;
   color: var(--paper-ink);
@@ -117,7 +117,7 @@
 .agenda__name {
   font-family: var(--font-family-hand);
   font-size: var(--font-size-xl);
-  line-height: 1.15;
+  line-height: var(--line-height-heading);
 }
 
 .agenda__type {

@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   container-type: inline-size;
   display: block;
@@ -11,14 +13,15 @@
 .users-list {
   display: grid;
   gap: var(--space-6);
+  --page-max-width: 64rem;
   margin: 0 auto;
-  max-width: 64rem;
+  max-width: var(--page-max-width);
 }
 
 // Printed look, as on the other screens: a heavy rule over the header.
 .users-list__header {
   align-items: flex-start;
-  border-top: 4px solid var(--paper-print);
+  border-top: var(--border-width-bar) solid var(--paper-print);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
@@ -29,7 +32,7 @@
 .users-list__title {
   font-family: var(--font-family-display);
   font-size: var(--font-size-3xl);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-tight);
   margin: 0;
@@ -50,8 +53,9 @@
 }
 
 .users-list__search {
-  flex: 1 1 16rem;
-  max-width: 24rem;
+  --search-basis: 16rem;
+  flex: 1 1 var(--search-basis);
+  max-width: var(--width-sm);
 }
 
 // Segmented status filter: native radios, visually a single control.
@@ -93,13 +97,5 @@
 }
 
 .users-list__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }

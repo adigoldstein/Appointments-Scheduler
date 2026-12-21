@@ -3,6 +3,7 @@
 }
 
 .ui-floating-button {
+  --glow-spread: 0.875rem;
   align-items: center;
   background: var(--color-accent);
   border: var(--border-width-none);
@@ -40,14 +41,14 @@
 
 // Glow: the pill's gradient in the info colour breathes, and grows when the pointer is over it.
 .ui-floating-button--glow {
-  animation: ui-floating-glow-breathe 3.2s ease-in-out infinite;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-info) 90%, white), var(--color-info));
+  animation: ui-floating-glow-breathe var(--duration-glow) var(--easing-loop) infinite;
+  background: linear-gradient(var(--angle-sheen), color-mix(in srgb, var(--color-info) 90%, white), var(--color-info));
   transition: transform var(--duration-enter) var(--easing-enter);
 }
 
 .ui-floating-button.ui-floating-button--glow:hover:not(:disabled) {
   animation: none;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-info) 90%, white), var(--color-info));
+  background: linear-gradient(var(--angle-sheen), color-mix(in srgb, var(--color-info) 90%, white), var(--color-info));
   transform: scale(1.14);
 }
 
@@ -58,7 +59,7 @@
   }
 
   50% {
-    box-shadow: var(--shadow-lg), 0 0 0 0.875rem color-mix(in srgb, var(--color-info) 0%, transparent);
+    box-shadow: var(--shadow-lg), 0 0 0 var(--glow-spread) color-mix(in srgb, var(--color-info) 0%, transparent);
   }
 }
 

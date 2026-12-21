@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   display: contents;
 }
@@ -25,7 +27,7 @@
 
 .ui-chat__header {
   align-items: center;
-  border-bottom: 2px solid var(--color-text);
+  border-bottom: var(--border-width-thick) solid var(--color-text);
   display: flex;
   flex: none;
   justify-content: space-between;
@@ -121,13 +123,7 @@
 }
 
 .ui-chat__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -165,7 +161,7 @@
   cursor: not-allowed;
 }
 
-@media (min-width: 600px) {
+@include respond(sm) {
   .ui-chat-backdrop {
     padding: var(--space-4);
   }
@@ -174,7 +170,8 @@
     border: var(--border-width-thin) solid var(--color-border);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lg);
-    height: min(36rem, 100%);
-    width: 24rem;
+    --chat-height: 36rem;
+    height: min(var(--chat-height), 100%);
+    width: var(--width-sm);
   }
 }

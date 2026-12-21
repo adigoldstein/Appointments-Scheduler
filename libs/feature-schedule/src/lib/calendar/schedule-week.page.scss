@@ -1,3 +1,5 @@
+@use "tools/mixins" as *;
+
 :host {
   container-type: inline-size;
   display: block;
@@ -8,10 +10,11 @@
   display: grid;
   gap: var(--space-5);
   margin: 0 auto;
-  max-width: 72rem;
+  max-width: var(--width-page);
   // The diary page (ADR-0015): the start edge (right, in RTL) carries the binding holes.
   padding: var(--space-5) var(--space-5) var(--space-6) var(--space-5);
-  padding-inline-start: 3.5rem;
+  --binding-gutter: 3.5rem;
+  padding-inline-start: var(--binding-gutter);
 }
 
 .week__header {
@@ -27,8 +30,8 @@
   color: var(--paper-stamp);
   font-family: var(--font-family-label);
   font-size: var(--font-size-lg);
-  font-weight: 400;
-  letter-spacing: 0.2em;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--letter-spacing-spread);
   line-height: var(--line-height-tight);
   margin: 0;
 }
@@ -52,7 +55,7 @@
 
 .week__error {
   background: var(--paper-card);
-  border-inline-start: 4px solid var(--paper-ink);
+  border-inline-start: var(--border-width-bar) solid var(--paper-ink);
   font-size: var(--font-size-sm);
   margin: 0;
   padding: var(--space-3);
@@ -74,7 +77,7 @@
 .week__slot-label {
   font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .week__slot-select {
@@ -126,7 +129,7 @@
 
 .week__nav {
   align-items: center;
-  border-bottom: 2px solid var(--paper-print);
+  border-bottom: var(--border-width-thick) solid var(--paper-print);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -137,11 +140,13 @@
 .week__range {
   flex: 1;
   font-family: var(--font-family-display);
-  font-size: clamp(1.75rem, 5cqi, 3.25rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  min-width: 12rem;
+  --range-font-size: clamp(1.75rem, 5cqi, 3.25rem);
+  font-size: var(--range-font-size);
+  font-weight: var(--font-weight-black);
+  letter-spacing: var(--letter-spacing-display);
+  line-height: var(--line-height-none);
+  --range-min-width: 12rem;
+  min-width: var(--range-min-width);
   text-align: center;
 }
 
@@ -167,7 +172,8 @@
 .week__skeleton {
   background: var(--color-action-soft);
   border-radius: var(--radius-card);
-  height: 28rem;
+  --skeleton-height: 28rem;
+  height: var(--skeleton-height);
 }
 
 // The phone layout: a day picker and one day's agenda.
@@ -241,11 +247,5 @@
 }
 
 .week__visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
+  @include visually-hidden;
 }

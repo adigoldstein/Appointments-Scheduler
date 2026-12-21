@@ -1,4 +1,7 @@
+@use "tools/mixins" as *;
+
 :host {
+  --sidebar-width: 15rem;
   display: block;
   height: 100dvh;
 }
@@ -8,7 +11,7 @@
 // sidenav (ADR-0015).
 .shell {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   height: 100%;
 }
 
@@ -20,7 +23,7 @@
 // drawer is closed. The z-index keeps it above the sticky header and below dialogs (--z-index-modal).
 .shell__nav {
   background: var(--paper-sheet);
-  border-inline-end: 2px solid var(--paper-stamp);
+  border-inline-end: var(--border-width-thick) solid var(--paper-stamp);
   overflow-y: auto;
   z-index: var(--z-index-nav);
 }
@@ -31,7 +34,7 @@
   position: fixed;
   translate: 100% 0; // the app is RTL: the menu waits off the right edge
   visibility: hidden;
-  width: min(15rem, 85vw);
+  width: min(var(--sidebar-width), 85vw);
   transition:
     translate var(--duration-route) var(--easing-standard),
     visibility 0s linear var(--duration-route);
@@ -134,7 +137,7 @@
   padding-block-end: var(--space-16);
 }
 
-@media (min-width: 900px) {
+@include respond(md) {
   .shell__main {
     padding: var(--space-8);
   }
@@ -153,7 +156,7 @@
 .shell__nav-user-name {
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
-  font-weight: 900;
+  font-weight: var(--font-weight-black);
 }
 
 .shell__nav-user-role {
@@ -194,7 +197,7 @@
 }
 
 .shell--desktop .shell__notes {
-  inset-inline-start: calc(15rem + var(--space-4));
+  inset-inline-start: calc(var(--sidebar-width) + var(--space-4));
 }
 
 .shell__note {
