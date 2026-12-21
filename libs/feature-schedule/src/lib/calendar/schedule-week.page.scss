@@ -13,7 +13,8 @@
   max-width: var(--width-page);
   // The diary page (ADR-0015): the start edge (right, in RTL) carries the binding holes.
   padding: var(--space-5) var(--space-5) var(--space-6) var(--space-5);
-  padding-inline-start: 3.5rem;
+  --binding-gutter: 3.5rem;
+  padding-inline-start: var(--binding-gutter);
 }
 
 .week__header {
@@ -139,11 +140,13 @@
 .week__range {
   flex: 1;
   font-family: var(--font-family-display);
-  font-size: clamp(1.75rem, 5cqi, 3.25rem);
+  --range-font-size: clamp(1.75rem, 5cqi, 3.25rem);
+  font-size: var(--range-font-size);
   font-weight: var(--font-weight-black);
   letter-spacing: var(--letter-spacing-display);
   line-height: var(--line-height-none);
-  min-width: 12rem;
+  --range-min-width: 12rem;
+  min-width: var(--range-min-width);
   text-align: center;
 }
 
@@ -169,7 +172,8 @@
 .week__skeleton {
   background: var(--color-action-soft);
   border-radius: var(--radius-card);
-  height: 28rem;
+  --skeleton-height: 28rem;
+  height: var(--skeleton-height);
 }
 
 // The phone layout: a day picker and one day's agenda.

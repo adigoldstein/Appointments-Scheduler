@@ -19,8 +19,9 @@
   overflow: hidden;
   padding: var(--space-half) var(--space-2);
   position: absolute;
+  --layer-card: 2;
   text-align: start;
-  z-index: 2;
+  z-index: var(--layer-card);
 
   &:hover {
     background: color-mix(in srgb, var(--paper-ink) 10%, transparent);
@@ -57,9 +58,10 @@
   inset-inline: var(--space-1);
   overflow: hidden;
   padding: var(--space-1) var(--space-2);
+  --layer-drag: 3;
   pointer-events: none;
   position: absolute;
-  z-index: 3;
+  z-index: var(--layer-drag);
 }
 
 .grid__drag--invalid {
@@ -120,8 +122,9 @@
   inset-inline-end: var(--space-1);
   padding: var(--space-1);
   position: absolute;
+  --layer-remove: 4;
   top: var(--space-1);
-  z-index: 4;
+  z-index: var(--layer-remove);
 
   &:hover {
     color: var(--color-text);
@@ -140,8 +143,9 @@
   inset-inline: var(--space-1);
   justify-content: center;
   opacity: 0;
+  --layer-slot: 2;
   position: absolute;
-  z-index: 2;
+  z-index: var(--layer-slot);
 
   &:hover,
   &:focus-visible {

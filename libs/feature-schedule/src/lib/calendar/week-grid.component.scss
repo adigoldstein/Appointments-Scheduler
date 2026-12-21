@@ -3,6 +3,7 @@
 :host {
   display: block;
   --hour-height: 3.5rem;
+  --time-gutter: 3.5rem;
   // The paper diary (ADR-0015): dates in ink. The grid is only used inside the `.paper` schedule page.
   --grid-accent: var(--paper-ink);
 }
@@ -11,7 +12,7 @@
 .grid {
   border-top: var(--border-width-thick) solid var(--color-text);
   display: grid;
-  grid-template-columns: 3.5rem repeat(7, minmax(0, 1fr));
+  grid-template-columns: var(--time-gutter) repeat(7, minmax(0, 1fr));
   overflow: hidden;
   user-select: none;
 }
@@ -105,18 +106,21 @@
 // Outside working hours the page is a darker, hatched sheet. Open hours (the windows) are the plain sheet.
 // The ruled lines are drawn once, over both, and never catch a click.
 .grid__column {
+  --hatch-gap: 9px;
+  --hatch-end: 10px;
   background:
     repeating-linear-gradient(
       var(--angle-sheen),
       transparent 0,
-      transparent 9px,
-      color-mix(in srgb, var(--paper-ink) 10%, transparent) 9px,
-      color-mix(in srgb, var(--paper-ink) 10%, transparent) 10px
+      transparent var(--hatch-gap),
+      color-mix(in srgb, var(--paper-ink) 10%, transparent) var(--hatch-gap),
+      color-mix(in srgb, var(--paper-ink) 10%, transparent) var(--hatch-end)
     ),
     var(--color-surface-muted);
   border-inline-start: var(--border-width-thin) solid var(--color-border);
 
   &::before {
+    --layer-hatch: 1;
     background: repeating-linear-gradient(
       to bottom,
       transparent 0,
@@ -128,7 +132,7 @@
     inset: 0;
     pointer-events: none;
     position: absolute;
-    z-index: 1;
+    z-index: var(--layer-hatch);
   }
 }
 
@@ -158,12 +162,14 @@
 
 // Hours exist but clients can't book yet: the working hours are hatched.
 .grid__column--not-open .grid__window {
+  --stripe-width: 6px;
+  --stripe-period: 12px;
   background: repeating-linear-gradient(
     var(--angle-sheen),
     var(--paper-sheet) 0,
-    var(--paper-sheet) 6px,
-    var(--color-surface-muted) 6px,
-    var(--color-surface-muted) 12px
+    var(--paper-sheet) var(--stripe-width),
+    var(--color-surface-muted) var(--stripe-width),
+    var(--color-surface-muted) var(--stripe-period)
   );
 }
 
