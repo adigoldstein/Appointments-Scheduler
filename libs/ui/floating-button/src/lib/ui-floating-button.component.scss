@@ -3,6 +3,7 @@
 }
 
 .ui-floating-button {
+  --glow-spread: 0.875rem;
   align-items: center;
   background: var(--color-accent);
   border: var(--border-width-none);
@@ -58,7 +59,7 @@
   }
 
   50% {
-    box-shadow: var(--shadow-lg), 0 0 0 0.875rem color-mix(in srgb, var(--color-info) 0%, transparent);
+    box-shadow: var(--shadow-lg), 0 0 0 var(--glow-spread) color-mix(in srgb, var(--color-info) 0%, transparent);
   }
 }
 

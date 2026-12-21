@@ -1,8 +1,12 @@
 :host {
+  // Outside `.paper` the paper colours are not defined, so the logo keeps its own (the same two).
+  --logo-ink: var(--paper-ink, #1d2f6b);
+  --logo-note: var(--paper-marker, #f6d84c);
+  --logo-size: var(--ui-logo-size, 1.75rem);
   display: inline-block;
   flex: none;
-  block-size: var(--ui-logo-size, 1.75rem);
-  inline-size: var(--ui-logo-size, 1.75rem);
+  block-size: var(--logo-size);
+  inline-size: var(--logo-size);
 }
 
 .ui-logo__svg {
@@ -10,14 +14,14 @@
   display: block;
   fill: none;
   inline-size: 100%;
-  stroke: var(--paper-ink, #1d2f6b);
+  stroke: var(--logo-ink);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 3.6;
 }
 
 .ui-logo__note {
-  fill: var(--paper-marker, #f6d84c);
+  fill: var(--logo-note);
 }
 
 .ui-logo__s {
