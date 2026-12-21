@@ -1,6 +1,7 @@
 @use "tools/mixins" as *;
 
 :host {
+  --sidebar-width: 15rem;
   display: block;
   height: 100dvh;
 }
@@ -10,7 +11,7 @@
 // sidenav (ADR-0015).
 .shell {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   height: 100%;
 }
 
@@ -33,7 +34,7 @@
   position: fixed;
   translate: 100% 0; // the app is RTL: the menu waits off the right edge
   visibility: hidden;
-  width: min(15rem, 85vw);
+  width: min(var(--sidebar-width), 85vw);
   transition:
     translate var(--duration-route) var(--easing-standard),
     visibility 0s linear var(--duration-route);
@@ -196,7 +197,7 @@
 }
 
 .shell--desktop .shell__notes {
-  inset-inline-start: calc(15rem + var(--space-4));
+  inset-inline-start: calc(var(--sidebar-width) + var(--space-4));
 }
 
 .shell__note {

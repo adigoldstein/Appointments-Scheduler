@@ -4,6 +4,10 @@
   --note-paper: var(--paper-note-success);
   --note-fold: var(--paper-note-success-fold);
   --note-label: var(--paper-muted, currentcolor);
+  --note-width: 11rem;
+  --note-fold-size: 1.5rem;
+  --note-close-size: 1.5rem;
+  --note-padding: 0.875rem 1rem 1.25rem;
   background: var(--color-surface);
   border: var(--border-width-thin) solid var(--color-border-strong);
   border-radius: var(--radius-card);
@@ -12,7 +16,7 @@
   display: block;
   padding: var(--space-3);
   position: relative;
-  width: 11rem;
+  width: var(--note-width);
 }
 
 :host(.ui-note--error) {
@@ -40,8 +44,8 @@
   cursor: pointer;
   font: inherit;
   line-height: var(--line-height-none);
-  min-height: 1.5rem;
-  min-width: 1.5rem;
+  min-height: var(--note-close-size);
+  min-width: var(--note-close-size);
   padding: 0;
 }
 
@@ -70,9 +74,9 @@
   aspect-ratio: 1;
   background-color: var(--note-paper);
   background-image: linear-gradient(to bottom, var(--paper-note-sheen), transparent 30%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 1.5rem 100%, 0 calc(100% - 1.5rem));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--note-fold-size) 100%, 0 calc(100% - var(--note-fold-size)));
   color: var(--paper-print);
-  padding: 0.875rem 1rem 1.25rem;
+  padding: var(--note-padding);
   position: relative;
 }
 
@@ -87,8 +91,8 @@
   background: linear-gradient(var(--angle-fold), var(--note-fold) 50%, transparent 50%);
   bottom: 0;
   content: '';
-  height: 1.5rem;
+  height: var(--note-fold-size);
   left: 0;
   position: absolute;
-  width: 1.5rem;
+  width: var(--note-fold-size);
 }

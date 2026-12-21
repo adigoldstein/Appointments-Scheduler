@@ -120,8 +120,8 @@
     background: repeating-linear-gradient(
       to bottom,
       transparent 0,
-      transparent calc(var(--hour-height) - 1px),
-      var(--paper-rule) calc(var(--hour-height) - 1px),
+      transparent calc(var(--hour-height) - var(--border-width-thin)),
+      var(--paper-rule) calc(var(--hour-height) - var(--border-width-thin)),
       var(--paper-rule) var(--hour-height)
     );
     content: '';

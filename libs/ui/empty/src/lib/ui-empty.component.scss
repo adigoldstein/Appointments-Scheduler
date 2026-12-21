@@ -1,4 +1,6 @@
 :host {
+  --ui-empty-icon-size: 4.5rem;
+  --ui-empty-text-measure: 22ch;
   align-items: center;
   display: flex;
   flex-direction: column;
@@ -8,10 +10,10 @@
 }
 
 .ui-empty__icon {
-  block-size: 4.5rem;
+  block-size: var(--ui-empty-icon-size);
   color: var(--color-text-secondary);
   fill: none;
-  inline-size: 4.5rem;
+  inline-size: var(--ui-empty-icon-size);
   stroke: currentcolor;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -27,7 +29,7 @@
 .ui-empty__text {
   color: var(--color-text-secondary);
   margin: 0;
-  max-inline-size: 22ch;
+  max-inline-size: var(--ui-empty-text-measure);
 }
 
 // Paper: ink-blue line drawing with a marker-yellow stroke.
