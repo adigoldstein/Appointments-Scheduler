@@ -65,7 +65,7 @@
 :host-context(.paper) {
   .ui-modal {
     border: 0;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-paper);
     position: relative;
 

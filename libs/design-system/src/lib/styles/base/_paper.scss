@@ -27,7 +27,7 @@
 // The diary page. It sits on the normal page surface and casts the one paper shadow.
 .paper-sheet {
   background: var(--paper-sheet);
-  border-radius: 2px var(--radius-card) var(--radius-card) 2px;
+  border-radius: var(--radius-sm) var(--radius-card) var(--radius-card) var(--radius-sm);
   box-shadow: var(--shadow-paper);
   position: relative;
 }
@@ -35,7 +35,7 @@
 // A slip: a dialog or a card laid on the page.
 .paper-slip {
   background: var(--paper-card);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-paper);
   position: relative;
 }

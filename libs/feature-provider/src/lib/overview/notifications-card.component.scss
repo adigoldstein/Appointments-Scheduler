@@ -15,7 +15,7 @@
 
 .notifications__badge {
   background: var(--paper-marker);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   color: var(--paper-print);
   font-family: var(--font-family-label);
   font-size: var(--font-size-sm);
